@@ -219,6 +219,8 @@
                 <span class="badge badge-intel">INTEL</span>
               {% elif dvr.tipo_stream == 'jfl' %}
                 <span class="badge badge-jfl">JFL</span>
+              {% elif dvr.tipo_stream %}
+                <span class="badge badge-comum">{{ marcas_lista.get(dvr.tipo_stream, dvr.tipo_stream|upper) }}</span>
               {% endif %}
               {% if not dvr.tipo_stream_detectado %}
                 <span class="text-danger" style="font-size:10px;" title="Stream não detectado">⚠</span>

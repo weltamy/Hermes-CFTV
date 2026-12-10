@@ -82,6 +82,7 @@ PADROES = {
         # Fuso no formato ISAPI (ex.: "CST+3:00:00" = UTC-3). Vazio = calculado
         # a partir de instalacao.fuso.
         "fuso_isapi": "",
+        "marca_padrao": "hikvision",
         # Senha do admin ao padronizar/ativar um equipamento (configurar_dvr, ativar_dvr):
         #   manter         -> nao troca (padrao)
         #   fixa           -> admin.senha_admin_fixa do credentials.json

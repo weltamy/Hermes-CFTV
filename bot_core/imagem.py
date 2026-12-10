@@ -3,6 +3,7 @@
 (dividido do antigo bot.py em 27/11/2026; codigo sem alteracao)"""
 from .base import (FFMPEG_BIN, FFMPEG_TO_DEFAULT, FFMPEG_TO_KNOWN, Image, _SEM_FFMPEG, _uuid, 
     asyncio, logging, obter_filtro_video, os, re, socket, subprocess, urllib)  # noqa: F401
+from dvr_core import marcas as _marcas
 
 # =============================================================================
 # UTILITÁRIOS DE IMAGEM E RTSP
@@ -44,7 +45,9 @@ def gerar_streams_por_tipo(tipo_stream: str, dvr, canal, usuario, senha):
     port = dvr.get("rtsp_port", 554)
     usuario_enc = escapar_rtsp(usuario)
     senha_enc = escapar_rtsp(senha)
-    tipo = (tipo_stream or "").lower()
+    # Marca -> padrao de URL (registro de marcas; marca nova do hermes.toml usa
+    # o padrao de uma embutida).
+    tipo = _marcas.perfil_rtsp((tipo_stream or "").lower())
 
     if tipo == "hikvision":
         return [
@@ -72,7 +75,7 @@ def gerar_streams_por_tipo(tipo_stream: str, dvr, canal, usuario, senha):
 
 
 def gerar_streams(dvr, canal, usuario, senha):
-    tipo_preferido = (dvr.get("tipo_stream_detectado") or dvr.get("tipo_stream") or "hikvision").lower()
+    tipo_preferido = (dvr.get("tipo_stream_detectado") or dvr.get("tipo_stream") or _marcas.PADRAO).lower()
     return gerar_streams_por_tipo(tipo_preferido, dvr, canal, usuario, senha)
 
 
@@ -193,14 +196,8 @@ def capturar_canal_com_tipos_e_senhas(dvr, canal, codigo, usuario, senhas, tipos
 
 
 def descobrir_tipo_stream_por_modelo(modelo: str):
-    m = (modelo or "").upper()
-    if any(x in m for x in ["DS-", "IDS-", "HIK"]):
-        return "hikvision"
-    if any(x in m for x in ["INTELBRAS", "MHDX", "NVD"]):
-        return "intelbras"
-    if "JFL" in m:
-        return "jfl"
-    return ""
+    # Prefixos/trechos de modelo vem do registro de marcas ([marcas.*].modelos).
+    return _marcas.por_modelo(modelo)
 
 
 def obter_tipos_teste(dvr: dict):

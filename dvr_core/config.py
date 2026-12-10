@@ -18,9 +18,12 @@ NTP_INTERVALO = int(_hc.cfg("dvr.ntp_intervalo_min"))   # minutos
 TZ_ISAPI      = _hc.fuso_isapi()   # ex.: "CST+4:00:00" = UTC-4 (formato ISAPI Hikvision)
 SEP           = "─" * 62
 
-SERIE_ISAPI = ("hikvision", "jfl")
-SERIE_RPC2  = ("intelbras",)
-SERIE_ONVIF = ("inpex",)          # INPEX IPX-NVR* (OEM Uniview) — sem API propria
+# Familias de protocolo: vem do registro de marcas (dvr_core/marcas.py). Marca
+# nova de uma familia ja suportada entra pelo [marcas.<chave>] do hermes.toml.
+from . import marcas as _marcas
+SERIE_ISAPI = _marcas.de_familia("isapi")   # Hikvision, JFL
+SERIE_RPC2  = _marcas.de_familia("rpc2")    # Intelbras
+SERIE_ONVIF = _marcas.de_familia("onvif")   # INPEX IPX-NVR* (OEM Uniview) — sem API propria
 
 # ── Equipamentos SEM armazenamento local ─────────────────────────────────────
 # Camera IP speed dome (ex.: DS-2DE4225IW-DE): fala ISAPI igual a um DVR e abre

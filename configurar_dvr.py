@@ -53,7 +53,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from dvr_core.config import PORTA_HTTP_PADRAO
+from dvr_core.config import PORTA_HTTP_PADRAO, SERIE_ISAPI
+from dvr_core import marcas as _marcas
 
 
 # =============================================================================
@@ -414,7 +415,7 @@ def carregar_dvr(codigo_req):
     return {
         "codigo":     str(d.get("codigo_original") or chave).strip(),
         "ip":         str(d.get("ip", "")).strip(),
-        "tipo":       str(d.get("tipo_stream", "hikvision")).strip().lower(),
+        "tipo":       str(d.get("tipo_stream") or _marcas.PADRAO).strip().lower(),
         "modelo":     str(d.get("modelo", "")).strip(),
         "canais":     int(d.get("canais", 4)),
         "usuario":    usuario,
@@ -975,8 +976,8 @@ def verificar_serial(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     if not dvr:
         return
 
-    if dvr["tipo"] not in ("hikvision", "jfl"):
-        print(f"ERRO: verificar_serial suporta apenas Hikvision/JFL. Tipo: {dvr['tipo']}")
+    if dvr["tipo"] not in SERIE_ISAPI:
+        print(f"ERRO: verificar_serial suporta apenas a familia ISAPI (Hikvision/JFL). Tipo: {dvr['tipo']}")
         return
 
     ip    = dvr["ip"]
@@ -1062,8 +1063,8 @@ def atualizar_usuarios(codigo, porta_http=PORTA_HTTP_PADRAO, _auto_confirmar=Fal
     if not dvr:
         return
 
-    if dvr["tipo"] not in ("hikvision", "jfl"):
-        print(f"ERRO: funcao suporta apenas Hikvision/JFL. Tipo: {dvr['tipo']}")
+    if dvr["tipo"] not in SERIE_ISAPI:
+        print(f"ERRO: funcao suporta apenas a familia ISAPI (Hikvision/JFL). Tipo: {dvr['tipo']}")
         return
 
     ip     = dvr["ip"]

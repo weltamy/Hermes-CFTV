@@ -137,10 +137,10 @@
           <div class="form-group">
             <label class="form-label">Tipo de stream</label>
             <select name="tipo_stream" class="form-control">
-              {% for item in ['hikvision', 'intelbras', 'jfl', 'inpex'] %}
+              {% for item, nome_marca in marcas_lista.items() %}
               <option value="{{ item }}"
-                {% if (dvr.tipo_stream if dvr else 'hikvision') == item %}selected{% endif %}>
-                {{ item }}
+                {% if (dvr.tipo_stream if dvr else marca_padrao) == item %}selected{% endif %}>
+                {{ nome_marca }}
               </option>
               {% endfor %}
             </select>

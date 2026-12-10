@@ -27,6 +27,7 @@ logger = logging.getLogger("hermes")
 
 import hermes_config as _hc
 from dvr_core.config import PORTA_HTTP_PADRAO, PORTA_FABRICA
+from dvr_core import marcas as _marcas
 
 DIAG_INTERVALO   = int(_hc.cfg("rotinas.diagnostico.intervalo_min")) * 60
 DIAG_PORTA_HTTP  = PORTA_HTTP_PADRAO
@@ -1038,7 +1039,7 @@ def _rodar_diagnostico():
         def coletar(row):
             return _coletar_dvr(
                 row["id"], row["codigo"], row["ip"],
-                int(row["canais"] or 8), row["tipo_stream"] or "hikvision"
+                int(row["canais"] or 8), row["tipo_stream"] or _marcas.PADRAO
             )
 
         with ThreadPoolExecutor(max_workers=DIAG_WORKERS) as pool:

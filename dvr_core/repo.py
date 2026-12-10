@@ -9,6 +9,7 @@ import time
 import threading as _tls_threading
 
 from .config import e_speed_dome, PORTA_HTTP_PADRAO, TIPOS_SEM_ARMAZENAMENTO
+from . import marcas as _marcas
 
 _base     = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JSON_PATH = os.path.join(_base, "saida_bot.json")
@@ -162,7 +163,7 @@ def carregar_dvr(codigo_req):
         fila = ["admin", "12345", ""]
 
     tipo = (dvr_raw.get("tipo_stream_detectado") or
-            dvr_raw.get("tipo_stream") or "hikvision").lower()
+            dvr_raw.get("tipo_stream") or _marcas.PADRAO).lower()
 
     modelo_r = dvr_raw.get("modelo_detectado") or dvr_raw.get("modelo") or "N/D"
     tipo_eq  = str(dvr_raw.get("tipo_equipamento") or "").strip().lower()

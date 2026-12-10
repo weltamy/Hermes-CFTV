@@ -26,6 +26,7 @@ from flask_login import login_required, current_user
 from ..extensions import csrf, limiter
 from ..database import get_db
 from ..utils import obter_config
+from dvr_core import marcas as _marcas
 
 logger = logging.getLogger("hermes")
 
@@ -33,8 +34,6 @@ bp = Blueprint("mobile", __name__, url_prefix="/m")
 
 _UA_CELULAR = re.compile(r"Mobi|iPhone|iPod", re.I)   # tablet fica na versao PC
 _COOKIE_PC  = "hermes_desktop"
-_MARCAS     = {"hikvision": "HIKVISION", "jfl": "JFL",
-               "intelbras": "INTELBRAS", "inpex": "INPEX"}
 
 
 def _eh_celular():
@@ -113,7 +112,7 @@ def _linha(r):
     ts = (r["tipo_stream"] or "").lower()
     return {
         "id": r["id"], "codigo": r["codigo"], "nome_local": r["nome_local"] or "",
-        "modelo": r["modelo"] or "", "marca": _MARCAS.get(ts, ts.upper()),
+        "modelo": r["modelo"] or "", "marca": _marcas.nome(ts),
         "ip": r["ip"] or "", "rtsp_port": int(r["rtsp_port"] or 554),
         "zona": r["zona"] or "", "bairro": r["bairro"] or "",
         "cliente": r["cliente"] or "", "canais": canais,

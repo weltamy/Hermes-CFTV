@@ -26,6 +26,7 @@ from werkzeug.utils import secure_filename
 from .database import get_db, DB_PATH
 import hermes_config as _hc
 from dvr_core.config import PORTA_HTTP_PADRAO as _PORTA_HTTP_PADRAO
+from dvr_core import marcas as _marcas
 
 logger = logging.getLogger("hermes")
 
@@ -34,7 +35,7 @@ STORAGE_DIR  = os.path.join(BASE_DIR, "storage")
 IMAGE_BANK_DIR = os.path.join(STORAGE_DIR, "image_bank")
 JSON_PATH    = os.path.join(BASE_DIR, "saida_bot.json")
 
-TIPOS_STREAM_VALIDOS         = {"hikvision", "intelbras", "jfl", "inpex"}
+TIPOS_STREAM_VALIDOS         = set(_marcas.MARCAS)   # registro de marcas (dvr_core/marcas.py)
 
 # Tipo de equipamento. "speed_dome" = camera IP PTZ: fala ISAPI como um DVR,
 # abre stream, mas NAO tem HD nem cartao -- a checagem de HD/gravacao e pulada
@@ -122,8 +123,7 @@ def parse_senhas(valor: str):
 
 
 def normalizar_tipo_stream(valor: str) -> str:
-    tipo = texto_limpo(valor, "hikvision").lower()
-    return tipo if tipo in TIPOS_STREAM_VALIDOS else "hikvision"
+    return _marcas.normalizar(texto_limpo(valor))
 
 
 def modelo_e_speed_dome(modelo: str) -> bool:

@@ -36,6 +36,7 @@ from .database import BASE_DIR, conectar
 logger = logging.getLogger("hermes")
 
 import hermes_config as _hc
+from dvr_core import marcas as _marcas
 PB_HORA, PB_MINUTO = _hc.hora_minuto("rotinas.pb.horario", "10:00")
 PB_JANELA = tuple(int(h) for h in _hc.cfg("rotinas.pb.janela"))   # horas com luz do dia
 PB_WORKERS = int(_hc.cfg("rotinas.pb.workers"))   # DVRs em paralelo; canais em sequencia no DVR
@@ -108,7 +109,7 @@ def rtsp_urls(tipo, ip, porta, usuario, senha, canal):
     cam = "rtsp://%s:%s@%s:%s/cam/realmonitor?channel=%d&subtype=1" % (u, p, ip, porta, canal)
     h26 = "rtsp://%s:%s@%s:%s/h264/ch%02d/sub/av_stream" % (u, p, ip, porta, canal)
     unv = "rtsp://%s:%s@%s:%s/unicast/c%d/s1/live" % (u, p, ip, porta, canal)
-    tipo = (tipo or "hikvision").lower()
+    tipo = _marcas.perfil_rtsp((tipo or _marcas.PADRAO).lower())
     return {"hikvision": [hik], "intelbras": [cam, h26, hik], "jfl": [h26, cam, hik],
             "inpex": [unv]}.get(tipo, [cam, hik, h26, unv])
 

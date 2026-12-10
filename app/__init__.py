@@ -124,11 +124,17 @@ def create_app():
     # Porta HTTP padrao/de fabrica (hermes.toml, [dvr]) para os templates.
     from dvr_core.config import PORTA_HTTP_PADRAO as _PHP, PORTA_FABRICA as _PF
     _portas_opcoes = list(dict.fromkeys([_PHP, _PF, 80, 8080]))
+    # Marcas do registro (dvr_core/marcas.py + [marcas.*] do hermes.toml).
+    from dvr_core import marcas as _marcas
+    _marcas_lista = {k: v["nome"] for k, v in _marcas.MARCAS.items()}
+    _marcas_ptz = list(_marcas.de_familia("isapi"))
 
     @app.context_processor
     def _ctx_portas():
         return {"porta_http_padrao": _PHP, "porta_fabrica": _PF,
-                "portas_http_opcoes": _portas_opcoes}
+                "portas_http_opcoes": _portas_opcoes,
+                "marcas_lista": _marcas_lista, "marca_padrao": _marcas.PADRAO,
+                "marcas_ptz": _marcas_ptz}
 
     # Compressao gzip (o Waitress nao comprime). So texto (HTML/JSON/CSS/JS) >= 1 KB,
     # resposta 2xx ja montada em memoria. Fica de fora: /stream/* (HLS), arquivos de
