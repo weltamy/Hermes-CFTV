@@ -80,6 +80,28 @@ def _carregar_credenciais():
 _CREDS = _carregar_credenciais()
 
 
+def senha_admin_para(serial):
+    """
+    Nova senha do admin conforme dvr.senha_admin.estrategia (hermes.toml):
+      "manter"          -> None: a senha do admin nao e trocada (padrao)
+      "fixa"            -> admin.senha_admin_fixa do credentials.json
+      "prefixo_serial"  -> admin.prefixo_senha_admin + ultimos N digitos do serial
+                           (N = dvr.senha_admin.digitos_serial)
+    """
+    import hermes_config as _hc
+    est = str(_hc.cfg("dvr.senha_admin.estrategia", "manter") or "manter").strip().lower()
+    if est == "prefixo_serial":
+        return senha_admin_por_serial(_extrair_sufixo_serial(serial))
+    if est == "fixa":
+        s = (_CREDS.get("admin", {}).get("senha_admin_fixa") or "").strip()
+        if not s:
+            raise RuntimeError("credentials.json: falta admin.senha_admin_fixa (estrategia 'fixa')")
+        return s
+    if est != "manter":
+        raise RuntimeError(f"hermes.toml: dvr.senha_admin.estrategia invalida: {est!r}")
+    return None
+
+
 def senha_admin_por_serial(sufixo):
     """Senha padrao do admin: admin.prefixo_senha_admin (credentials.json) + sufixo do serial."""
     pfx = (_CREDS.get("admin", {}).get("prefixo_senha_admin") or "").strip()
@@ -457,14 +479,16 @@ def _autenticar(ip, porta, usuario, senhas, verbose=True):
 
 def _extrair_sufixo_serial(serial: str) -> str:
     """
-    Extrai os últimos 3 dígitos numéricos do serial do DVR.
-    Ex: "DS-7204HGHI-K1/CVBS0420210505CCWRF95407601WCVU" → "601"
-    Percorre o serial de trás para frente coletando dígitos.
+    Extrai os últimos N dígitos numéricos do serial do DVR
+    (N = dvr.senha_admin.digitos_serial, padrão 3).
+    Ex (N=3): "DS-7204HGHI-K1/CVBS0420210505CCWRF95407601WCVU" → "601"
     """
+    import hermes_config as _hc
+    n = max(1, int(_hc.cfg("dvr.senha_admin.digitos_serial", 3) or 3))
     digitos = [c for c in (serial or "") if c.isdigit()]
-    if len(digitos) < 3:
-        return "".join(digitos).zfill(3)
-    return "".join(digitos[-3:])
+    if len(digitos) < n:
+        return "".join(digitos).zfill(n)
+    return "".join(digitos[-n:])
 
 
 def _alterar_senha_admin(ip: str, porta: int, auth, uid_admin: str, nova_senha: str) -> bool:
@@ -1025,7 +1049,7 @@ def atualizar_usuarios(codigo, porta_http=PORTA_HTTP_PADRAO, _auto_confirmar=Fal
       3. Verifica firmware e detecta serial/canais
       4. Lista e remove TODOS os usuarios nao-admin (inherent=false)
       5. Cadastra os 3 novos usuarios padrao
-      6. Altera a senha do admin para "<prefixo_senha_admin><sufixo>"
+      6. Altera a senha do admin conforme dvr.senha_admin.estrategia (hermes.toml)
          onde <sufixo> = ultimos 3 digitos numericos do serial
          Ex: serial ...601WCVU → nova senha = "<prefixo_senha_admin>601"
 
@@ -1074,15 +1098,16 @@ def atualizar_usuarios(codigo, porta_http=PORTA_HTTP_PADRAO, _auto_confirmar=Fal
     build_dvr    = info_eq.get("build", "")
     serial_dvr   = info_eq.get("serial", "")
     sufixo       = _extrair_sufixo_serial(serial_dvr)
-    nova_senha_admin = senha_admin_por_serial(sufixo)
+    nova_senha_admin = senha_admin_para(serial_dvr)   # None = manter (hermes.toml)
 
     if info_eq:
         print(f"  Modelo  : {info_eq.get('modelo','') or dvr['modelo']}")
         print(f"  Serial  : {serial_dvr or 'N/D'}")
-        print(f"  Sufixo  : '{sufixo}' (ultimos 3 digitos do serial)")
+        print(f"  Sufixo  : '{sufixo}' (ultimos digitos do serial)")
         print(f"  Firmware: {firmware_dvr or 'N/D'}")
         print(f"  Build   : {build_dvr or 'N/D'}")
-    print(f"  Nova senha admin: '{_mascara(nova_senha_admin)}'")
+    print(f"  Nova senha admin: '{_mascara(nova_senha_admin)}'" if nova_senha_admin
+          else "  Senha admin: mantida (dvr.senha_admin.estrategia = manter)")
 
     compat, msg_fw = _checar_firmware(firmware_dvr, build_dvr)
     if compat is True:
@@ -1143,16 +1168,23 @@ def atualizar_usuarios(codigo, porta_http=PORTA_HTTP_PADRAO, _auto_confirmar=Fal
     print(f"\n[6/7] Alterando senha do admin...")
     print(f"  Serial       : {serial_dvr or 'N/D'}")
     print(f"  Sufixo serial: '{sufixo}'")
-    print(f"  Nova senha   : '{_mascara(nova_senha_admin)}'")
-    senha_alterada = _alterar_senha_admin(ip, porta, auth, uid_admin, nova_senha_admin)
+    if nova_senha_admin:
+        print(f"  Nova senha   : '{_mascara(nova_senha_admin)}'")
+        senha_alterada = _alterar_senha_admin(ip, porta, auth, uid_admin, nova_senha_admin)
+    else:
+        print("  Mantida (dvr.senha_admin.estrategia = manter)")
+        senha_alterada = True
 
     # ── 7. Verifica nova autenticacao com senha alterada ──────────────────
     print(f"\n[7/7] Verificando nova senha do admin...")
-    auth_nova, _ = _autenticar(ip, porta, USUARIO_MASTER, [nova_senha_admin], verbose=False)
-    if auth_nova:
-        print(f"  OK  Nova senha '{_mascara(nova_senha_admin)}' autenticou com sucesso")
+    if not nova_senha_admin:
+        print("  (senha mantida, nada a verificar)")
     else:
-        print(f"  AVISO  Nova senha nao autenticou — verifique manualmente")
+        auth_nova, _ = _autenticar(ip, porta, USUARIO_MASTER, [nova_senha_admin], verbose=False)
+        if auth_nova:
+            print(f"  OK  Nova senha '{_mascara(nova_senha_admin)}' autenticou com sucesso")
+        else:
+            print(f"  AVISO  Nova senha nao autenticou — verifique manualmente")
 
     # ── Resumo ─────────────────────────────────────────────────────────────
     print(f"\n{SEP62}")
@@ -1160,7 +1192,7 @@ def atualizar_usuarios(codigo, porta_http=PORTA_HTTP_PADRAO, _auto_confirmar=Fal
     print(f"  [{status}] {dvr['codigo']} | {ip}:{porta}")
     print(f"  Removidos      : {removidos}")
     print(f"  Criados        : {criados}/{len(USUARIOS_NOVOS)}")
-    print(f"  Senha admin    : {'alterada → ' + _mascara(nova_senha_admin) if senha_alterada else 'NAO alterada'}")
+    print(f"  Senha admin    : {('alterada → ' + _mascara(nova_senha_admin)) if (senha_alterada and nova_senha_admin) else ('mantida' if senha_alterada else 'NAO alterada')}")
     print(f"  Concluido      : {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
     print(f"{SEP62}\n")
 
@@ -1176,7 +1208,7 @@ def atualizar_usuarios_ip(ip, porta_http=PORTA_HTTP_PADRAO, canais=None, _auto_c
       3. Verifica firmware, detecta serial e canais automaticamente
       4. Remove TODOS os usuarios nao-admin
       5. Cadastra os 3 novos usuarios padrao
-      6. Altera senha do admin para "<prefixo_senha_admin><3 ultimos digitos do serial>"
+      6. Altera senha do admin conforme dvr.senha_admin.estrategia (hermes.toml)
       7. Verifica nova autenticacao
 
     Parametros:
@@ -1217,15 +1249,16 @@ def atualizar_usuarios_ip(ip, porta_http=PORTA_HTTP_PADRAO, canais=None, _auto_c
     build_dvr    = info_eq.get("build", "")
     serial_dvr   = info_eq.get("serial", "")
     sufixo       = _extrair_sufixo_serial(serial_dvr)
-    nova_senha_admin = senha_admin_por_serial(sufixo)
+    nova_senha_admin = senha_admin_para(serial_dvr)   # None = manter (hermes.toml)
 
     if info_eq:
         print(f"  Modelo  : {info_eq.get('modelo','') or 'N/D'}")
         print(f"  Serial  : {serial_dvr or 'N/D'}")
-        print(f"  Sufixo  : '{sufixo}' (ultimos 3 digitos do serial)")
+        print(f"  Sufixo  : '{sufixo}' (ultimos digitos do serial)")
         print(f"  Firmware: {firmware_dvr or 'N/D'}")
         print(f"  Build   : {build_dvr or 'N/D'}")
-    print(f"  Nova senha admin: '{_mascara(nova_senha_admin)}'")
+    print(f"  Nova senha admin: '{_mascara(nova_senha_admin)}'" if nova_senha_admin
+          else "  Senha admin: mantida (dvr.senha_admin.estrategia = manter)")
 
     # Auto-detecta canais: deviceInfo > VideoInput > InputProxy > fallback 16
     if not canais and info_eq.get("canais"):
@@ -1326,16 +1359,23 @@ def atualizar_usuarios_ip(ip, porta_http=PORTA_HTTP_PADRAO, canais=None, _auto_c
     print(f"\n[6/7] Alterando senha do admin...")
     print(f"  Serial       : {serial_dvr or 'N/D'}")
     print(f"  Sufixo serial: '{sufixo}'")
-    print(f"  Nova senha   : '{_mascara(nova_senha_admin)}'")
-    senha_alterada = _alterar_senha_admin(ip, porta, auth, uid_admin, nova_senha_admin)
+    if nova_senha_admin:
+        print(f"  Nova senha   : '{_mascara(nova_senha_admin)}'")
+        senha_alterada = _alterar_senha_admin(ip, porta, auth, uid_admin, nova_senha_admin)
+    else:
+        print("  Mantida (dvr.senha_admin.estrategia = manter)")
+        senha_alterada = True
 
     # ── 7. Verifica nova autenticacao ─────────────────────────────────────
     print(f"\n[7/7] Verificando nova senha do admin...")
-    auth_nova, _ = _autenticar(ip, porta, USUARIO_MASTER, [nova_senha_admin], verbose=False)
-    if auth_nova:
-        print(f"  OK  Nova senha '{_mascara(nova_senha_admin)}' autenticou com sucesso")
+    if not nova_senha_admin:
+        print("  (senha mantida, nada a verificar)")
     else:
-        print(f"  AVISO  Nova senha nao autenticou — verifique manualmente")
+        auth_nova, _ = _autenticar(ip, porta, USUARIO_MASTER, [nova_senha_admin], verbose=False)
+        if auth_nova:
+            print(f"  OK  Nova senha '{_mascara(nova_senha_admin)}' autenticou com sucesso")
+        else:
+            print(f"  AVISO  Nova senha nao autenticou — verifique manualmente")
 
     # ── Resumo ─────────────────────────────────────────────────────────────
     print(f"\n{SEP62}")
@@ -1343,7 +1383,7 @@ def atualizar_usuarios_ip(ip, porta_http=PORTA_HTTP_PADRAO, canais=None, _auto_c
     print(f"  [{status}] {ip}:{porta}")
     print(f"  Removidos      : {removidos}")
     print(f"  Criados        : {criados}/{len(USUARIOS_NOVOS)}")
-    print(f"  Senha admin    : {'alterada → ' + _mascara(nova_senha_admin) if senha_alterada else 'NAO alterada'}")
+    print(f"  Senha admin    : {('alterada → ' + _mascara(nova_senha_admin)) if (senha_alterada and nova_senha_admin) else ('mantida' if senha_alterada else 'NAO alterada')}")
     print(f"  Concluido      : {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}")
     print(f"{SEP62}\n")
 
@@ -1505,7 +1545,7 @@ def novo_dvr(ip, senha, porta_http=PORTA_HTTP_PADRAO, canais=None, _auto_confirm
 # =============================================================================
 
 # Usuarios esperados num DVR terceirizado (base + temp) — lidos do credentials.json
-_USUARIOS_TERCEIRIZADO = _CREDS["usuarios_terceirizado"]
+_USUARIOS_TERCEIRIZADO = _CREDS.get("usuarios_terceirizado") or _CREDS["usuarios_padrao"]
 
 
 def novo_dvr_terceirizado(ip, senha, porta_http=PORTA_HTTP_PADRAO, canais=None, _auto_confirmar=False):

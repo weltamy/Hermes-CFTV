@@ -45,7 +45,7 @@
             style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
                    font-family:var(--sans);font-size:12px;color:var(--text);background:var(--surface);">
       <option value="codigo">Ordenar: Código</option>
-      <option value="zona">Ordenar: Zona</option>
+      <option value="zona">Ordenar: {{ rotulo.zona }}</option>
       <option value="canais">Ordenar: Canais</option>
       <option value="hd">Ordenar: HD (GB)</option>
       <option value="alerta">Ordenar: Tipo de alerta</option>
@@ -59,7 +59,7 @@
         <tr>
           <th data-col="codigo" onclick="ordenarAlertas('codigo')" style="cursor:pointer">Código ↕</th>
           <th>Local</th>
-          <th data-col="zona" onclick="ordenarAlertas('zona')" style="cursor:pointer">Zona ↕</th>
+          <th data-col="zona" onclick="ordenarAlertas('zona')" style="cursor:pointer">{{ rotulo.zona }} ↕</th>
           <th data-col="canais" onclick="ordenarAlertas('canais')" style="cursor:pointer">Canais ↕</th>
           <th data-col="hd" onclick="ordenarAlertas('hd')" style="cursor:pointer">Capacidade ↕</th>
           <th>Padrão</th>
@@ -115,7 +115,7 @@
   <div class="rel-tbl-wrap">
     <table class="rel">
       <thead>
-        <tr><th>Código</th><th>Local</th><th>Zona</th><th>Canais</th><th>Status</th></tr>
+        <tr><th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th><th>Canais</th><th>Status</th></tr>
       </thead>
       <tbody>
         {% for r in pendentes_offline %}
@@ -396,7 +396,7 @@
   <div class="rel-tbl-wrap">
     <table class="rel">
       <thead><tr>
-        <th>Código</th><th>Local</th><th>Zona</th><th>Modelo</th><th>Tipo</th>
+        <th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th><th>Modelo</th><th>Tipo</th>
         <th>Canais</th><th>Firmware</th><th>Serial</th><th>HD</th><th>Status HD</th><th>Evento HD</th>
       </tr></thead>
       <tbody>

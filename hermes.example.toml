@@ -12,6 +12,23 @@ nome = "Hermes"
 # Usado no controle de acesso do bot e no relogio gravado nos DVRs.
 fuso = "America/Sao_Paulo"
 
+[unidades]
+# Codigo com sufixo, ex.: "4202 - B". O bot acha todas as unidades de uma base
+# ("4202") pelo que vem antes do separador. Vazio = codigos sem sufixo.
+separador_sufixo = " - "
+# Falha coletiva: agrupar por "zona" e/ou "cliente", alem da rede inteira.
+agrupar_falha_por = ["zona", "cliente"]
+nome_rede = "Rede"
+
+[unidades.rotulos]
+# Como os campos aparecem no painel e nas planilhas (o banco nao muda).
+zona = "Zona"
+zonas = "Zonas"
+bairro = "Bairro"
+bairros = "Bairros"
+cliente = "Cliente"
+clientes = "Clientes"
+
 [dvr]
 # Porta HTTP (ISAPI/RPC2/ONVIF) quando o cadastro do equipamento nao diz outra.
 porta_http_padrao = 80
@@ -28,6 +45,14 @@ ntp_intervalo_min = 60
 # Fuso no formato ISAPI ("CST+3:00:00" = UTC-3). Vazio = calculado de instalacao.fuso.
 # Preencha se o seu fuso tem horario de verao.
 fuso_isapi = ""
+
+[dvr.senha_admin]
+# Senha do admin ao padronizar/ativar um equipamento (configurar_dvr, ativar_dvr):
+#   "manter"         -> nao troca
+#   "fixa"           -> admin.senha_admin_fixa do credentials.json
+#   "prefixo_serial" -> admin.prefixo_senha_admin + ultimos N digitos do serial
+estrategia = "manter"
+digitos_serial = 3
 
 [bot]
 # URL do painel vista pelo bot (PANEL_BASE_URL no .env tambem vale).

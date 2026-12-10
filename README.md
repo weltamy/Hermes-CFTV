@@ -55,7 +55,8 @@ copy hermes.example.toml hermes.toml
 Preencha `FLASK_SECRET_KEY` e `PANEL_API_TOKEN` no `.env` (valores longos e aleatórios) e as
 senhas padrão da frota no `credentials.json`. No `hermes.toml` ficam as escolhas da sua
 instalação: fuso, porta HTTP dos equipamentos, NTP, horários das rotinas e o horário de acesso
-inicial do bot. Tudo nele é opcional; sem ele valem padrões neutros (porta 80, fuso do servidor).
+inicial do bot, formato do código das unidades, nomes dos campos (zona, bairro, cliente) e a
+regra da senha do admin ao configurar um equipamento. Tudo nele é opcional; sem ele valem padrões neutros (porta 80, fuso do servidor).
 Depois:
 
 ```bash

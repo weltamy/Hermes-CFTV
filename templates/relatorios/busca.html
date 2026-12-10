@@ -43,7 +43,7 @@
     {% if clientes_disponiveis %}
     <div style="margin-top:14px;">
       <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;
-                  letter-spacing:.06em;margin-bottom:7px;">Clientes</div>
+                  letter-spacing:.06em;margin-bottom:7px;">{{ rotulo.clientes }}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         {% for c in clientes_disponiveis %}
         <a href="/relatorios/busca?q={{ c|urlencode }}&tipo=cliente"
@@ -136,7 +136,7 @@
     <table class="rel">
       <thead>
         <tr>
-          <th>Zona</th>
+          <th>{{ rotulo.zona }}</th>
           <th style="text-align:right">DVRs</th>
           <th style="text-align:right">Online</th>
           <th style="text-align:right">Câmeras físicas</th>
@@ -269,8 +269,8 @@
         <tr>
           <th>Código</th>
           <th>Local</th>
-          <th>Zona</th>
-          <th>Cliente</th>
+          <th>{{ rotulo.zona }}</th>
+          <th>{{ rotulo.cliente }}</th>
           <th style="text-align:right">Câm. físicas</th>
           <th style="text-align:right">Ativas</th>
           <th style="text-align:right">Sem sinal</th>

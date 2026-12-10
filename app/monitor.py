@@ -586,37 +586,31 @@ def _detectar_falhas_grupo():
         # ── 2. Calcular pct por agrupamento ──────────────────────────────────
         def _pct(grupo_rows):
             total = len(grupo_rows)
-            falhos = sum(1 for _, _, _, s in grupo_rows if _eh_falha_alcance(s))
+            falhos = sum(1 for r in grupo_rows if _eh_falha_alcance(r[3]))
             return falhos, total, (falhos / total if total else 0.0)
 
-        # ZONA
-        zonas = {}
-        for r in rows:
-            z = (r[1] or "").strip() or "SEM ZONA"
-            zonas.setdefault(z, []).append(r)
-
-        # CLIENTE
-        clientes = {}
-        for r in rows:
-            c = (r[2] or "").strip() or "SEM CLIENTE"
-            clientes.setdefault(c, []).append(r)
-
-        # GERAL
+        # Campos de agrupamento: unidades.agrupar_falha_por (hermes.toml)
+        # (so zona e cliente: o CHECK da tabela dvr_falha_grupo aceita esses tipos)
+        _col = {"zona": 1, "cliente": 2}
         grupos = []  # (tipo, nome, dvr_ids_afetados, dvrs_falhos, dvrs_total, pct)
-        for nome, g_rows in zonas.items():
-            falhos, total, pct = _pct(g_rows)
-            ids = [r[0] for r in g_rows if _eh_falha_alcance(r[3])]
-            grupos.append(("ZONA", nome, ids, falhos, total, pct))
-
-        for nome, g_rows in clientes.items():
-            falhos, total, pct = _pct(g_rows)
-            ids = [r[0] for r in g_rows if _eh_falha_alcance(r[3])]
-            grupos.append(("CLIENTE", nome, ids, falhos, total, pct))
+        for campo in _hc.cfg("unidades.agrupar_falha_por") or []:
+            campo = str(campo).strip().lower()
+            if campo not in _col:
+                continue
+            por_valor = {}
+            for r in rows:
+                v = (r[_col[campo]] or "").strip() or "SEM " + campo.upper()
+                por_valor.setdefault(v, []).append(r)
+            for nome, g_rows in por_valor.items():
+                falhos, total, pct = _pct(g_rows)
+                ids = [r[0] for r in g_rows if _eh_falha_alcance(r[3])]
+                grupos.append((campo.upper(), nome, ids, falhos, total, pct))
 
         # GERAL
         falhos_g, total_g, pct_g = _pct(rows)
         ids_g = [r[0] for r in rows if _eh_falha_alcance(r[3])]
-        grupos.append(("GERAL", "Rede Municipal", ids_g, falhos_g, total_g, pct_g))
+        grupos.append(("GERAL", str(_hc.cfg("unidades.nome_rede", "Rede")), ids_g,
+                       falhos_g, total_g, pct_g))
 
         # ── 3. Abrir / atualizar / fechar eventos ────────────────────────────
         for tipo, nome, ids_afetados, falhos, total, pct in grupos:

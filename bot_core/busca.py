@@ -12,9 +12,12 @@ def normalizar_codigo(valor: str) -> str:
 
 
 def extrair_base_codigo(codigo: str) -> str:
+    """'4202 - B' -> '4202' (separador em unidades.separador_sufixo do hermes.toml)."""
+    import hermes_config as _hc
+    sep = str(_hc.cfg("unidades.separador_sufixo", "") or "").upper()
     codigo = normalizar_codigo(codigo)
-    if " - " in codigo:
-        return codigo.split(" - ", 1)[0].strip()
+    if sep.strip() and sep in codigo:
+        return codigo.split(sep, 1)[0].strip()
     return codigo
 
 

@@ -200,7 +200,10 @@ def create_app():
 
     @app.context_processor
     def _ctx_modulos():
-        return {"modulos": modulos, "nome_instalacao": _hc.cfg("instalacao.nome", "Hermes")}
+        return {"modulos": modulos, "nome_instalacao": _hc.cfg("instalacao.nome", "Hermes"),
+                "rotulo": _rotulos}
+
+    _rotulos = _hc.rotulos()
 
     # ── Controle de acesso por nivel ──────────────────────────────────────────
 

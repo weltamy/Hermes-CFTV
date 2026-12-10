@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
-{% block page_title %}Clientes{% endblock %}
-{% block page_path %}Sistema / DVRs / Clientes{% endblock %}
+{% block page_title %}{{ rotulo.clientes }}{% endblock %}
+{% block page_path %}Sistema / DVRs / {{ rotulo.clientes }}{% endblock %}
 
 {% block topbar_actions %}
   <a href="{{ url_for('dvrs.index') }}" class="btn btn-ghost">&larr; Voltar a DVRs</a>
@@ -36,7 +36,7 @@
   <!-- Tabela -->
   <div class="card" style="margin-bottom:0;">
     <div class="card-header">
-      <div class="card-title">&#x1F3E2; Clientes cadastrados</div>
+      <div class="card-title">&#x1F3E2; {{ rotulo.clientes }} cadastrados</div>
       <span class="tag">{{ clientes | length }} registro(s)</span>
     </div>
 
