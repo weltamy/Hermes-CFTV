@@ -1,0 +1,49 @@
+# Hermes CFTV em Docker (Linux).
+#
+#   cp .env.example .env                       # FLASK_SECRET_KEY, PANEL_API_TOKEN, BOT_TOKEN
+#   cp credentials.example.json credentials.json
+#   cp hermes.example.toml hermes.toml
+#   mkdir -p instance logs storage
+#   docker compose up -d --build               # painel + worker
+#   docker compose --profile bot up -d         # + bot Telegram
+#
+# network_mode: host -- os containers usam a rede do servidor: alcancam os DVRs
+# da rede local (inclusive a descoberta SADP por multicast) e o bot fala com o
+# painel por 127.0.0.1, como na instalacao sem Docker. So funciona em Linux.
+x-hermes: &hermes
+  build: .
+  image: hermes-cftv
+  network_mode: host
+  restart: unless-stopped
+  # Dono das pastas instance/ logs/ storage/ no servidor (id -u / id -g).
+  user: "${HERMES_UID:-1000}:${HERMES_GID:-1000}"
+  env_file: .env
+  volumes:
+    - ./instance:/app/instance
+    - ./logs:/app/logs
+    - ./storage:/app/storage
+    - ./.env:/app/.env:ro
+    - ./credentials.json:/app/credentials.json:ro
+    - ./hermes.toml:/app/hermes.toml:ro
+
+services:
+  painel:
+    <<: *hermes
+    command: ["python", "wsgi.py"]
+    environment:
+      HERMES_THREADS: worker   # as rotinas rodam no servico worker
+
+  worker:
+    <<: *hermes
+    command: ["python", "worker.py"]
+    # pid: host -- a pagina de consumo acha o painel e o bot pelos processos
+    pid: host
+    environment:
+      HERMES_THREADS: worker
+    depends_on: [painel]
+
+  bot:
+    <<: *hermes
+    command: ["python", "bot.py"]
+    depends_on: [painel]
+    profiles: [bot]

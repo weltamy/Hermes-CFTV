@@ -66,8 +66,12 @@ from requests.auth import HTTPBasicAuth, HTTPDigestAuth
 import base64
 
 # ── Instância única — impede duas cópias rodando ao mesmo tempo ───────────────
+import hermes_config as _hc
+_PORTA_TRAVA = int(_hc.cfg("travas.bot", 47891))
+
+
 def _garantir_instancia_unica():
-    """Cria um socket de lock na porta 47891 (localhost only).
+    """Cria um socket de lock na porta travas.bot (47891; localhost only).
     Se outra instância já estiver rodando, encerra imediatamente.
     A porta é liberada automaticamente ao encerrar o processo.
     """
@@ -75,13 +79,13 @@ def _garantir_instancia_unica():
     _s = _socket.socket(_socket.AF_INET, _socket.SOCK_STREAM)
     _s.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 0)
     try:
-        _s.bind(("127.0.0.1", 47891))
+        _s.bind(("127.0.0.1", _PORTA_TRAVA))
         _s.listen(1)
         return _s  # manter referência viva
     except OSError:
         logging.critical(
-            "Outra instância do bot já está rodando (porta 47891 ocupada). "
-            "Encerrando para evitar conflito 409 no Telegram."
+            "Outra instância do bot já está rodando (porta %d ocupada). "
+            "Encerrando para evitar conflito 409 no Telegram.", _PORTA_TRAVA
         )
         raise SystemExit(1)
 
@@ -95,7 +99,8 @@ ARQUIVO_DVRS = os.getenv("ARQUIVO_DVRS", "saida_bot.json")
 # URL do painel: PANEL_BASE_URL (.env) ou bot.painel_url (hermes.toml).
 # As variaveis antigas com a URL completa (PANEL_API_URL, ...) ainda valem.
 import hermes_config as _hc
-PANEL_BASE_URL = (os.getenv("PANEL_BASE_URL") or str(_hc.cfg("bot.painel_url"))).rstrip("/")
+PANEL_BASE_URL = (os.getenv("PANEL_BASE_URL") or str(_hc.cfg("bot.painel_url") or "")
+                  or "http://127.0.0.1:%d" % int(_hc.cfg("servidor.porta", 5000))).rstrip("/")
 
 
 def _url_painel(var, caminho):
