@@ -17,6 +17,7 @@ bytecode igual exceto _configurar_logging_bot (caminho da raiz, mudado de propos
 import os, sys, json, hashlib, types, socket, logging, logging.handlers
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ); os.chdir(RAIZ)
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 if sys.argv[1] == "--comparar":
     a = json.load(open(sys.argv[2], encoding="utf-8")); b = json.load(open(sys.argv[3], encoding="utf-8"))
     print("handlers iguais:", a["handlers"] == b["handlers"], "| erro:", a["erro_handlers"] == b["erro_handlers"], "| post_init:", a["post_init"] == b["post_init"])

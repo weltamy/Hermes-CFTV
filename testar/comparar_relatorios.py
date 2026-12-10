@@ -14,6 +14,7 @@ Usado na divisao do relatorios/routes.py em modulos (27/11/2026): 21/21 iguais.
 """
 import os, sys, io, json, hashlib, datetime as _dt
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 if sys.argv[1] == "--comparar":
     a = json.load(open(os.path.join(sys.argv[2], "resumo.json"), encoding="utf-8"))
     b = json.load(open(os.path.join(sys.argv[3], "resumo.json"), encoding="utf-8"))

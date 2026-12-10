@@ -4,6 +4,7 @@
 import xml.etree.ElementTree as ET
 
 from .config import REQ_TIMEOUT, SERIE_ISAPI, SERIE_ONVIF, porta_http_dvr
+from .config import PORTA_HTTP_PADRAO, PORTA_FABRICA  # noqa: F401
 from .http import _http
 from .util import _mascara, _ping, _titulo, _xml_val, _xml_iter, _canal_ignorado, _formatar_diff
 from .isapi import _autenticar_url
@@ -163,7 +164,7 @@ def _hd_intelbras(ip, porta, usuario, senhas):
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def verificar_hd(codigo, porta_http=8080, senha_forcada=None):
+def verificar_hd(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Verifica status dos HDs do DVR.
 

@@ -16,6 +16,9 @@ INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
 # HERMES_DB_PATH: so para testes (copia do banco); em producao fica vazio.
 DB_PATH      = os.environ.get("HERMES_DB_PATH") or os.path.join(INSTANCE_DIR, "dvrs.db")
 
+import hermes_config as _hc
+from dvr_core.config import PORTA_HTTP_PADRAO
+
 
 def conectar(timeout: float = 10):
     """Conexao avulsa (threads de fundo e codigo fora de request).
@@ -144,8 +147,8 @@ def init_db():
         "cliente TEXT DEFAULT ''",
         # dvr | speed_dome (camera IP PTZ sem HD) -- ver utils.TIPOS_EQUIPAMENTO_VALIDOS
         "tipo_equipamento TEXT DEFAULT 'dvr'",
-        # Porta HTTP (ISAPI/RPC2/ONVIF) por equipamento. Padrao 8080 (CLAUDE.md nº1).
-        "http_port INTEGER DEFAULT 8080",
+        # Porta HTTP (ISAPI/RPC2/ONVIF) por equipamento. Padrao: dvr.porta_http_padrao.
+        f"http_port INTEGER DEFAULT {int(PORTA_HTTP_PADRAO)}",
         # Gateway IPv4 lido do equipamento (serial_auto atualiza quando muda)
         "gateway TEXT DEFAULT ''",
     ]:
@@ -550,11 +553,14 @@ def init_db():
     # ------------------------------------------------------------------
     # config — valores padrao
     # ------------------------------------------------------------------
+    # Sem senha padrao: cadastre as senhas globais em Configuracoes.
+    _acesso = _hc.acesso_bot_padrao()
     for chave, valor in [
-        ("global_user", "admin"), ("global_passwords", "12345"),
-        ("access_timezone", "America/Manaus"),
-        ("access_weekdays_only", "1"),
-        ("access_start_time", "07:30"), ("access_end_time", "18:00"),
+        ("global_user", "admin"), ("global_passwords", ""),
+        ("access_timezone", _acesso["access_timezone"]),
+        ("access_weekdays_only", _acesso["access_weekdays_only"]),
+        ("access_start_time", _acesso["access_start_time"]),
+        ("access_end_time", _acesso["access_end_time"]),
         ("stream_habilitado", "0"),
         ("stream_max_conexoes", "4"),
     ]:

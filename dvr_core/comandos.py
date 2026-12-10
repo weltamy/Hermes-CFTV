@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 
 from .sessao import _com_logout
 from .config import REQ_TIMEOUT, SERIE_ISAPI, NTP_SERVIDOR, NTP_INTERVALO, TZ_ISAPI, porta_http_dvr
+from .config import PORTA_HTTP_PADRAO, PORTA_FABRICA  # noqa: F401
 from .http import _http
 from .util import _mascara, _ping, _titulo, _xml_val
 from .isapi import _autenticar_url
@@ -39,7 +40,7 @@ def _reboot_intelbras(ip, porta, session_id) -> dict:
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def reiniciar(codigo, porta_http=8080, senha_forcada=None):
+def reiniciar(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Reinicia o DVR remotamente sem pedir confirmação.
     ATENÇÃO: DVR ficará offline por ~60s.
@@ -263,7 +264,7 @@ def _ajustar_datetime_intelbras(ip, porta, session_id) -> dict:
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def ajustar_datahora(codigo, porta_http=8080, senha_forcada=None):
+def ajustar_datahora(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Ajusta data/hora do DVR para o horário atual e configura NTP.
 

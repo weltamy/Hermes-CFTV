@@ -3,6 +3,7 @@
 Rodar da raiz:  python testar/test_canal_pb.py"""
 import os, random, sys, tempfile
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 from PIL import Image, ImageDraw
 import canal_pb as P
 

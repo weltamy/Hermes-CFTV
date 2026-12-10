@@ -7,7 +7,7 @@ Endpoint:  PUT /ISAPI/System/configurationData?secretkey=<senha>
 Autenticacao: Session Login (nao Digest)
 Body: conteudo binario bruto do arquivo
 DVR reinicia automaticamente apos aceitar o arquivo.
-Apos reinicio volta na porta 8080.
+Apos reinicio volta na porta HTTP definida no arquivo importado.
 
 -----------------------------------------------------------------
   ESTRUTURA DE ARQUIVOS
@@ -396,7 +396,7 @@ def importar_config(ip, senha_admin, porta_http=80,
       PUT /ISAPI/System/configurationData?secretkey=<senha_arquivo>
       Content-Type: application/octet-stream
 
-    DVR reinicia automaticamente e volta na porta 8080.
+    DVR reinicia automaticamente e volta na porta HTTP definida no arquivo importado.
 
     Parametros
     ----------
@@ -536,7 +536,7 @@ def importar_config(ip, senha_admin, porta_http=80,
         if r.status_code in (200, 201, 204):
             print(f"\n  OK  Configuracao aceita pelo DVR.")
             print(f"  O DVR esta reiniciando — aguarde ~2 minutos.")
-            print(f"  Apos reinicio ele voltara na porta 8080.")
+            print("  Apos reinicio ele voltara na porta HTTP definida no arquivo importado.")
         elif r.status_code == 401:
             print(f"  FALHA  Nao autorizado — Session Tag invalida ou expirada.")
         elif r.status_code == 403:

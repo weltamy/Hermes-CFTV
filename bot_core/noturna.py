@@ -41,6 +41,8 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
     codigo    = dvr.get("codigo_original") or chave_json
     ip        = dvr.get("ip", "")
     rtsp_port = int(dvr.get("rtsp_port") or 554)
+    from dvr_core.config import porta_http_dvr
+    http_port = porta_http_dvr(dvr)
     usuario   = dvr.get("usuario_login") or context.bot_data.get("global_user", "admin")
     senhas    = montar_fila_senhas(dvr, context.bot_data.get("global_passwords", []))
     tipo_eff  = (dvr.get("tipo_stream_detectado") or dvr.get("tipo_stream") or "hikvision").lower()
@@ -391,19 +393,19 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
             # Etapa 1 — metadados HTTP (saber quais canais têm gravação no período)
             canais_meta = []
             if tipo_eff in ISAPI:
-                auth_obj, senha_http = await asyncio.to_thread(_auth_isapi, ip, 8080, senhas, usuario)
+                auth_obj, senha_http = await asyncio.to_thread(_auth_isapi, ip, http_port, senhas, usuario)
                 if senha_http:
                     senhas_rtsp[:] = [senha_http] + [s for s in senhas if s != senha_http]
                 if not auth_obj:
                     await msg.reply_text(f"❌ {codigo} — Autenticação HTTP falhou (ISAPI).")
                     return
                 canais_meta = await asyncio.to_thread(
-                    _meta_hik, ip, 8080, auth_obj, canais, inicio_noc, fim_noc
+                    _meta_hik, ip, http_port, auth_obj, canais, inicio_noc, fim_noc
                 )
             else:
                 session_id = None
                 for senha in senhas:
-                    sid = await asyncio.to_thread(_rpc2_login, ip, 8080, usuario, senha)
+                    sid = await asyncio.to_thread(_rpc2_login, ip, http_port, usuario, senha)
                     if sid:
                         session_id = sid
                         senhas_rtsp[:] = [senha] + [s for s in senhas if s != senha]
@@ -412,12 +414,12 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
                     await msg.reply_text(f"❌ {codigo} — Autenticação RPC2 falhou (Intelbras).")
                     return
                 canais_meta = await asyncio.to_thread(
-                    _meta_intelbras, ip, 8080, session_id, canais, inicio_noc, fim_noc
+                    _meta_intelbras, ip, http_port, session_id, canais, inicio_noc, fim_noc
                 )
                 # encerra a sessao RPC2 (antes so expirava por tempo no DVR)
                 try:
                     await asyncio.to_thread(
-                        requests.post, f"http://{ip}:8080/RPC2",
+                        requests.post, f"http://{ip}:{http_port}/RPC2",
                         json={"method": "global.logout", "params": None, "id": 9999,
                               "session": session_id},
                         headers={"Content-Type": "application/json"}, timeout=3)

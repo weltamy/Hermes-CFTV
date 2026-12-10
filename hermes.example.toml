@@ -1,0 +1,62 @@
+# hermes.example.toml -- configuracao da instalacao do Hermes.
+#
+# Copie para hermes.toml (fica fora do git) e ajuste. Tudo e opcional: o que
+# nao estiver aqui usa o padrao do codigo (hermes_config/__init__.py).
+# Outro caminho: variavel HERMES_CONFIG no .env.
+#
+# Segredos NAO entram aqui: tokens no .env, senhas de DVR no credentials.json.
+
+[instalacao]
+nome = "Hermes"
+# Fuso IANA das unidades. Vazio = fuso do servidor.
+# Usado no controle de acesso do bot e no relogio gravado nos DVRs.
+fuso = "America/Sao_Paulo"
+
+[dvr]
+# Porta HTTP (ISAPI/RPC2/ONVIF) quando o cadastro do equipamento nao diz outra.
+porta_http_padrao = 80
+# Portas extras testadas no fallback TCP do monitor.
+portas_alternativas = []
+# Porta de fabrica. Se o equipamento responde nela e nao na padrao, o monitor
+# marca DESCONFIGURADO (perdeu a configuracao). Sem efeito se igual a padrao.
+porta_fabrica = 80
+# Excecao por tipo de equipamento (dvr | speed_dome).
+porta_http_por_tipo_equip = {}
+# NTP gravado nos equipamentos (ISAPI exige IP). 216.239.35.0 = time.google.com
+ntp_servidor = "216.239.35.0"
+ntp_intervalo_min = 60
+# Fuso no formato ISAPI ("CST+3:00:00" = UTC-3). Vazio = calculado de instalacao.fuso.
+# Preencha se o seu fuso tem horario de verao.
+fuso_isapi = ""
+
+[bot]
+# URL do painel vista pelo bot (PANEL_BASE_URL no .env tambem vale).
+painel_url = "http://127.0.0.1:5000"
+
+[bot.acesso]
+# Valores iniciais do controle de acesso; depois a tela Configuracoes manda.
+dias_uteis = false
+inicio = "00:00"
+fim = "23:59"
+
+[rotinas.monitor]
+intervalo_min = 15
+workers = 6
+
+[rotinas.diagnostico]
+intervalo_min = 120
+workers = 4
+
+[rotinas.serial]
+intervalo_h = 24
+workers = 6
+
+[rotinas.retencao]
+horario = "12:00"
+workers = 6
+
+[rotinas.pb]
+# Checagem diaria de camera presa em preto e branco (IR). So roda com luz do dia.
+horario = "10:00"
+janela = [8, 16]
+workers = 6

@@ -23,6 +23,7 @@ from datetime import datetime
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # raiz da cftv_app (script em ferramentas/)
 
 import dvr_tools as dt
+from dvr_core.config import PORTA_HTTP_PADRAO
 import dvr_core.retencao as _RET
 
 DB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "instance", "dvrs.db")  # raiz da cftv_app
@@ -53,7 +54,7 @@ def _online_por_familia(qtd):
     return escolhidos
 
 
-def sondar(codigo, porta_http=8080, janela=None, orcamento=None, verbose=False):
+def sondar(codigo, porta_http=PORTA_HTTP_PADRAO, janela=None, orcamento=None, verbose=False):
     """Sonda um equipamento e devolve uma linha de resultado."""
     linha = {"codigo": codigo, "ip": "", "tipo": "", "canais": 0,
              "uso_pct": None, "hd_status": "", "dias": None, "dias_min": None,
@@ -140,7 +141,7 @@ def main():
     ap.add_argument("codigos", nargs="*", help="codigos de DVR a sondar")
     ap.add_argument("--auto", type=int, default=0,
                     help="pega N DVRs ONLINE por familia direto do banco")
-    ap.add_argument("--porta", type=int, default=8080)
+    ap.add_argument("--porta", type=int, default=PORTA_HTTP_PADRAO)
     ap.add_argument("--janela", type=int, default=0,
                     help=f"janela inicial de busca em dias (default {dt.RETENCAO_JANELAS[0]})")
     ap.add_argument("--orcamento", type=int, default=dt.RETENCAO_ORCAMENTO_SEG,

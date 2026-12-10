@@ -35,9 +35,10 @@ from .database import BASE_DIR, conectar
 
 logger = logging.getLogger("hermes")
 
-PB_HORA, PB_MINUTO = 10, 0
-PB_JANELA = (8, 16)            # horas em que a rodada pode rodar (luz do dia)
-PB_WORKERS = 6                 # DVRs em paralelo; canais em sequencia no DVR
+import hermes_config as _hc
+PB_HORA, PB_MINUTO = _hc.hora_minuto("rotinas.pb.horario", "10:00")
+PB_JANELA = tuple(int(h) for h in _hc.cfg("rotinas.pb.janela"))   # horas com luz do dia
+PB_WORKERS = int(_hc.cfg("rotinas.pb.workers"))   # DVRs em paralelo; canais em sequencia no DVR
 PB_TIMEOUT_CANAL = 12          # s de ffmpeg por tentativa
 PB_MINI = (480, 270)
 PASTA_ATUAL = os.path.join(BASE_DIR, "instance", "pb_amostras", "atual")

@@ -40,9 +40,12 @@ from .crypto import enc, dec
 
 logger = logging.getLogger("hermes")
 
-SERIAL_INTERVALO  = 24 * 60 * 60   # 1 rodada por dia
-SERIAL_PORTA_HTTP = 8080
-SERIAL_WORKERS    = 6               # leve: 1 request por DVR
+import hermes_config as _hc
+from dvr_core.config import PORTA_HTTP_PADRAO
+
+SERIAL_INTERVALO  = int(_hc.cfg("rotinas.serial.intervalo_h")) * 60 * 60
+SERIAL_PORTA_HTTP = PORTA_HTTP_PADRAO
+SERIAL_WORKERS    = int(_hc.cfg("rotinas.serial.workers"))   # leve: 1 request por DVR
 
 # Familias com coleta de serial implementada:
 #   hikvision/jfl -> ISAPI · intelbras -> CGI magicBox (+RPC2) · inpex -> ONVIF
@@ -406,7 +409,7 @@ def _rodar_serial_auto():
                         sets.append("ultima_senha_valida = ?")
                         sets.append("falhas_auth_consecutivas = 0")
                         sets.append("status_validacao = 'validado'")
-                        # hora LOCAL, como o monitor (CURRENT_TIMESTAMP e UTC: +4h em Manaus)
+                        # hora LOCAL, como o monitor (CURRENT_TIMESTAMP e UTC)
                         sets.append("ultimo_sucesso_em = ?")
                         params.extend([enc(res["senha"]), enc(res["senha"]),
                                        datetime.now().strftime("%Y-%m-%d %H:%M:%S")])

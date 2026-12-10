@@ -275,8 +275,7 @@
       <div class="cfg-field">
         <label>Porta HTTP</label>
         <select id="sel-porta-ip" class="form-control">
-          <option value="8080">8080</option>
-          <option value="80">80</option>
+          {% for p in portas_http_opcoes %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
         </select>
       </div>
       <div class="cfg-field">
@@ -309,8 +308,7 @@
       <div class="cfg-field">
         <label>Porta HTTP</label>
         <select id="sel-porta-cod" class="form-control">
-          <option value="8080">8080</option>
-          <option value="80">80</option>
+          {% for p in portas_http_opcoes %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
         </select>
       </div>
       <div class="cfg-field" style="align-self:flex-end;">
@@ -742,7 +740,7 @@ function confirmarAtualizar() {
 // ── Executar ação ──────────────────────────────────────────────────────────
 function executar(acao) {
   var ip    = _modo === 'ip' ? t('inp-ip').value.trim() : (_dvr ? _dvr.ip : '');
-  var porta = _modo === 'ip' ? parseInt(t('sel-porta-ip').value) : (_dvr ? _dvr.porta : 8080);
+  var porta = _modo === 'ip' ? parseInt(t('sel-porta-ip').value) : (_dvr ? _dvr.porta : {{ porta_http_padrao }});
   var senha = t('input-senha').value.trim();
 
   if (!ip) { alert('Carregue um DVR antes de executar.'); return; }

@@ -33,6 +33,13 @@ ENDPOINTS = [
     ("getMachineName", "/cgi-bin/magicBox.cgi?action=getMachineName"),
 ]
 
+def _porta_padrao():
+    """dvr.porta_http_padrao do hermes.toml."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from dvr_core.config import PORTA_HTTP_PADRAO
+    return PORTA_HTTP_PADRAO
+
+
 # ---------------------------------------------------------------------------
 # Carregar DVR do saida_bot.json via dvr_tools
 # ---------------------------------------------------------------------------
@@ -138,7 +145,7 @@ def main():
         tipo    = "intelbras (direto)"
     else:
         codigo = args[0]
-        porta  = int(args[1]) if len(args) > 1 else 8080
+        porta  = int(args[1]) if len(args) > 1 else _porta_padrao()
 
         dvr = _carregar_dvr_do_json(codigo)
         if not dvr:

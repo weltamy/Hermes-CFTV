@@ -10,6 +10,8 @@ geraram falso DESCONFIGURADO / PING ALTO sao testaveis sem DVR
 
 LIMITE_DT_S = 600        # 10 minutos: acima disso e ERRO DE DATA/HORA
 
+from .config import PORTA_FABRICA   # porta de fabrica (DESCONFIGURADO)
+
 # Status validos (para consulta; o monitor do painel tem os seus conjuntos)
 ONLINE, OFFLINE, PING_ALTO = "ONLINE", "OFFLINE", "PING ALTO"
 DESCONFIGURADO, ERRO_HD, ERRO_DT = "DESCONFIGURADO", "ERRO DE HD", "ERRO DE DATA/HORA"
@@ -27,11 +29,11 @@ def status_sem_conexao(porta_http, porta_rtsp, dvr_na_porta80, rtsp_ok, status_a
     E e o DVR; rtsp_ok: a porta RTSP respondeu. -> (status, detalhe_hd)"""
     if dvr_na_porta80:
         return (_com_hd_anterior(DESCONFIGURADO, status_anterior),
-                f"porta {porta_http} sem resposta, DVR respondendo na 80")
+                f"porta {porta_http} sem resposta, DVR respondendo na {PORTA_FABRICA}")
     if rtsp_ok:
         return PING_ALTO, f"porta {porta_http} inacessivel, RTSP {porta_rtsp} ok"
     return (_com_hd_anterior(OFFLINE, status_anterior),
-            f"sem resposta em porta {porta_http}, 80 e RTSP")
+            f"sem resposta em porta {porta_http}, {PORTA_FABRICA} e RTSP")
 
 
 # ── 2. porta abriu mas nenhuma senha autenticou ──────────────────────────────

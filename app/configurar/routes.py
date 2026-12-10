@@ -28,6 +28,7 @@ from flask_login import login_required, current_user
 from ..database import get_db
 from ..utils    import dvr_online, BASE_DIR
 from ..extensions import csrf
+from dvr_core.config import PORTA_HTTP_PADRAO, PORTA_FABRICA
 
 bp     = Blueprint("configurar", __name__, url_prefix="/configurar")
 logger = logging.getLogger("hermes")
@@ -235,7 +236,7 @@ def configurar():
 @csrf.exempt
 def api_buscar():
     q     = request.args.get("q", "").strip().upper()
-    porta = int(request.args.get("porta", 8080) or 8080)
+    porta = int(request.args.get("porta", PORTA_HTTP_PADRAO) or PORTA_HTTP_PADRAO)
 
     if not q:
         return jsonify({"ok": False, "erro": "Parâmetro q obrigatório."}), 400
@@ -402,7 +403,7 @@ def _ip_interno(ip) -> bool:
 def api_info():
     dados = request.get_json(force=True) or {}
     ip    = (dados.get("ip") or "").strip()
-    porta = int(dados.get("porta") or 8080)
+    porta = int(dados.get("porta") or PORTA_HTTP_PADRAO)
     senha = (dados.get("senha") or "").strip()
     if not ip:
         return jsonify({"ok": False, "erro": "IP obrigatório."}), 400
@@ -424,7 +425,7 @@ def api_executar():
     dados   = request.get_json(force=True) or {}
     acao    = dados.get("acao", "")
     ip      = (dados.get("ip") or "").strip()
-    porta   = int(dados.get("porta") or 8080)
+    porta   = int(dados.get("porta") or PORTA_HTTP_PADRAO)
     senha   = (dados.get("senha") or "").strip()
     codigo  = (dados.get("codigo") or "").strip()
     canais  = dados.get("canais") or None
@@ -764,7 +765,7 @@ def api_lote_scan():
             "ip":       d.get("ip", ""),
             "modelo":   d.get("modelo", "") or d.get("descricao", ""),
             "serial":   d.get("serial", ""),
-            "porta":    d.get("http_port", 80),
+            "porta":    d.get("http_port", PORTA_FABRICA),
             "ativado":  bool(d.get("ativado")),
             "conhecido": bool(d.get("ativado_conhecido")),
         } for d in dvrs]
@@ -786,7 +787,7 @@ def api_lote_executar():
     ips  = [str(x).strip() for x in data.get("ips", []) if str(x).strip()]
     if not ips:
         return jsonify({"ok": False, "erro": "Nenhum IP selecionado."}), 400
-    porta    = int(data.get("porta", 80))
+    porta    = int(data.get("porta", PORTA_FABRICA))
     senha    = (data.get("senha") or "").strip() or None
     importar = bool(data.get("importar", True))
     delay    = int(data.get("delay", 5))

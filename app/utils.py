@@ -24,6 +24,8 @@ from flask_login import current_user
 from werkzeug.utils import secure_filename
 
 from .database import get_db, DB_PATH
+import hermes_config as _hc
+from dvr_core.config import PORTA_HTTP_PADRAO as _PORTA_HTTP_PADRAO
 
 logger = logging.getLogger("hermes")
 
@@ -45,15 +47,10 @@ TIPOS_SEM_ARMAZENAMENTO      = {"speed_dome"}
 MODELOS_SPEED_DOME_PREFIXOS  = ("DS-2DE", "DS-2DF", "DS-2SE", "DS-2AE",
                                 "DS-2DY", "DS-2TD", "DS-2PT")
 
-# Porta HTTP. A convencao geral do Hermes e 8080 (CLAUDE.md nº1).
-#
-# HISTORICO (nao refazer): havia aqui um {"inpex": 80}, do tempo em que o
-# primeiro IPX-NVR3008DP so atendia na 80. Os INPEX foram padronizados na 8080
-# em out/2026 e o ONVIF/LAPI acompanharam, entao o mapa por MARCA saiu — se
-# ficasse, toda a frota INPEX apareceria OFFLINE.
-# Excecao de porta, quando houver, e por tipo_equipamento (speed_dome), nao por
-# marca. Ver dvr_tools.PORTA_HTTP_POR_TIPO_EQUIP.
-PORTA_HTTP_PADRAO            = 8080
+# Porta HTTP: dvr.porta_http_padrao (hermes.toml). Excecao de porta, quando
+# houver, e por tipo_equipamento (speed_dome), nao por marca.
+# Ver dvr_core.config.PORTA_HTTP_POR_TIPO_EQUIP.
+PORTA_HTTP_PADRAO            = _PORTA_HTTP_PADRAO
 PORTA_HTTP_POR_TIPO          = {}
 
 CATEGORIAS_IMAGEM            = {"print_antigo", "imagem_noturna"}
@@ -154,8 +151,7 @@ def sem_armazenamento(tipo_equipamento: str) -> bool:
 def porta_http_de(tipo_stream: str, padrao: int = PORTA_HTTP_PADRAO) -> int:
     """
     Porta HTTP correta para a familia do equipamento.
-    Use SEMPRE isto em vez da constante 8080 crua — o INPEX/Uniview so
-    responde na 80 e um 8080 vazando faz o equipamento aparecer offline.
+    Use SEMPRE isto em vez de um numero de porta cru.
     """
     return PORTA_HTTP_POR_TIPO.get((tipo_stream or "").lower(), padrao)
 
@@ -217,13 +213,14 @@ def obter_config(db=None):
     db   = db if db is not None else get_db()
     rows = db.execute("SELECT chave, valor FROM config").fetchall()
     data = {r["chave"]: r["valor"] for r in rows}
+    ac   = _hc.acesso_bot_padrao()
     return {
         "global_user":         data.get("global_user", "admin"),
-        "global_passwords":    data.get("global_passwords", "12345"),
-        "access_timezone":     data.get("access_timezone", "America/Manaus"),
-        "access_weekdays_only":data.get("access_weekdays_only", "1"),
-        "access_start_time":   data.get("access_start_time", "07:30"),
-        "access_end_time":     data.get("access_end_time", "18:00"),
+        "global_passwords":    data.get("global_passwords", ""),
+        "access_timezone":     data.get("access_timezone", ac["access_timezone"]),
+        "access_weekdays_only":data.get("access_weekdays_only", ac["access_weekdays_only"]),
+        "access_start_time":   data.get("access_start_time", ac["access_start_time"]),
+        "access_end_time":     data.get("access_end_time", ac["access_end_time"]),
         "stream_habilitado":   data.get("stream_habilitado", "0"),
         "stream_max_conexoes": data.get("stream_max_conexoes", "4"),
     }
@@ -264,11 +261,12 @@ def obter_access_control_payload(db=None):
         if days or start or end:
             schedules[str(uid)] = {"days": days, "start": start, "end": end}
 
+    ac = _hc.acesso_bot_padrao()
     return {
-        "timezone":          texto_limpo(cfg.get("access_timezone"), "America/Manaus"),
-        "weekdays_only":     str(cfg.get("access_weekdays_only", "1")) == "1",
-        "start_time":        texto_limpo(cfg.get("access_start_time"), "07:30"),
-        "end_time":          texto_limpo(cfg.get("access_end_time"), "18:00"),
+        "timezone":          texto_limpo(cfg.get("access_timezone"), ac["access_timezone"]),
+        "weekdays_only":     str(cfg.get("access_weekdays_only", ac["access_weekdays_only"])) == "1",
+        "start_time":        texto_limpo(cfg.get("access_start_time"), ac["access_start_time"]),
+        "end_time":          texto_limpo(cfg.get("access_end_time"), ac["access_end_time"]),
         "admin_user_ids":    sorted(set(admins)),
         "operador_user_ids": sorted(set(operadores)),
         "allowed_user_ids":  sorted(set(permitidos)),

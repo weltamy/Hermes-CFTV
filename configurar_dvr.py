@@ -52,6 +52,9 @@ import json, os, sys, hashlib, base64, secrets, time, re
 import xml.etree.ElementTree as ET
 from datetime import datetime
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dvr_core.config import PORTA_HTTP_PADRAO
+
 
 # =============================================================================
 # LOADER DE CREDENCIAIS (credentials.json)
@@ -222,8 +225,6 @@ SEP62        = "─" * 62
 USUARIO_MASTER  = _CREDS["admin"]["usuario_master"]
 SENHA_POS_RESET = _CREDS["admin"]["senha_pos_reset"]
 
-# Usuarios a REMOVER (case-insensitive, nunca remove inherent=true)
-USUARIOS_REMOVER = {"tecnico", "imars", "programa", "unidade"}
 
 # Usuarios a CADASTRAR — lidos do credentials.json
 # nivel: "Administrator" | "Operator" | "Viewer"
@@ -936,7 +937,7 @@ def _aplicar_permissoes(ip, porta, r_criacao, nome, nivel, perfil, canais, firmw
 # VERIFICAR SERIAL — verificar_serial
 # =============================================================================
 
-def verificar_serial(codigo, porta_http=8080, senha_forcada=None):
+def verificar_serial(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Exibe informações do equipamento: modelo, serial, firmware, build, MAC.
     Também indica se o firmware é compatível com gestão de usuários via ISAPI.
@@ -1014,7 +1015,7 @@ def verificar_serial(codigo, porta_http=8080, senha_forcada=None):
 # FUNCAO PUBLICA — atualizar_usuarios
 # =============================================================================
 
-def atualizar_usuarios(codigo, porta_http=8080, _auto_confirmar=False):
+def atualizar_usuarios(codigo, porta_http=PORTA_HTTP_PADRAO, _auto_confirmar=False):
     """
     Atualiza os usuarios de um DVR Hikvision/JFL buscando dados pelo codigo do JSON.
 
@@ -1165,7 +1166,7 @@ def atualizar_usuarios(codigo, porta_http=8080, _auto_confirmar=False):
 
 
 
-def atualizar_usuarios_ip(ip, porta_http=8080, canais=None, _auto_confirmar=False):
+def atualizar_usuarios_ip(ip, porta_http=PORTA_HTTP_PADRAO, canais=None, _auto_confirmar=False):
     """
     Atualiza usuarios diretamente pelo IP, sem precisar do codigo no JSON.
 
@@ -1180,7 +1181,7 @@ def atualizar_usuarios_ip(ip, porta_http=8080, canais=None, _auto_confirmar=Fals
 
     Parametros:
       ip         : endereco IP do DVR
-      porta_http : porta HTTP (padrao 8080; use 80 se DVR perdeu configuracao)
+      porta_http : porta HTTP (padrao: dvr.porta_http_padrao; use a de fabrica se o DVR perdeu configuracao)
       canais     : numero de canais; se None, detecta automaticamente
 
     Exemplos:
@@ -1351,7 +1352,7 @@ def atualizar_usuarios_ip(ip, porta_http=8080, canais=None, _auto_confirmar=Fals
 # NOVO DVR — novo_dvr
 # =============================================================================
 
-def novo_dvr(ip, senha, porta_http=8080, canais=None, _auto_confirmar=False):
+def novo_dvr(ip, senha, porta_http=PORTA_HTTP_PADRAO, canais=None, _auto_confirmar=False):
     """
     Configura um DVR novo ou recém-resetado que ainda não tem a senha padrão.
     Autentica com a senha fornecida e cadastra os 3 usuários padrao.
@@ -1371,7 +1372,7 @@ def novo_dvr(ip, senha, porta_http=8080, canais=None, _auto_confirmar=False):
     Parametros:
       ip         : endereco IP do DVR
       senha      : senha atual do admin (ex: "<senha>", "<senha>", senha de fabrica)
-      porta_http : porta HTTP (padrao 8080)
+      porta_http : porta HTTP (padrao: dvr.porta_http_padrao)
       canais     : numero de canais; se None, detecta automaticamente
 
     Exemplos:
@@ -1507,7 +1508,7 @@ def novo_dvr(ip, senha, porta_http=8080, canais=None, _auto_confirmar=False):
 _USUARIOS_TERCEIRIZADO = _CREDS["usuarios_terceirizado"]
 
 
-def novo_dvr_terceirizado(ip, senha, porta_http=8080, canais=None, _auto_confirmar=False):
+def novo_dvr_terceirizado(ip, senha, porta_http=PORTA_HTTP_PADRAO, canais=None, _auto_confirmar=False):
     """
     Verifica e completa o cadastro de usuários num DVR entregue por terceiro.
 
@@ -1527,7 +1528,7 @@ def novo_dvr_terceirizado(ip, senha, porta_http=8080, canais=None, _auto_confirm
     Parâmetros:
       ip         : endereço IP do DVR
       senha      : senha atual do admin
-      porta_http : porta HTTP (padrão 8080)
+      porta_http : porta HTTP (padrão: dvr.porta_http_padrao)
       canais     : número de canais; None = detecta automaticamente
 
     Exemplos:
@@ -1705,7 +1706,7 @@ def novo_dvr_terceirizado(ip, senha, porta_http=8080, canais=None, _auto_confirm
 # DELETAR USUARIO TEMP
 # =============================================================================
 
-def deletar_usuario_temp(ip, senha, porta_http=8080, _auto_confirmar=False):
+def deletar_usuario_temp(ip, senha, porta_http=PORTA_HTTP_PADRAO, _auto_confirmar=False):
     """
     Remove o usuario 'temp' do DVR (criado por novo_dvr_terceirizado).
     Autentica com admin / <senha informada>.
@@ -1786,7 +1787,7 @@ def deletar_usuario_temp(ip, senha, porta_http=8080, _auto_confirmar=False):
 # DELETAR TODOS OS USUARIOS (exceto admin)
 # =============================================================================
 
-def deletar_usuarios(ip, senha, porta_http=8080, _auto_confirmar=False):
+def deletar_usuarios(ip, senha, porta_http=PORTA_HTTP_PADRAO, _auto_confirmar=False):
     """
     Remove TODOS os usuarios nao-admin do DVR.
     O admin (inherent=true) e sempre mantido e nunca pode ser removido.
@@ -1867,7 +1868,7 @@ if __name__ == "__main__":
     cmd    = args[0].lower()
     codigo = args[1] if len(args) > 1 else None
 
-    porta_http = 8080
+    porta_http = PORTA_HTTP_PADRAO
     for i, a in enumerate(args):
         if a in ("--porta", "-p") and i + 1 < len(args):
             try:
@@ -1876,7 +1877,7 @@ if __name__ == "__main__":
                 pass
 
     if not codigo:
-        print(f"Uso: python configurar_dvr.py {cmd} <codigo> [--porta 8080]")
+        print(f"Uso: python configurar_dvr.py {cmd} <codigo> [--porta N] (padrao {PORTA_HTTP_PADRAO})")
         sys.exit(1)
 
     funcoes = {

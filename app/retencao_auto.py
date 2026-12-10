@@ -39,10 +39,12 @@ from .database import DB_PATH, BASE_DIR, conectar
 
 logger = logging.getLogger("hermes")
 
-RET_HORA          = 12       # hora local da rodada diaria
-RET_MINUTO        = 0
-RET_PORTA_HTTP    = 8080
-RET_WORKERS       = 6
+import hermes_config as _hc
+from dvr_core.config import PORTA_HTTP_PADRAO
+
+RET_HORA, RET_MINUTO = _hc.hora_minuto("rotinas.retencao.horario", "12:00")   # hora local
+RET_PORTA_HTTP    = PORTA_HTTP_PADRAO
+RET_WORKERS       = int(_hc.cfg("rotinas.retencao.workers"))
 RET_HIST_DIAS     = 180      # historico mantido
 
 # Rodadas de retentativa. Sondagem ao vivo do JFL 1005: quatro execucoes

@@ -49,10 +49,14 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env          # Linux/macOS: cp .env.example .env
 copy credentials.example.json credentials.json
+copy hermes.example.toml hermes.toml
 ```
 
 Preencha `FLASK_SECRET_KEY` e `PANEL_API_TOKEN` no `.env` (valores longos e aleatórios) e as
-senhas padrão da frota no `credentials.json`. Depois:
+senhas padrão da frota no `credentials.json`. No `hermes.toml` ficam as escolhas da sua
+instalação: fuso, porta HTTP dos equipamentos, NTP, horários das rotinas e o horário de acesso
+inicial do bot. Tudo nele é opcional; sem ele valem padrões neutros (porta 80, fuso do servidor).
+Depois:
 
 ```bash
 python wsgi.py

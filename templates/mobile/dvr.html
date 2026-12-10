@@ -169,8 +169,9 @@ function pintar(){
   document.getElementById("st-big").textContent=fora&&d.offline_desde?duracao(d.offline_desde):(g==="hd"&&d.hd_erro_desde?"Erro há "+duracao(d.hd_erro_desde):(g==="ok"?"Online":infoLinha(d)));
   document.getElementById("st-sub").textContent=(fora?infoLinha(d)+" · ":"")+(d.verificado_em?"Última verificação "+hhmm(d.verificado_em):"Ainda não verificado");
 
-  const ipTxt=d.ip+":8080";
-  document.getElementById("i-ip").innerHTML=esc(d.ip)+'<span class="muted">:8080</span>';
+  const porta=parseInt(d.http_port)||{{ porta_http_padrao }};
+  const ipTxt=d.ip+":"+porta;
+  document.getElementById("i-ip").innerHTML=esc(d.ip)+'<span class="muted">:'+porta+'</span>';
   document.getElementById("tool-ip").textContent=ipTxt;
   document.getElementById("i-marca").textContent=d.marca||"—";
   document.getElementById("i-modelo").textContent=d.modelo||"—";
@@ -240,7 +241,7 @@ function mostrarSaida(tit,txt){
   const s=document.getElementById("sec-saida");s.style.display="block";s.scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.getElementById("btn-saida-fechar").addEventListener("click",()=>document.getElementById("sec-saida").style.display="none");
-async function copiarIp(){if(!dvr)return;const ok=await copiarTexto(dvr.ip+":8080");toast(ok?"IP copiado: "+dvr.ip+":8080":"Não foi possível copiar. IP: "+dvr.ip+":8080");}
+async function copiarIp(){if(!dvr)return;const ok=await copiarTexto(dvr.ip+":"+(parseInt(dvr.http_port)||{{ porta_http_padrao }}));toast(ok?"IP copiado: "+dvr.ip:"Não foi possível copiar. IP: "+dvr.ip);}
 document.getElementById("btn-copiar").addEventListener("click",copiarIp);
 const TITULOS={ajustar_datahora:"Sincronizar hora",testar:"Testar DVR",reiniciar:"Reiniciar DVR"};
 document.querySelectorAll(".tool").forEach(t=>t.addEventListener("click",async()=>{

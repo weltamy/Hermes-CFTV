@@ -3,6 +3,7 @@
 Rodar da raiz:  python testar/test_sem_video.py"""
 import io, json, os, random, sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 from PIL import Image, ImageDraw
 from dvr_core import sem_video as SV
 

@@ -5,6 +5,8 @@ from flask_login import login_required, current_user
 
 bp = Blueprint("dvrs", __name__)
 from ..database import get_db
+import hermes_config as _hc
+from dvr_core.config import PORTA_HTTP_PADRAO
 from ..crypto import dec as _dec
 from ..utils import (texto_limpo, upper_limpo, to_int_seguro, obter_config, validar_dvr_form,
                       validar_hora_hhmm, exportar_json, dvr_online, obter_next_padrao,
@@ -288,7 +290,7 @@ def clonar_dvr(id):
         (f"{dvr['codigo']} - COPY", dvr["ip"], dvr["rtsp_port"], dvr["modelo"],
          dvr["canais"], dvr["tipo_stream"], 0,
          dvr["usuario_login"], dvr["senha_principal"], dvr["senhas_fallback"],
-         dvr["http_port"] or 8080),
+         dvr["http_port"] or PORTA_HTTP_PADRAO),
     )
     db.commit()
     exportar_json(adiar=True)
@@ -304,10 +306,11 @@ def config():
     if request.method == "POST":
         global_user          = texto_limpo(request.form.get("global_user"))
         global_passwords     = texto_limpo(request.form.get("global_passwords"))
-        access_timezone      = texto_limpo(request.form.get("access_timezone"), "America/Manaus")
+        _ac                  = _hc.acesso_bot_padrao()
+        access_timezone      = texto_limpo(request.form.get("access_timezone"), _ac["access_timezone"])
         access_weekdays_only = "1" if request.form.get("access_weekdays_only") == "1" else "0"
-        access_start_time    = texto_limpo(request.form.get("access_start_time"), "07:30")
-        access_end_time      = texto_limpo(request.form.get("access_end_time"), "18:00")
+        access_start_time    = texto_limpo(request.form.get("access_start_time"), _ac["access_start_time"])
+        access_end_time      = texto_limpo(request.form.get("access_end_time"), _ac["access_end_time"])
         stream_habilitado    = "1" if request.form.get("stream_habilitado") == "1" else "0"
         stream_max_conexoes  = texto_limpo(request.form.get("stream_max_conexoes"), "4")
 

@@ -14,7 +14,7 @@ Fluxo por DVR (novo / de fabrica, ainda INATIVO):
   4. SENHA ADMIN  -> troca o admin para "<prefixo_senha_admin><3 ultimos digitos do serial>"
                      (mesma regra do atualizar_usuarios).
   5. IMPORTAR CFG -> se houver config em configs/<modelo>.bin, importa
-                     (DVR reinicia e volta na porta 8080).
+                     (DVR reinicia e volta na porta HTTP do arquivo importado).
 
 Compativel com Hikvision (DS-*, iDS-*, IDS-*) e JFL (OEM Hikvision -> ISAPI).
 Reaproveita as funcoes ja testadas de configurar_dvr.py e importar_config.py.

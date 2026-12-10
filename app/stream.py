@@ -831,7 +831,7 @@ def stream_print(dvr_id):
 # Auth: Digest (fallback Basic em firmwares antigos), mesmo usuario/senha do
 # cadastro. Familia ISAPI apenas (hikvision/jfl).
 
-_PTZ_PORTA_HTTP  = 8080     # convencao Hermes (CLAUDE.md nº1) -- nunca 80
+from dvr_core.config import PORTA_HTTP_PADRAO as _PTZ_PORTA_HTTP   # se o cadastro nao diz
 _PTZ_TIMEOUT_S   = 6
 _PTZ_DUR_MIN_MS  = 100
 _PTZ_DUR_MAX_MS  = 2000
@@ -908,7 +908,7 @@ def _ptz_carregar_dvr(dvr_id):
         " d.canais, d.canais_detectados,"
         " d.tipo_stream, d.tipo_stream_detectado,"
         " COALESCE(d.tipo_equipamento, 'dvr') AS tipo_equipamento,"
-        " COALESCE(d.http_port, 8080) AS http_port"
+        f" COALESCE(d.http_port, {int(_PTZ_PORTA_HTTP)}) AS http_port"
         " FROM dvrs d WHERE d.id = ? AND d.ativo = 1",
         (dvr_id,),
     ).fetchone()

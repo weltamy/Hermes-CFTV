@@ -5,7 +5,7 @@ ignorados e gravacao de 3 dias em dict. (Fase 3f: recorte mecanico do dvr_tools.
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 
-from .config import REQ_TIMEOUT, SERIE_ISAPI, SERIE_ONVIF, porta_http_de
+from .config import REQ_TIMEOUT, SERIE_ISAPI, SERIE_ONVIF, porta_http_de, PORTA_FABRICA
 from .http import _http
 from .util import _ping, _xml_val, _canal_ignorado
 from .isapi import _AUTH_ESQUEMA, _autenticar_url
@@ -106,12 +106,12 @@ def _pre_verificar_acesso(dvr, porta_http) -> dict:
 
     ok_http, motivo_http = _ping(ip, porta_http)
     if not ok_http:
-        # Testa porta 80 para detectar DVR que perdeu configuracao
-        ok_p80 = False if porta_http == 80 else _ping(ip, 80)[0]
-        if ok_p80 and _confirmar_dvr_no_ip(ip, 80, tipo):
+        # Testa a porta de fabrica para detectar DVR que perdeu configuracao
+        ok_p80 = False if porta_http == PORTA_FABRICA else _ping(ip, PORTA_FABRICA)[0]
+        if ok_p80 and _confirmar_dvr_no_ip(ip, PORTA_FABRICA, tipo):
             return {"status": "desconfigurado",
-                    "motivo": f"porta {porta_http} sem resposta, DVR respondendo na porta 80",
-                    "dica": f"Execute as funcoes com porta_http=80"}
+                    "motivo": f"porta {porta_http} sem resposta, DVR respondendo na porta {PORTA_FABRICA}",
+                    "dica": f"Execute as funcoes com porta_http={PORTA_FABRICA}"}
         ok_rtsp, _ = _ping(ip, dvr["rtsp_port"], timeout=2)
         sufixo = " — DVR online (RTSP ok)" if ok_rtsp else " — sem resposta"
         return {"status": "offline",

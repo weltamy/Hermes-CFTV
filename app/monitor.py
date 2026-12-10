@@ -18,12 +18,16 @@ from .database import DB_PATH, BASE_DIR, conectar
 
 logger = logging.getLogger("hermes")
 
-MONITOR_INTERVALO  = 15 * 60
-MONITOR_PORTA_HTTP = 8080
+import hermes_config as _hc
+from dvr_core.config import PORTA_HTTP_PADRAO
+
+MONITOR_INTERVALO  = int(_hc.cfg("rotinas.monitor.intervalo_min")) * 60
+MONITOR_PORTA_HTTP = PORTA_HTTP_PADRAO
 # Portas HTTP alternativas testadas no fallback TCP, quando o dvr_tools nao
-# esta disponivel ou levantou excecao. O INPEX (OEM Uniview) so atende na 80.
-MONITOR_PORTAS_ALT = (80,)
-MONITOR_WORKERS    = 6
+# esta disponivel ou levantou excecao (dvr.portas_alternativas).
+MONITOR_PORTAS_ALT = tuple(int(p) for p in (_hc.cfg("dvr.portas_alternativas") or ())
+                           if int(p) != PORTA_HTTP_PADRAO)
+MONITOR_WORKERS    = int(_hc.cfg("rotinas.monitor.workers"))
 GRAV_FALHAS_PARA_DESCONFIGURADO = 1   # DESCONFIGURADO confirmado por dvr_tools = imediato (evidência real)
 
 _monitor_thread  = None
@@ -111,8 +115,7 @@ def _tcp_ok(host: str, porta: int, timeout: float = 4.0) -> bool:
 def _tcp_ok_qualquer_porta(host: str, timeout: float = 4.0) -> bool:
     """
     Fallback TCP quando o dvr_tools nao pode responder. Testa a porta padrao
-    (8080) e as alternativas — sem isso, todo INPEX/Uniview cairia como
-    OFFLINE no fallback, ja que ele so escuta na 80.
+    e as alternativas (dvr.portas_alternativas).
     """
     if _tcp_ok(host, MONITOR_PORTA_HTTP, timeout):
         return True

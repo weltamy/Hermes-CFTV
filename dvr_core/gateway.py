@@ -6,6 +6,7 @@ from datetime import datetime
 import xml.etree.ElementTree as ET
 
 from .config import REQ_TIMEOUT, SERIE_ISAPI, SERIE_RPC2, SERIE_ONVIF, porta_http_de, porta_http_dvr
+from .config import PORTA_HTTP_PADRAO, PORTA_FABRICA  # noqa: F401
 from .http import _http, HTTPBasicAuth, HTTPDigestAuth
 from .saida import _set_thread_stdout
 from .util import _mascara, _ping, _titulo, _xml_val, _xml_iter
@@ -179,7 +180,7 @@ def _gateway_onvif(ip, porta, usuario, senha) -> dict:
     return info
 
 
-def _gateway_dados(dvr, porta_http=8080, senha_forcada=None) -> dict:
+def _gateway_dados(dvr, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None) -> dict:
     """
     Nucleo sem print: devolve o dict de rede + 'status' (OK|FALHA) e 'erro'.
     Usado por verificar_gateway e gateway_lote.
@@ -236,7 +237,7 @@ def _gateway_dados(dvr, porta_http=8080, senha_forcada=None) -> dict:
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def verificar_gateway(codigo, porta_http=8080, senha_forcada=None):
+def verificar_gateway(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Busca o gateway IPv4 (e IP, mascara, DNS, modo, MAC) do DVR.
 
@@ -287,7 +288,7 @@ def verificar_gateway(codigo, porta_http=8080, senha_forcada=None):
     return r
 
 
-def gateway_lote(codigos=None, workers=16, csv_path=None, porta_http=8080,
+def gateway_lote(codigos=None, workers=16, csv_path=None, porta_http=PORTA_HTTP_PADRAO,
                  senha_forcada=None):
     """
     Coleta o gateway de varios DVRs em paralelo e grava CSV (';', utf-8-sig,

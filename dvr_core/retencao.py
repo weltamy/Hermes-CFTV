@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 
 from .sessao import _com_logout
 from .config import HTTP_TIMEOUT, REQ_TIMEOUT, SERIE_ISAPI, SERIE_ONVIF, porta_http_de, porta_http_dvr
+from .config import PORTA_HTTP_PADRAO, PORTA_FABRICA  # noqa: F401
 from .http import _http
 from .util import _titulo, _xml_val, _xml_iter
 from .rpc2 import _rpc2_call, _workdir_getinfo
@@ -789,7 +790,7 @@ def _retencao_dados(ip, porta_http, tipo, canais, auth_obj, session_id,
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def retencao_gravacao(codigo, porta_http=8080, senha_forcada=None):
+def retencao_gravacao(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Mostra quantos dias de gravacao o equipamento tem em disco e a classe
     de disponibilidade (CONFORME / REGULAR / ALERTA / CRITICO).
