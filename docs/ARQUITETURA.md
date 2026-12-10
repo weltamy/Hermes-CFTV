@@ -41,8 +41,11 @@ O Hermes roda como três processos que compartilham o mesmo banco SQLite
 ## Convenções
 
 1. **Três famílias de protocolo, nunca misturadas:** ISAPI (Hikvision/JFL), RPC2 (Intelbras/Dahua)
-   e ONVIF+LAPI (INPEX/Uniview, em `dvr_core/onvif.py`). Para uma marca nova, descubra a
-   família com `sondar_dvr.py`.
+   e ONVIF+LAPI (INPEX/Uniview, em `dvr_core/onvif.py`). Marcas e famílias vêm do registro
+   `dvr_core/marcas.py` (embutidas + `[marcas.*]` do `hermes.toml`). Teste a família
+   (`tipo in SERIE_ISAPI`, `marcas.familia(tipo)`), nunca o nome da marca; URL RTSP sai de
+   `marcas.perfil_rtsp(tipo)`, autodetecção de `marcas.por_modelo(modelo)`. Para uma marca
+   nova, descubra a família com `sondar_dvr.py`.
 2. **Porta HTTP padrão dos DVRs vem do `hermes.toml`** (`dvr.porta_http_padrao`, 80 se não
    houver arquivo). Use `dvr_core.config.PORTA_HTTP_PADRAO`, nunca um número cru. Exceções são por tipo de equipamento
    (`dvr_tools.porta_http_de`) ou pelo campo `http_port` do cadastro (`dvr_tools.porta_http_dvr`),

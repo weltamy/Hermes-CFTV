@@ -42,14 +42,15 @@ logger = logging.getLogger("hermes")
 
 import hermes_config as _hc
 from dvr_core.config import PORTA_HTTP_PADRAO
+from dvr_core import marcas as _marcas
 
 SERIAL_INTERVALO  = int(_hc.cfg("rotinas.serial.intervalo_h")) * 60 * 60
 SERIAL_PORTA_HTTP = PORTA_HTTP_PADRAO
 SERIAL_WORKERS    = int(_hc.cfg("rotinas.serial.workers"))   # leve: 1 request por DVR
 
-# Familias com coleta de serial implementada:
-#   hikvision/jfl -> ISAPI · intelbras -> CGI magicBox (+RPC2) · inpex -> ONVIF
-SERIAL_TIPOS_SUPORTADOS = {"hikvision", "jfl", "intelbras", "inpex"}
+# Familias com coleta de serial implementada (todas):
+#   isapi -> ISAPI · rpc2 -> CGI magicBox (+RPC2) · onvif -> ONVIF
+SERIAL_TIPOS_SUPORTADOS = set(_marcas.MARCAS)
 
 # Statuses do monitor que indicam DVR inacessivel
 STATUS_PULAR = {
@@ -115,16 +116,9 @@ def _tipo_do_modelo(modelo: str) -> str:
     ORDEM IMPORTA: IPX- e testado antes de NVD/NVR porque o modelo INPEX
     (IPX-NVR3008DP) contem "NVR" e cairia no ramo intelbras.
     """
-    m = (modelo or "").upper().strip()
-    if re.search(r"^IPX-", m):
-        return "inpex"
-    if re.search(r"^(DS-|IDS-|HIK)", m):
-        return "hikvision"
-    if re.search(r"^(DHD-|WD-)", m):
-        return "jfl"
-    if re.search(r"MHDX|INVD|NVD", m):
-        return "intelbras"
-    return ""
+    # Prefixos de modelo vem do registro de marcas ([marcas.*].modelos);
+    # prefixo vence trecho e o mais longo vence.
+    return _marcas.por_modelo(modelo)
 
 
 # ---------------------------------------------------------------------------
@@ -185,7 +179,7 @@ def _coletar_dvr(dvr_id: int, codigo: str) -> dict:
             info = {"serial":   dados.get("serial", ""),
                     "modelo":   dados.get("modelo", ""),
                     "firmware": dados.get("firmware", "")}
-        elif tipo_dvr == "intelbras":
+        elif tipo_dvr in getattr(mod, "SERIE_RPC2", ()):
             # Intelbras: HTTP CGI (serial) + RPC2 (modelo/firmware)
             # auth_obj é None para intelbras; usamos usuario+senha direto
             info = mod._serial_intelbras(
@@ -208,7 +202,7 @@ def _coletar_dvr(dvr_id: int, codigo: str) -> dict:
         ip_dvr = dvr["ip"]
         if tipo_dvr in getattr(mod, "SERIE_ONVIF", ()):
             gw = mod._gateway_onvif(ip_dvr, porta_http, dvr.get("usuario"), senha_ok)
-        elif tipo_dvr == "intelbras":
+        elif tipo_dvr in getattr(mod, "SERIE_RPC2", ()):
             fila = [senha_ok] + [s for s in (dvr.get("fila_senhas") or []) if s != senha_ok]
             gw = mod._gateway_intelbras(ip_dvr, porta_http, session_id,
                                         usuario=dvr.get("usuario"), senhas=fila)
@@ -254,7 +248,7 @@ def _rodar_serial_auto():
         con.execute("PRAGMA journal_mode=WAL")
         con.execute("PRAGMA busy_timeout=5000")
 
-        rows = con.execute("""
+        rows = con.execute(f"""
             SELECT d.id, d.codigo, d.ip, d.tipo_stream,
                    COALESCE(d.numero_serie,          '') AS numero_serie,
                    COALESCE(d.modelo,                '') AS modelo,
@@ -267,9 +261,9 @@ def _rodar_serial_auto():
             FROM dvrs d
             LEFT JOIN dvr_monitor m ON m.dvr_id = d.id
             WHERE d.ativo = 1
-              AND d.tipo_stream IN ('hikvision', 'jfl', 'intelbras', 'inpex')
+              AND d.tipo_stream IN ({",".join("?" for _ in SERIAL_TIPOS_SUPORTADOS)})
             ORDER BY d.id
-        """).fetchall()
+        """, tuple(SERIAL_TIPOS_SUPORTADOS)).fetchall()
         con.close()
 
         elegiveis       = [r for r in rows if r["mon_status"] not in STATUS_PULAR]

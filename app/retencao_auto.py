@@ -40,7 +40,7 @@ from .database import DB_PATH, BASE_DIR, conectar
 logger = logging.getLogger("hermes")
 
 import hermes_config as _hc
-from dvr_core.config import PORTA_HTTP_PADRAO
+from dvr_core.config import PORTA_HTTP_PADRAO, SERIE_ISAPI, SERIE_RPC2
 
 RET_HORA, RET_MINUTO = _hc.hora_minuto("rotinas.retencao.horario", "12:00")   # hora local
 RET_PORTA_HTTP    = PORTA_HTTP_PADRAO
@@ -59,7 +59,7 @@ RET_TENTATIVAS = len(RET_ORCAMENTOS)
 RET_ORCAMENTO_SEG = RET_ORCAMENTOS[0]   # compatibilidade / log
 
 # Familias com API de busca de gravacao. INPEX/ONVIF fica fora.
-RET_TIPOS_SUPORTADOS = ("hikvision", "jfl", "intelbras")
+RET_TIPOS_SUPORTADOS = SERIE_ISAPI + SERIE_RPC2
 
 # Marcas no status do monitor que tiram o equipamento da rodada. Casadas por
 # SUBSTRING porque o status vem combinado ("ERRO DE HD+DESCONFIGURADO").

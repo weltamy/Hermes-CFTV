@@ -136,7 +136,7 @@
 {# ── Distribuição de firmware ───────────────────────────────────────────── #}
 {% if fw_resumo %}
 {# Agrupar por fabricante para o layout hierárquico #}
-{% set fab_order = ['hikvision','jfl','intelbras'] %}
+{% set fab_order = marcas_lista.keys()|list %}
 {# Calcular total geral para barras de proporção #}
 {% set ns = namespace(total_geral=0) %}
 {% for g in fw_resumo %}{% set ns.total_geral = ns.total_geral + g.total %}{% endfor %}
@@ -174,6 +174,8 @@
           {% elif fab == 'intelbras' %}
             <span class="badge badge-intel">INTEL</span>
             <span style="font-size:11px;color:var(--text2);font-weight:500;">Intelbras</span>
+          {% else %}
+            <span class="badge badge-comum">{{ marcas_lista.get(fab, fab|upper) }}</span>
           {% endif %}
           <span style="font-size:11px;color:var(--text3);margin-left:auto;">{{ total_fab.v }} DVR(s)</span>
         </div>
@@ -274,7 +276,7 @@
 
   <div style="padding:16px 20px;display:flex;flex-direction:column;gap:0;">
 
-    {% set fab_order_m = ['hikvision','jfl','intelbras'] %}
+    {% set fab_order_m = marcas_lista.keys()|list %}
     {% set fv2 = namespace(lista=[]) %}
 
     {% for fab in fab_order_m %}
@@ -297,6 +299,7 @@
             <span style="font-size:11px;color:var(--text2);font-weight:500;">JFL DHD</span>
           {% elif fab == 'intelbras' %}<span class="badge badge-intel">INTEL</span>
             <span style="font-size:11px;color:var(--text2);font-weight:500;">Intelbras</span>
+          {% else %}<span class="badge badge-comum">{{ marcas_lista.get(fab, fab|upper) }}</span>
           {% endif %}
           {# Legenda de canais por fabricante #}
           <div style="display:flex;gap:6px;margin-left:6px;flex-wrap:wrap;">

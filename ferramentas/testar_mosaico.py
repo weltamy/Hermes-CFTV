@@ -112,6 +112,8 @@ def urls_do_canal(dvr, canal, usuario, senha):
     port = dvr.get("rtsp_port", 554)
     u, p = escapar_rtsp(usuario), escapar_rtsp(senha)
     tipo = (dvr.get("tipo_stream_detectado") or dvr.get("tipo_stream") or "").lower()
+    from dvr_core import marcas
+    tipo = marcas.perfil_rtsp(tipo)
 
     if tipo == "hikvision":
         return [f"rtsp://{u}:{p}@{ip}:{port}/Streaming/Channels/{canal*100+1}",

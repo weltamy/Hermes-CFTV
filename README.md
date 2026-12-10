@@ -79,6 +79,14 @@ diagnóstico, serial, retenção, P/B) podem ser desligados no `hermes.toml`, na
 (painel e worker) mais os extras `requirements-bot.txt`, `requirements-pb.txt` (classificação
 de câmera P/B) e `requirements-ferramentas.txt` (scripts avulsos).
 
+### Marcas de equipamento
+
+Hikvision e JFL (ISAPI), Intelbras (RPC2) e INPEX (ONVIF+LAPI) vêm embutidas. Uma marca nova
+que fala um desses protocolos entra no `hermes.toml`, sem mexer no código: diga a família, o
+padrão de URL RTSP de uma marca embutida e, se quiser, os prefixos de modelo para
+autodetecção (exemplo em `hermes.example.toml`, seção `[marcas.*]`). `sondar_dvr.py` ajuda a
+descobrir qual protocolo o equipamento fala. Um protocolo novo ainda pede código em `dvr_core/`.
+
 ### Como serviço no Windows
 
 ```powershell

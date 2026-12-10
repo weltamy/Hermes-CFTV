@@ -28,6 +28,7 @@ from ..utils import (texto_limpo, to_int, parse_senhas, exportar_json,
 from ..telegram import notificar_admins_nova_solicitacao
 from ..crypto import enc, dec
 import threading as _threading
+from dvr_core import marcas as _marcas
 
 logger = logging.getLogger("hermes")
 
@@ -329,13 +330,11 @@ def api_dashboard_devices():
         params + [limit, offset],
     ).fetchall()
 
-    marca_map = {"hikvision": "HIKVISION", "jfl": "JFL",
-                 "intelbras": "INTELBRAS", "inpex": "INPEX"}
     devices = [{
         "id": r["id"], "codigo": r["codigo"],
         "nome_local": r["nome_local"] or "",
         "modelo":     r["modelo"] or "N/D",
-        "marca":      marca_map.get(r["tipo_stream"], r["tipo_stream"].upper()),
+        "marca":      _marcas.nome(r["tipo_stream"]),
         "ip":         r["ip"], "rtsp_port": r["rtsp_port"],
         "zona":       r["zona"] or "", "bairro": r["bairro"] or "",
         "cliente":    r["cliente"] or "",

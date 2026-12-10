@@ -1160,7 +1160,7 @@ let _hlsAbort=null;  // AbortController para fetches /stream/start em voo
 let _printEmCurso=false;
 let _hlsTipoEq="dvr";   // dvr | speed_dome -- usado so no badge do titulo
 let _hlsPtzOk=false;   // familia ISAPI (hikvision/jfl) -> mostra o overlay PTZ
-const PTZ_FAMILIAS=["hikvision","jfl"];
+const PTZ_FAMILIAS={{ marcas_ptz|tojson }};
 /* ── Qualidade por canal (sub = padrao 854x480; main = 1280x720, mais CPU) ──
    _hlsQual guarda so os canais em main; zera ao abrir outro DVR. Sobrevive a
    troca de pagina e ao print (o grid e refeito com a mesma escolha). */

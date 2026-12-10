@@ -44,6 +44,7 @@ from .utils import (obter_config, IMAGE_BANK_DIR, salvar_imagem_indexada,
                     desativar_imagens_excedentes)
 from .extensions import csrf, limiter
 from .crypto import dec
+from dvr_core import marcas as _marcas
 
 bp = Blueprint("stream", __name__, url_prefix="/stream")
 
@@ -201,7 +202,7 @@ def _rtsp_urls(tipo, ip, porta, usuario, senha, canal):
     # INPEX / OEM Uniview -- padrao proprio, nao casa com nenhum dos acima.
     # Validado no IPX-NVR3008DP: DESCRIBE 200 em c1..c8, video H.265.
     unv = "rtsp://{}:{}@{}:{}/unicast/c{}/s1/live".format(u, p, ip, porta, canal)
-    tipo = (tipo or "hikvision").lower()
+    tipo = _marcas.perfil_rtsp((tipo or _marcas.PADRAO).lower())
     if tipo == "hikvision":
         return [hik]
     elif tipo == "intelbras":
@@ -225,7 +226,7 @@ def _rtsp_urls_main(tipo, ip, porta, usuario, senha, canal):
     """
     u = quote(usuario or "", safe="")
     p = quote(senha   or "", safe="")
-    tipo = (tipo or "hikvision").lower()
+    tipo = _marcas.perfil_rtsp((tipo or _marcas.PADRAO).lower())
 
     hik = "rtsp://{}:{}@{}:{}/Streaming/Channels/{}".format(u, p, ip, porta, canal * 100 + 1)
     cam = "rtsp://{}:{}@{}:{}/cam/realmonitor?channel={}&subtype=0".format(u, p, ip, porta, canal)
@@ -491,7 +492,7 @@ def stream_start(dvr_id):
     if not row:
         return jsonify({"ok": False, "error": "dvr_nao_encontrado"}), 404
 
-    tipo = row["tipo_stream_detectado"] or row["tipo_stream"] or "hikvision"
+    tipo = row["tipo_stream_detectado"] or row["tipo_stream"] or _marcas.PADRAO
 
     try:
         total_canais = int(row["canais_detectados"] or row["canais"] or 1)
@@ -722,7 +723,7 @@ def stream_print(dvr_id):
         return jsonify({"ok": False, "error": "dvr_nao_encontrado"}), 404
 
     codigo = row["codigo"]
-    tipo   = row["tipo_stream_detectado"] or row["tipo_stream"] or "hikvision"
+    tipo   = row["tipo_stream_detectado"] or row["tipo_stream"] or _marcas.PADRAO
     try:
         total_canais = int(row["canais_detectados"] or row["canais"] or 1)
     except (ValueError, TypeError):
@@ -835,7 +836,7 @@ from dvr_core.config import PORTA_HTTP_PADRAO as _PTZ_PORTA_HTTP   # se o cadast
 _PTZ_TIMEOUT_S   = 6
 _PTZ_DUR_MIN_MS  = 100
 _PTZ_DUR_MAX_MS  = 2000
-_PTZ_TIPOS_OK    = ("hikvision", "jfl")
+_PTZ_TIPOS_OK    = _marcas.de_familia("isapi")
 
 # Iris e foco NAO ficam em /PTZCtrl -- sao endpoints de entrada de video e
 # NAO tem "momentary": andam ate receber um 0. Confirmado ao vivo no

@@ -10,6 +10,7 @@ from .imagem import (animacao_processando, dvr_online, enviar_foto_com_retry, es
     montar_fila_senhas, montar_texto_offline)  # noqa: F401
 from .menus import (obter_message_obj)  # noqa: F401
 from .painel import (enviar_aprendizado_para_painel)  # noqa: F401
+from dvr_core import marcas as _marcas
 
 # =============================================================================
 # PROCESSAR DVR — ADICIONAR IMAGEM NOTURNA (admin)
@@ -45,10 +46,11 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
     http_port = porta_http_dvr(dvr)
     usuario   = dvr.get("usuario_login") or context.bot_data.get("global_user", "admin")
     senhas    = montar_fila_senhas(dvr, context.bot_data.get("global_passwords", []))
-    tipo_eff  = (dvr.get("tipo_stream_detectado") or dvr.get("tipo_stream") or "hikvision").lower()
+    tipo_eff  = (dvr.get("tipo_stream_detectado") or dvr.get("tipo_stream") or _marcas.PADRAO).lower()
     canais    = max(1, int(dvr.get("canais_detectados") or dvr.get("canais") or 1))
     HTTP_TO   = 10
-    ISAPI     = ("hikvision", "jfl")
+    ISAPI     = _marcas.de_familia("isapi")
+    RPC2      = _marcas.de_familia("rpc2")
 
     if not dvr_online(ip, rtsp_port):
         await msg.reply_text(montar_texto_offline(codigo, dvr))
@@ -302,7 +304,7 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
         cod = codigo.replace(" ", "_")
         arq = f"_noc_{cod}_{canal_num}_{_uuid.uuid4().hex[:8]}.jpg"
 
-        if tipo == "intelbras":
+        if tipo in RPC2:
             # RTSP live — único acesso remoto disponível neste firmware
             auth_err = False
             for senha in senhas_rtsp:

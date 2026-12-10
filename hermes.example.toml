@@ -67,6 +67,8 @@ ntp_intervalo_min = 60
 # Fuso no formato ISAPI ("CST+3:00:00" = UTC-3). Vazio = calculado de instalacao.fuso.
 # Preencha se o seu fuso tem horario de verao.
 fuso_isapi = ""
+# Marca assumida quando o cadastro nao diz uma conhecida (chave de [marcas.*]).
+marca_padrao = "hikvision"
 
 [dvr.senha_admin]
 # Senha do admin ao padronizar/ativar um equipamento (configurar_dvr, ativar_dvr):
@@ -75,6 +77,19 @@ fuso_isapi = ""
 #   "prefixo_serial" -> admin.prefixo_senha_admin + ultimos N digitos do serial
 estrategia = "manter"
 digitos_serial = 3
+
+# Marcas de equipamento. Embutidas: hikvision e jfl (familia isapi), intelbras
+# (rpc2), inpex (onvif). Marca nova que fala um desses protocolos entra aqui,
+# sem codigo:
+#   familia -- isapi | rpc2 | onvif  (protocolo de gerencia; descubra com sondar_dvr.py)
+#   rtsp    -- padrao de URL de video de uma embutida: hikvision | jfl | intelbras | inpex
+#   nome    -- como aparece no painel
+#   modelos -- prefixos/trechos do modelo para autodetectar a marca
+# [marcas.dahua]
+# nome = "DAHUA"
+# familia = "rpc2"
+# rtsp = "intelbras"
+# modelos = ["DH-", "XVR"]
 
 [bot]
 # URL do painel vista pelo bot (PANEL_BASE_URL no .env tambem vale).
