@@ -39,6 +39,7 @@ dias_uteis = false
 inicio = "00:00"
 fim = "23:59"
 
+# Rotinas de fundo. Qualquer uma pode ser desligada com: ativo = false
 [rotinas.monitor]
 intervalo_min = 15
 workers = 6
@@ -60,3 +61,23 @@ workers = 6
 horario = "10:00"
 janela = [8, 16]
 workers = 6
+
+[modulos]
+# Partes opcionais. Desligado: a rotina nao sobe e o item some do menu.
+bot_telegram = true      # bot.py e as telas Usuarios/Solicitacoes do painel
+topologia = true         # croquis interativos (/topologia)
+mobile = true            # versao smartphone (/m)
+consumo = true           # CPU/memoria dos servicos (/logs/consumo, coletado pelo worker)
+croqui_externo = false   # painel/bot de croqui separado, em outra pasta e porta
+
+[croqui_externo]
+pasta = "../../Bot_croqui"   # relativa a raiz do Hermes
+porta = 5100
+
+[planilha_offline]
+# agente_planilha_offline.py: nomes das abas da planilha e limites em dias.
+dias_geral = 2
+dias_mais_de = 5
+aba_geral = "GERAL"
+aba_mais_dias_prefixo = "OFF A MAIS DE"
+secao_offline = "DVRS OFFLINE"

@@ -61,6 +61,27 @@ PADROES = {
             "fim": "23:59",
         },
     },
+    # Partes opcionais. Desligado: a rotina nao sobe e o item some do menu.
+    "modulos": {
+        "bot_telegram": True,      # bot.py e as telas Usuarios/Solicitacoes do painel
+        "topologia": True,         # croquis interativos (/topologia)
+        "mobile": True,            # versao smartphone (/m)
+        "consumo": True,           # CPU/memoria dos servicos (/logs/consumo)
+        "croqui_externo": False,   # painel/bot do croqui separado (outra pasta e porta)
+    },
+    "croqui_externo": {
+        "pasta": "../../Bot_croqui",   # relativo a raiz do Hermes (CROQUI_DIR no .env tambem vale)
+        "porta": 5100,
+    },
+    # Agente que mantem uma planilha de DVRs offline (agente_planilha_offline.py).
+    "planilha_offline": {
+        "dias_geral": 2,
+        "dias_mais_de": 5,
+        "aba_geral": "GERAL",
+        "aba_mais_dias_prefixo": "OFF A MAIS DE",
+        "secao_offline": "DVRS OFFLINE",
+    },
+    # Cada rotina de fundo pode ser desligada com ativo = false.
     "rotinas": {
         "monitor":     {"intervalo_min": 15, "workers": 6},
         "diagnostico": {"intervalo_min": 120, "workers": 4},
@@ -116,6 +137,11 @@ def cfg(chave, padrao=None):
             return padrao
         no = no[parte]
     return no
+
+
+def ativo(chave, padrao=True):
+    """Liga/desliga: modulos.<nome> ou rotinas.<nome>.ativo."""
+    return bool(cfg(chave, padrao))
 
 
 def hora_minuto(chave, padrao="00:00"):

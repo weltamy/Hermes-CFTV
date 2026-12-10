@@ -1,0 +1,3 @@
+# Bot Telegram (bot.py) -- modulos.bot_telegram
+-r requirements-base.txt
+python-telegram-bot>=20.0  # API v20+ (ApplicationBuilder)

@@ -190,8 +190,17 @@ def create_app():
     app.register_blueprint(rel_bp)
     app.register_blueprint(configurar_bp)
     app.register_blueprint(stream_bp)
-    app.register_blueprint(mobile_bp)
-    app.register_blueprint(topologia_bp)
+    # Modulos opcionais (hermes.toml, [modulos])
+    import hermes_config as _hc
+    modulos = {m: _hc.ativo("modulos." + m) for m in _hc.cfg("modulos", {})}
+    if modulos.get("mobile"):
+        app.register_blueprint(mobile_bp)
+    if modulos.get("topologia"):
+        app.register_blueprint(topologia_bp)
+
+    @app.context_processor
+    def _ctx_modulos():
+        return {"modulos": modulos, "nome_instalacao": _hc.cfg("instalacao.nome", "Hermes")}
 
     # ── Controle de acesso por nivel ──────────────────────────────────────────
 
@@ -292,21 +301,9 @@ def create_app():
             logger.info("Rotinas de fundo: modo WORKER -- o painel NAO inicia monitor/"
                         "diagnostico/serial/retencao (servico Hermes-Worker).")
         else:
-            from .monitor import iniciar_thread_monitor, iniciar_watchdog
-            iniciar_thread_monitor()
-            iniciar_watchdog()
-
-            from .diagnostico import iniciar_thread_diagnostico
-            iniciar_thread_diagnostico()
-
-            from .serial_auto import iniciar_thread_serial
-            iniciar_thread_serial()
-
-            from .retencao_auto import iniciar_thread_retencao
-            iniciar_thread_retencao()
-
-            from .pb_auto import iniciar_thread_pb
-            iniciar_thread_pb()
+            from .rotinas import iniciar as _iniciar_rotinas   # lista unica (app/rotinas.py)
+            logger.info("Rotinas de fundo no painel: %s",
+                        ", ".join(_iniciar_rotinas("painel")) or "nenhuma")
 
         # Cria admin inicial se banco vazio
         db = get_db()

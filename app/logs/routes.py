@@ -9,7 +9,7 @@ import os
 import re
 import logging
 from collections import deque
-from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for
+from flask import Blueprint, render_template, request, jsonify, flash, redirect, url_for, abort
 from flask_login import login_required, current_user
 
 bp = Blueprint("logs", __name__)
@@ -213,14 +213,18 @@ def consumo():
     if not current_user.is_admin:
         flash("Acesso restrito a administradores.", "danger")
         return redirect(url_for("monitoramento.dashboard"))
+    import hermes_config as _hc
+    if not _hc.ativo("modulos.consumo"):
+        abort(404)
     from .. import consumo as C
     host = request.host.split(":")[0]
+    porta_croqui = int(_hc.cfg("croqui_externo.porta", 5100))
     links_log = {
         "Hermes-Painel": url_for("logs.visualizar_logs", origem="painel", nivel="WARNING"),
         "Hermes-Worker": url_for("logs.visualizar_logs", origem="worker", nivel="WARNING"),
         "Hermes-Bot":    url_for("logs.visualizar_logs", origem="bot", nivel="WARNING"),
-        "Croqui-Painel": f"http://{host}:5100/logs?fonte=painel",
-        "Croqui-Bot":    f"http://{host}:5100/logs?fonte=servico",
+        "Croqui-Painel": f"http://{host}:{porta_croqui}/logs?fonte=painel",
+        "Croqui-Bot":    f"http://{host}:{porta_croqui}/logs?fonte=servico",
     }
     return render_template("consumo.html", servicos=list(C.SERVICOS), links_log=links_log,
                            periodos=list(C.PERIODOS), limites=C.LIMITES, intervalo=C.INTERVALO_S,
