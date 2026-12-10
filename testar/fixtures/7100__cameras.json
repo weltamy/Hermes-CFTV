@@ -1,0 +1,139 @@
+{
+ "codigo": "7100",
+ "funcao": "verificar_cameras_inoperantes",
+ "agora": "2026-10-29T08:16:10.664647",
+ "dvr_raw": {
+  "codigo_original": "7100",
+  "ip": "10.99.13.2",
+  "rtsp_port": 45021,
+  "http_port": 45021,
+  "modelo": "MHDX3116-C",
+  "canais": 24,
+  "tipo_stream": "intelbras",
+  "tipo_equipamento": "speed_dome",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:08:12",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "intelbras",
+  "modelo_detectado": "MHDX3116-C",
+  "canais_detectados": 24,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 7100",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=031bd0199862171f90cdb650c99360d2; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "269"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjoyNjg2MzIwNzksIm1lc3NhZ2UiOiJDb21wb25lbnQgZXJyb3I6IGxvZ2luIGNoYWxsZW5nZSEifSwiaWQiOjEsInBhcmFtcyI6eyJhdXRob3JpemF0aW9uIjoiIiwiZW5jcnlwdGlvbiI6IkRlZmF1bHQiLCJyYW5kb20iOiI1MzY2ODYwMjYzIiwicmVhbG0iOiJMb2dpbiB0byBjZjAzZWY2N2E1OWQ5ZGM5ZThhMThhYjM3Nzc5MzBhZiJ9LCJyZXN1bHQiOmZhbHNlLCJzZXNzaW9uIjoiMDMxYmQwMTk5ODYyMTcxZjkwY2RiNjUwYzk5MzYwZDIifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=031bd0199862171f90cdb650c99360d2; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "123"
+   },
+   "corpo_b64": "eyJpZCI6MiwicGFyYW1zIjp7ImlzUHdkT3ZlcmR1ZSI6ZmFsc2UsImtlZXBBbGl2ZUludGVydmFsIjo2MH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6IjAzMWJkMDE5OTg2MjE3MWY5MGNkYjY1MGM5OTM2MGQyIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 configManager.getConfig",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=031bd0199862171f90cdb650c99360d2; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "574"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJ0YWJsZSI6W3siTmFtZSI6IkNhbmFsMSJ9LHsiTmFtZSI6IkNhbWVyYSBBIn0seyJOYW1lIjoiQ2FtZXJhIEIifSx7Ik5hbWUiOiJDYW1lcmEgQyJ9LHsiTmFtZSI6IkNhbWVyYSBEIn0seyJOYW1lIjoiQ2FtZXJhIEUifSx7Ik5hbWUiOiJDYW1lcmEgRiJ9LHsiTmFtZSI6IkNhbWVyYSBHIn0seyJOYW1lIjoiQ2FtZXJhIEgifSx7Ik5hbWUiOiJDYW1lcmEgSSJ9LHsiTmFtZSI6IkNhbWVyYSBKIn0seyJOYW1lIjoiQ2FuYWwxMiJ9LHsiTmFtZSI6IkNhbmFsMTMifSx7Ik5hbWUiOiJDYW5hbDE0In0seyJOYW1lIjoiQ2FuYWwxNSJ9LHsiTmFtZSI6Ik1PVE8gSVBDIn0seyJOYW1lIjoiQ2FtZXJhIEsifSx7Ik5hbWUiOiJDYW5hbDE4In0seyJOYW1lIjoiQ2FuYWwxOSJ9LHsiTmFtZSI6IkNhbWVyYSBMIn0seyJOYW1lIjoiQ2FtZXJhIDAxIn0seyJOYW1lIjoiQ2FtZXJhIDAxIn0seyJOYW1lIjoiVklQIEludGVsYnJhcyJ9LHsiTmFtZSI6IlZJUCBJbnRlbGJyYXMifV19LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiIwMzFiZDAxOTk4NjIxNzFmOTBjZGI2NTBjOTkzNjBkMiJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 LogicDeviceManager.getVideoInputChannels",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=031bd0199862171f90cdb650c99360d2; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "316"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJjaGFubmVsQ291bnRJbmZvIjp7IkN1ckNhc2NhZGUiOjAsIkN1ckNvbXBvc2l0ZSI6MTI3LCJDdXJMb2NhbCI6MTUsIkN1ckxvY2FsSW5mbyI6MCwiQ3VyUmVtb3RlIjo5LCJDdXJUb3RhbCI6MjQsIkhETUlWaWRlbyI6MCwiTWF4Q2FzY2FkZSI6MCwiTWF4Q29tcG9zaXRlIjo0MTY2MjI3NTIwLCJNYXhMb2NhbCI6MTUsIk1heFJlbW90ZSI6OSwiTWF4VG90YWwiOjI0LCJUVlZpZGVvIjowLCJWR0FWaWRlbyI6MH19LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiIwMzFiZDAxOTk4NjIxNzFmOTBjZGI2NTBjOTkzNjBkMiJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 LogicDeviceManager.getCameraState",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=031bd0199862171f90cdb650c99360d2; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "Content-Encoding": "deflate",
+    "CONTENT-LENGTH": "1569"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJzdGF0ZXMiOlt7ImNhcHNTdGF0ZSI6dHJ1ZSwiY2hhbm5lbCI6MCwiY29ubmVjdGlvblN0YXRlIjoiQ29ubmVjdGVkIn0seyJjYXBzU3RhdGUiOnRydWUsImNoYW5uZWwiOjEsImNvbm5lY3Rpb25TdGF0ZSI6IkNvbm5lY3RlZCJ9LHsiY2Fwc1N0YXRlIjp0cnVlLCJjaGFubmVsIjoyLCJjb25uZWN0aW9uU3RhdGUiOiJDb25uZWN0ZWQifSx7ImNhcHNTdGF0ZSI6dHJ1ZSwiY2hhbm5lbCI6MywiY29ubmVjdGlvblN0YXRlIjoiQ29ubmVjdGVkIn0seyJjYXBzU3RhdGUiOnRydWUsImNoYW5uZWwiOjQsImNvbm5lY3Rpb25TdGF0ZSI6IkNvbm5lY3RlZCJ9LHsiY2Fwc1N0YXRlIjp0cnVlLCJjaGFubmVsIjo1LCJjb25uZWN0aW9uU3RhdGUiOiJDb25uZWN0ZWQifSx7ImNhcHNTdGF0ZSI6dHJ1ZSwiY2hhbm5lbCI6NiwiY29ubmVjdGlvblN0YXRlIjoiQ29ubmVjdGVkIn0seyJjYXBzU3RhdGUiOnRydWUsImNoYW5uZWwiOjcsImNvbm5lY3Rpb25TdGF0ZSI6IkNvbm5lY3RlZCJ9LHsiY2Fwc1N0YXRlIjp0cnVlLCJjaGFubmVsIjo4LCJjb25uZWN0aW9uU3RhdGUiOiJDb25uZWN0ZWQifSx7ImNhcHNTdGF0ZSI6dHJ1ZSwiY2hhbm5lbCI6OSwiY29ubmVjdGlvblN0YXRlIjoiQ29ubmVjdGVkIn0seyJjYXBzU3RhdGUiOnRydWUsImNoYW5uZWwiOjEwLCJjb25uZWN0aW9uU3RhdGUiOiJDb25uZWN0ZWQifSx7ImNhcHNTdGF0ZSI6dHJ1ZSwiY2hhbm5lbCI6MTEsImNvbm5lY3Rpb25TdGF0ZSI6IkNvbm5lY3RlZCJ9LHsiY2Fwc1N0YXRlIjp0cnVlLCJjaGFubmVsIjoxMiwiY29ubmVjdGlvblN0YXRlIjoiQ29ubmVjdGVkIn0seyJjYXBzU3RhdGUiOnRydWUsImNoYW5uZWwiOjEzLCJjb25uZWN0aW9uU3RhdGUiOiJDb25uZWN0ZWQifSx7ImNhcHNTdGF0ZSI6dHJ1ZSwiY2hhbm5lbCI6MTQsImNvbm5lY3Rpb25TdGF0ZSI6IkNvbm5lY3RlZCJ9LHsiY2Fwc1N0YXRlIjp0cnVlLCJjaGFubmVsIjoxNSwiY29ubmVjdGlvblN0YXRlIjoiQ29ubmVjdGVkIn0seyJjYXBzU3RhdGUiOnRydWUsImNoYW5uZWwiOjE2LCJjb25uZWN0aW9uU3RhdGUiOiJDb25uZWN0ZWQifSx7ImNhcHNTdGF0ZSI6dHJ1ZSwiY2hhbm5lbCI6MTcsImNvbm5lY3Rpb25TdGF0ZSI6IkNvbm5lY3RlZCJ9LHsiY2Fwc1N0YXRlIjp0cnVlLCJjaGFubmVsIjoxOCwiY29ubmVjdGlvblN0YXRlIjoiQ29ubmVjdGVkIn0seyJjYXBzU3RhdGUiOnRydWUsImNoYW5uZWwiOjE5LCJjb25uZWN0aW9uU3RhdGUiOiJDb25uZWN0ZWQifSx7ImNhcHNTdGF0ZSI6dHJ1ZSwiY2hhbm5lbCI6MjAsImNvbm5lY3Rpb25TdGF0ZSI6IkNvbm5lY3RlZCJ9LHsiY2Fwc1N0YXRlIjp0cnVlLCJjaGFubmVsIjoyMSwiY29ubmVjdGlvblN0YXRlIjoiQ29ubmVjdGVkIn0seyJjYXBzU3RhdGUiOnRydWUsImNoYW5uZWwiOjIyLCJjb25uZWN0aW9uU3RhdGUiOiJDb25uZWN0ZWQifSx7ImNhcHNTdGF0ZSI6dHJ1ZSwiY2hhbm5lbCI6MjMsImNvbm5lY3Rpb25TdGF0ZSI6IkNvbm5lY3RlZCJ9XX0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6IjAzMWJkMDE5OTg2MjE3MWY5MGNkYjY1MGM5OTM2MGQyIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 global.logout",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=031bd0199862171f90cdb650c99360d2; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "71"
+   },
+   "corpo_b64": "eyJpZCI6OTk5OSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiMDMxYmQwMTk5ODYyMTcxZjkwY2RiNjUwYzk5MzYwZDIifQo=",
+   "encoding": null
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.13.2",
+    45021
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  CAMERAS INOPERANTES  |  7100  |  10.99.13.2\n──────────────────────────────────────────────────────────────\n  Modelo  : MHDX3116-C\n  Tipo    : intelbras\n  Canais  : 24\n  Usuario : tecnico\n  Porta   : 45021\n\n[1/3] Ping HTTP -> 10.99.13.2:45021\n  OK  Porta 45021 acessivel\n\n[2/3] Autenticando (2 senha(s)) — Tipo: intelbras\n\n[3/3] Status dos canais via RPC2 (Intelbras)...\n  [RPC2_Login] Passo 1: HTTP 200\n  encrypt : Default\n  [RPC2_Login] Passo 2: HTTP 200\n  result  : True\n  OK  Login Dahua/Intelbras bem-sucedido!\n  Cam  1  ATIVA      Canal1 | Connected\n  Cam  2  ATIVA      Camera A | Connected\n  Cam  3  ATIVA      Camera B | Connected\n  Cam  4  ATIVA      Camera C | Connected\n  Cam  5  ATIVA      Camera D | Connected\n  Cam  6  ATIVA      Camera E | Connected\n  Cam  7  ATIVA      Camera F | Connected\n  Cam  8  ATIVA      Camera G | Connected\n  Cam  9  ATIVA      Camera H | Connected\n  Cam 10  ATIVA      Camera I | Connected\n  Cam 11  ATIVA      Camera J | Connected\n  Cam 12  ATIVA      Canal12 | Connected\n  Cam 13  ATIVA      Canal13 | Connected\n  Cam 14  ATIVA      Canal14 | Connected\n  Cam 15  ATIVA      Canal15 | Connected\n  Cam 16  ATIVA      MOTO IPC | Connected\n  Cam 17  ATIVA      Camera K | Connected\n  Cam 18  ATIVA      Canal18 | Connected\n  Cam 19  ATIVA      Canal19 | Connected\n  Cam 20  ATIVA      Camera L | Connected\n  Cam 21  ATIVA      Camera 01 | Connected\n  Cam 22  ATIVA      Camera 01 | Connected\n  Cam 23  ATIVA      VIP Intelbras | Connected\n  Cam 24  ATIVA      VIP Intelbras | Connected\n\n  OK  Todas as cameras operando normalmente\n\n",
+ "retorno": "None"
+}

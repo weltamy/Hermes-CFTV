@@ -1,0 +1,534 @@
+{
+ "codigo": "1024 - A",
+ "funcao": "retencao_gravacao",
+ "agora": "2026-10-29T08:45:28.239933",
+ "dvr_raw": {
+  "codigo_original": "1024 - A",
+  "ip": "10.99.2.217",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "iMHDX3108",
+  "canais": 8,
+  "tipo_stream": "intelbras",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:28:55",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "intelbras",
+  "modelo_detectado": "iMHDX3108",
+  "canais_detectados": 8,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 1024 - A",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "POST /RPC2_Login global.login",
+   "corpo_req": null,
+   "dur": 0.058,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "328"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjoyNjg2MzIwNzksIm1lc3NhZ2UiOiJDb21wb25lbnQgZXJyb3I6IGxvZ2luIGNoYWxsZW5nZSEifSwiaWQiOjEsInBhcmFtcyI6eyJhdXRob3JpemF0aW9uIjoiIiwiZW5jcnlwdGlvbiI6IkRlZmF1bHQiLCJvcGFxdWUiOiJmMmNkYjI3MTUzMzg0MTlmOTk0MzQ0YjI1MGNmYjYxNSIsInFvcCI6WyJhdXRoIl0sInJhbmRvbSI6IjUyMTkwOTAwNzMiLCJyZWFsbSI6IkxvZ2luIHRvIGM5OWIzODg4YmEzMDU1NzRkYzg2ZTNhNmFkMTlhNmVkIn0sInJlc3VsdCI6ZmFsc2UsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "corpo_req": null,
+   "dur": 0.023,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-TYPE": "application/json",
+    "Set-Cookie": "WebClientHttpSessionID=d12216286141230e4f6ca1f5fe9b2153; SameSite=Strict; HttpOnly",
+    "CONTENT-LENGTH": "123"
+   },
+   "corpo_b64": "eyJpZCI6MiwicGFyYW1zIjp7ImlzUHdkT3ZlcmR1ZSI6ZmFsc2UsImtlZXBBbGl2ZUludGVydmFsIjo2MH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": "utf-8"
+  },
+  {
+   "req": "POST /RPC2 StorageDeviceManager.getDeviceInfos",
+   "corpo_req": "66fb4b63e906",
+   "dur": 0.158,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "996"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJkZXZpY2UiOlt7IkJVUyI6IlNBVEEiLCJDYXBhY2l0eSI6NDAwMDc4NzAzMDAxNi4wLCJGaXJtd2FyZSI6IjgwMDBBODAiLCJMb2dpY05vIjowLCJNUlR5cGUiOjAsIk1lZGlhIjoiRElTSyIsIk1vZHVsZSI6IldEQ1dENDNQVVJaODVCV1BZMCIsIk5hbWUiOiJcL2Rldlwvc2RhIiwiUGFyZW50IjoiUmVhZFdyaXRlIiwiUGFydGl0aW9ucyI6W3siRmlsZVN5c3RlbSI6IkRIRlMiLCJHcm91cCI6IlJlYWRXcml0ZSIsIk1vdW50T24iOiJcL2Rldlwvc2RhIiwiTmFtZSI6IlwvZGV2XC9zZGEwIiwiUmVtYWluIjowLjAsIlN0YXR1cyI6Ikx2QXZhaWxhYmxlIiwiVG90YWwiOjk5MTQyMDIxOTM5Mi4wfSx7IkZpbGVTeXN0ZW0iOiJESEZTIiwiR3JvdXAiOiJSZWFkV3JpdGUiLCJNb3VudE9uIjoiXC9kZXZcL3NkYSIsIk5hbWUiOiJcL2Rldlwvc2RhMSIsIlJlbWFpbiI6MC4wLCJTdGF0dXMiOiJMdkF2YWlsYWJsZSIsIlRvdGFsIjoxMDAwMDEwMTUzOTg0LjB9LHsiRmlsZVN5c3RlbSI6IkRIRlMiLCJHcm91cCI6IlJlYWRXcml0ZSIsIk1vdW50T24iOiJcL2Rldlwvc2RhIiwiTmFtZSI6IlwvZGV2XC9zZGEyIiwiUmVtYWluIjowLjAsIlN0YXR1cyI6Ikx2QXZhaWxhYmxlIiwiVG90YWwiOjEwMDAwMTAxNTM5ODQuMH0seyJGaWxlU3lzdGVtIjoiREhGUyIsIkdyb3VwIjoiUmVhZFdyaXRlIiwiTW91bnRPbiI6IlwvZGV2XC9zZGEiLCJOYW1lIjoiXC9kZXZcL3NkYTMiLCJSZW1haW4iOjAuMCwiU3RhdHVzIjoiTHZBdmFpbGFibGUiLCJUb3RhbCI6OTYwMDAyNzg1MjgwLjB9XSwiUGh5c2ljTm8iOjEsIlBvd2VyTW9kZSI6IkFjdGl2ZSIsIlNlcmlhbE5vIjoiV0RXWDAwWDAwWFgwWFgiLCJTdGF0ZSI6IlJ1bm5pbmciLCJUYW5rIjp7IkxldmVsIjowLCJUYW5rTm8iOjB9LCJWb2x1bWUiOiJQaHlzaWNhbFZvbHVtZSJ9XX0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 workDirectory.factory.instance",
+   "corpo_req": "a3992835de7e",
+   "dur": 0.016,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "107"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjotMjY3OTc2NzAxLCJtZXNzYWdlIjoiIn0sImlkIjoxMCwicmVzdWx0IjowLCJzZXNzaW9uIjoiZDEyMjE2Mjg2MTQxMjMwZTRmNmNhMWY1ZmU5YjIxNTMifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 workDirectory.getInfo",
+   "corpo_req": "ed46fd0ec0b6",
+   "dur": 0.022,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "111"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjotMjY3OTc2NzAzLCJtZXNzYWdlIjoiIn0sImlkIjoyMCwicmVzdWx0IjpmYWxzZSwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 workDirectory.getInfo",
+   "corpo_req": "f6e86c8a8059",
+   "dur": 0.016,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "111"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjotMjY3OTc2NzAzLCJtZXNzYWdlIjoiIn0sImlkIjoyMCwicmVzdWx0IjpmYWxzZSwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 configManager.getConfig",
+   "corpo_req": "4a25ac666a5e",
+   "dur": 0.016,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "262"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJ0YWJsZSI6W3siTmFtZSI6IkNhbWVyYSAwMSJ9LHsiTmFtZSI6IkNhbWVyYSAwMiJ9LHsiTmFtZSI6IkNhbWVyYSAwMyJ9LHsiTmFtZSI6IkNhbWVyYSAwNCJ9LHsiTmFtZSI6IlNFTSBDQU1FUkEifSx7Ik5hbWUiOiJTRU0gQ0FNRVJBIn0seyJOYW1lIjoiU0VNIENBTUVSQSJ9LHsiTmFtZSI6IlNFTSBDQU1FUkEifV19LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 LogicDeviceManager.getVideoInputChannels",
+   "corpo_req": "d5819462d09b",
+   "dur": 0.017,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "301"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJjaGFubmVsQ291bnRJbmZvIjp7IkN1ckNhc2NhZGUiOjAsIkN1ckNvbXBvc2l0ZSI6MCwiQ3VyTG9jYWwiOjgsIkN1ckxvY2FsSW5mbyI6MCwiQ3VyUmVtb3RlIjowLCJDdXJUb3RhbCI6OCwiSERNSVZpZGVvIjowLCJNYXhDYXNjYWRlIjowLCJNYXhDb21wb3NpdGUiOjAsIk1heExvY2FsIjo4LCJNYXhSZW1vdGUiOjAsIk1heFRvdGFsIjo4LCJUVlZpZGVvIjowLCJWR0FWaWRlbyI6MH19LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.factory.instance",
+   "corpo_req": "ed790bc540fe",
+   "dur": 0.022,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "74"
+   },
+   "corpo_b64": "eyJpZCI6MjAxLCJyZXN1bHQiOjg4OTkxMDQwLCJzZXNzaW9uIjoiZDEyMjE2Mjg2MTQxMjMwZTRmNmNhMWY1ZmU5YjIxNTMifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.getMaxSize",
+   "corpo_req": "b9a8331ebe3d",
+   "dur": 0.02,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "108"
+   },
+   "corpo_b64": "eyJpZCI6MjAyLCJwYXJhbXMiOnsiaGVpZ2h0IjoxMDgwLCJ3aWR0aCI6MTkyMH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.factory.instance",
+   "corpo_req": "27bb36247b65",
+   "dur": 0.017,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "75"
+   },
+   "corpo_b64": "eyJpZCI6MjAzLCJyZXN1bHQiOjEwNjk3MTIzMiwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.getMaxSize",
+   "corpo_req": "d72a2980984c",
+   "dur": 0.019,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "108"
+   },
+   "corpo_b64": "eyJpZCI6MjA0LCJwYXJhbXMiOnsiaGVpZ2h0IjoxMDgwLCJ3aWR0aCI6MTkyMH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.factory.instance",
+   "corpo_req": "8cfb994fd546",
+   "dur": 0.018,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "75"
+   },
+   "corpo_b64": "eyJpZCI6MjA1LCJyZXN1bHQiOjEwNzAwNTMzNiwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.getMaxSize",
+   "corpo_req": "61ec8d2c2ab2",
+   "dur": 0.012,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "108"
+   },
+   "corpo_b64": "eyJpZCI6MjA2LCJwYXJhbXMiOnsiaGVpZ2h0IjoxMDgwLCJ3aWR0aCI6MTkyMH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.factory.instance",
+   "corpo_req": "91fefbdbe19f",
+   "dur": 0.017,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "75"
+   },
+   "corpo_b64": "eyJpZCI6MjA3LCJyZXN1bHQiOjEwNzA0NzE2OCwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.getMaxSize",
+   "corpo_req": "f890c429b76f",
+   "dur": 0.012,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "108"
+   },
+   "corpo_b64": "eyJpZCI6MjA4LCJwYXJhbXMiOnsiaGVpZ2h0IjoxMDgwLCJ3aWR0aCI6MTkyMH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 global.getCurrentTime",
+   "corpo_req": "08059a6f0adf",
+   "dur": 0.019,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "126"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJ0aW1lIjoiMjAyNi0xMC0yOSAwODo0NToyMyIsInV0YyI6MTc5MzI3NzkyM30sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImQxMjIxNjI4NjE0MTIzMGU0ZjZjYTFmNWZlOWIyMTUzIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.factory.create",
+   "corpo_req": "00e879189cfc",
+   "dur": 0.011,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "76"
+   },
+   "corpo_b64": "eyJpZCI6OTAxLCJyZXN1bHQiOjIwNTA1Nzg3MjAsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.findFile",
+   "corpo_req": "b3a7fae0eca8",
+   "dur": 0.13,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "70"
+   },
+   "corpo_b64": "eyJpZCI6OTAyLCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.findNextFile",
+   "corpo_req": "2b9520227d0d",
+   "dur": 0.035,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "Content-Encoding": "deflate",
+    "CONTENT-LENGTH": "2773"
+   },
+   "corpo_b64": "eyJpZCI6OTAzLCJwYXJhbXMiOnsiZm91bmQiOjgsImluZm9zIjpbeyJDaGFubmVsIjowLCJDbHVzdGVyIjo0MDIxNzYsIkN1dExlbmd0aCI6MTk4NjM5NjE2LCJEaXNrIjoyLCJFbmRUaW1lIjoiMjAyNi0wOC0wMiAwNzo1NDo0MSIsIkV2ZW50cyI6WyJWaWRlb01vdGlvbiJdLCJGaWxlUGF0aCI6IlwvbW50XC9kdnJcLzIwMjYtMDgtMDJcLzBcL2RhdlwvMDdcLzBcLzJcLzQwMjE3NlwvMDcuMzAuMDAtMDcuNTQuNDFbTV1bMEAwXVswXS5kYXYiLCJGbGFncyI6WyJFdmVudCJdLCJMZW5ndGgiOjE5ODYzOTYxNiwiUGFydGl0aW9uIjoyLCJTdGFydFRpbWUiOiIyMDI2LTA4LTAyIDA3OjMwOjAwIiwiVHlwZSI6ImRhdiIsIlZpZGVvU3RyZWFtIjoiTWFpbiJ9LHsiQ2hhbm5lbCI6MCwiQ2x1c3RlciI6NDAyNTY2LCJDdXRMZW5ndGgiOjE1Njk1ODcyMCwiRGlzayI6MiwiRW5kVGltZSI6IjIwMjYtMDgtMDIgMDg6MTQ6MDgiLCJFdmVudHMiOlsiVmlkZW9Nb3Rpb24iXSwiRmlsZVBhdGgiOiJcL21udFwvZHZyXC8yMDI2LTA4LTAyXC8wXC9kYXZcLzA3XC8wXC8yXC80MDI1NjZcLzA3LjU0LjQyLTA4LjE0LjA4W01dWzBAMF1bMF0uZGF2IiwiRmxhZ3MiOlsiRXZlbnQiXSwiTGVuZ3RoIjoxNTY5NTg3MjAsIlBhcnRpdGlvbiI6MiwiU3RhcnRUaW1lIjoiMjAyNi0wOC0wMiAwNzo1NDo0MiIsIlR5cGUiOiJkYXYiLCJWaWRlb1N0cmVhbSI6Ik1haW4ifSx7IkNoYW5uZWwiOjAsIkNsdXN0ZXIiOjQwMjg2NywiQ3V0TGVuZ3RoIjoxMjgzODUwMjQsIkRpc2siOjIsIkVuZFRpbWUiOiIyMDI2LTA4LTAyIDA4OjMwOjAwIiwiRXZlbnRzIjpbIlZpZGVvTW90aW9uIl0sIkZpbGVQYXRoIjoiXC9tbnRcL2R2clwvMjAyNi0wOC0wMlwvMFwvZGF2XC8wOFwvMFwvMlwvNDAyODY3XC8wOC4xNC4xMC0wOC4zMC4wMFtNXVswQDBdWzBdLmRhdiIsIkZsYWdzIjpbIkV2ZW50Il0sIkxlbmd0aCI6MTI4Mzg1MDI0LCJQYXJ0aXRpb24iOjIsIlN0YXJ0VGltZSI6IjIwMjYtMDgtMDIgMDg6MTQ6MTAiLCJUeXBlIjoiZGF2IiwiVmlkZW9TdHJlYW0iOiJNYWluIn0seyJDaGFubmVsIjowLCJDbHVzdGVyIjo0MDMxMTEsIkN1dExlbmd0aCI6MjQxMzAzNTUyLCJEaXNrIjoyLCJFbmRUaW1lIjoiMjAyNi0wOC0wMiAwOTowMDowMCIsIkV2ZW50cyI6WyJWaWRlb01vdGlvbiJdLCJGaWxlUGF0aCI6IlwvbW50XC9kdnJcLzIwMjYtMDgtMDJcLzBcL2RhdlwvMDhcLzBcLzJcLzQwMzExMVwvMDguMzAuMDAtMDkuMDAuMDBbTV1bMEAwXVswXS5kYXYiLCJGbGFncyI6WyJFdmVudCJdLCJMZW5ndGgiOjI0MTMwMzU1MiwiUGFydGl0aW9uIjoyLCJTdGFydFRpbWUiOiIyMDI2LTA4LTAyIDA4OjMwOjAwIiwiVHlwZSI6ImRhdiIsIlZpZGVvU3RyZWFtIjoiTWFpbiJ9LHsiQ2hhbm5lbCI6MCwiQ2x1c3RlciI6NDAzNTc1LCJDdXRMZW5ndGgiOjEyMDQ1NTE2OCwiRGlzayI6MiwiRW5kVGltZSI6IjIwMjYtMDgtMDIgMDk6MTQ6NDkiLCJFdmVudHMiOlsiVmlkZW9Nb3Rpb24iXSwiRmlsZVBhdGgiOiJcL21udFwvZHZyXC8yMDI2LTA4LTAyXC8wXC9kYXZcLzA5XC8wXC8yXC80MDM1NzVcLzA5LjAwLjAwLTA5LjE0LjQ5W01dWzBAMF1bMF0uZGF2IiwiRmxhZ3MiOlsiRXZlbnQiXSwiTGVuZ3RoIjoxMjA0NTUxNjgsIlBhcnRpdGlvbiI6MiwiU3RhcnRUaW1lIjoiMjAyNi0wOC0wMiAwOTowMDowMCIsIlR5cGUiOiJkYXYiLCJWaWRlb1N0cmVhbSI6Ik1haW4ifSx7IkNoYW5uZWwiOjAsIkNsdXN0ZXIiOjQwMzgwNSwiQ3V0TGVuZ3RoIjoxMjI5NDU1MzYsIkRpc2siOjIsIkVuZFRpbWUiOiIyMDI2LTA4LTAyIDA5OjMwOjAwIiwiRXZlbnRzIjpbIlZpZGVvTW90aW9uIl0sIkZpbGVQYXRoIjoiXC9tbnRcL2R2clwvMjAyNi0wOC0wMlwvMFwvZGF2XC8wOVwvMFwvMlwvNDAzODA1XC8wOS4xNC41MS0wOS4zMC4wMFtNXVswQDBdWzBdLmRhdiIsIkZsYWdzIjpbIkV2ZW50Il0sIkxlbmd0aCI6MTIyOTQ1NTM2LCJQYXJ0aXRpb24iOjIsIlN0YXJ0VGltZSI6IjIwMjYtMDgtMDIgMDk6MTQ6NTEiLCJUeXBlIjoiZGF2IiwiVmlkZW9TdHJlYW0iOiJNYWluIn0seyJDaGFubmVsIjowLCJDbHVzdGVyIjo0MDQwMzksIkN1dExlbmd0aCI6MjQxMzY5MDg4LCJEaXNrIjoyLCJFbmRUaW1lIjoiMjAyNi0wOC0wMiAxMDowMDowMCIsIkV2ZW50cyI6WyJWaWRlb01vdGlvbiJdLCJGaWxlUGF0aCI6IlwvbW50XC9kdnJcLzIwMjYtMDgtMDJcLzBcL2RhdlwvMDlcLzBcLzJcLzQwNDAzOVwvMDkuMzAuMDAtMTAuMDAuMDBbTV1bMEAwXVswXS5kYXYiLCJGbGFncyI6WyJFdmVudCJdLCJMZW5ndGgiOjI0MTM2OTA4OCwiUGFydGl0aW9uIjoyLCJTdGFydFRpbWUiOiIyMDI2LTA4LTAyIDA5OjMwOjAwIiwiVHlwZSI6ImRhdiIsIlZpZGVvU3RyZWFtIjoiTWFpbiJ9LHsiQ2hhbm5lbCI6MCwiQ2x1c3RlciI6NDA0NTAzLCJDdXRMZW5ndGgiOjI0MTQzNDYyNCwiRGlzayI6MiwiRW5kVGltZSI6IjIwMjYtMDgtMDIgMTA6MzA6MDAiLCJFdmVudHMiOlsiVmlkZW9Nb3Rpb24iXSwiRmlsZVBhdGgiOiJcL21udFwvZHZyXC8yMDI2LTA4LTAyXC8wXC9kYXZcLzEwXC8wXC8yXC80MDQ1MDNcLzEwLjAwLjAwLTEwLjMwLjAwW01dWzBAMF1bMF0uZGF2IiwiRmxhZ3MiOlsiRXZlbnQiXSwiTGVuZ3RoIjoyNDE0MzQ2MjQsIlBhcnRpdGlvbiI6MiwiU3RhcnRUaW1lIjoiMjAyNi0wOC0wMiAxMDowMDowMCIsIlR5cGUiOiJkYXYiLCJWaWRlb1N0cmVhbSI6Ik1haW4ifV19LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.close",
+   "corpo_req": "8402f3b6a061",
+   "dur": 0.014,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "70"
+   },
+   "corpo_b64": "eyJpZCI6OTA0LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.factory.create",
+   "corpo_req": "00e879189cfc",
+   "dur": 0.02,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "76"
+   },
+   "corpo_b64": "eyJpZCI6OTAxLCJyZXN1bHQiOjMwMjc1ODk1MDQsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.findFile",
+   "corpo_req": "38172f2ba27b",
+   "dur": 0.05,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "70"
+   },
+   "corpo_b64": "eyJpZCI6OTAyLCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.findNextFile",
+   "corpo_req": "3efc6f75f808",
+   "dur": 0.029,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "Content-Encoding": "deflate",
+    "CONTENT-LENGTH": "2773"
+   },
+   "corpo_b64": "eyJpZCI6OTAzLCJwYXJhbXMiOnsiZm91bmQiOjgsImluZm9zIjpbeyJDaGFubmVsIjoxLCJDbHVzdGVyIjo0MDIxNzgsIkN1dExlbmd0aCI6MjQwODQ0ODAwLCJEaXNrIjoyLCJFbmRUaW1lIjoiMjAyNi0wOC0wMiAwODowMDowMCIsIkV2ZW50cyI6WyJWaWRlb01vdGlvbiJdLCJGaWxlUGF0aCI6IlwvbW50XC9kdnJcLzIwMjYtMDgtMDJcLzFcL2RhdlwvMDdcLzBcLzJcLzQwMjE3OFwvMDcuMzAuMDAtMDguMDAuMDBbTV1bMEAwXVswXS5kYXYiLCJGbGFncyI6WyJFdmVudCJdLCJMZW5ndGgiOjI0MDg0NDgwMCwiUGFydGl0aW9uIjoyLCJTdGFydFRpbWUiOiIyMDI2LTA4LTAyIDA3OjMwOjAwIiwiVHlwZSI6ImRhdiIsIlZpZGVvU3RyZWFtIjoiTWFpbiJ9LHsiQ2hhbm5lbCI6MSwiQ2x1c3RlciI6NDAyNjUxLCJDdXRMZW5ndGgiOjI0MDkxMDMzNiwiRGlzayI6MiwiRW5kVGltZSI6IjIwMjYtMDgtMDIgMDg6MzA6MDAiLCJFdmVudHMiOlsiVmlkZW9Nb3Rpb24iXSwiRmlsZVBhdGgiOiJcL21udFwvZHZyXC8yMDI2LTA4LTAyXC8xXC9kYXZcLzA4XC8wXC8yXC80MDI2NTFcLzA4LjAwLjAwLTA4LjMwLjAwW01dWzBAMF1bMF0uZGF2IiwiRmxhZ3MiOlsiRXZlbnQiXSwiTGVuZ3RoIjoyNDA5MTAzMzYsIlBhcnRpdGlvbiI6MiwiU3RhcnRUaW1lIjoiMjAyNi0wOC0wMiAwODowMDowMCIsIlR5cGUiOiJkYXYiLCJWaWRlb1N0cmVhbSI6Ik1haW4ifSx7IkNoYW5uZWwiOjEsIkNsdXN0ZXIiOjQwMzExMiwiQ3V0TGVuZ3RoIjoyNDEzNjkwODgsIkRpc2siOjIsIkVuZFRpbWUiOiIyMDI2LTA4LTAyIDA5OjAwOjAwIiwiRXZlbnRzIjpbIlZpZGVvTW90aW9uIl0sIkZpbGVQYXRoIjoiXC9tbnRcL2R2clwvMjAyNi0wOC0wMlwvMVwvZGF2XC8wOFwvMFwvMlwvNDAzMTEyXC8wOC4zMC4wMC0wOS4wMC4wMFtNXVswQDBdWzBdLmRhdiIsIkZsYWdzIjpbIkV2ZW50Il0sIkxlbmd0aCI6MjQxMzY5MDg4LCJQYXJ0aXRpb24iOjIsIlN0YXJ0VGltZSI6IjIwMjYtMDgtMDIgMDg6MzA6MDAiLCJUeXBlIjoiZGF2IiwiVmlkZW9TdHJlYW0iOiJNYWluIn0seyJDaGFubmVsIjoxLCJDbHVzdGVyIjo0MDM1NzQsIkN1dExlbmd0aCI6MjQxMTcyNDgwLCJEaXNrIjoyLCJFbmRUaW1lIjoiMjAyNi0wOC0wMiAwOTozMDowMCIsIkV2ZW50cyI6WyJWaWRlb01vdGlvbiJdLCJGaWxlUGF0aCI6IlwvbW50XC9kdnJcLzIwMjYtMDgtMDJcLzFcL2RhdlwvMDlcLzBcLzJcLzQwMzU3NFwvMDkuMDAuMDAtMDkuMzAuMDBbTV1bMEAwXVswXS5kYXYiLCJGbGFncyI6WyJFdmVudCJdLCJMZW5ndGgiOjI0MTE3MjQ4MCwiUGFydGl0aW9uIjoyLCJTdGFydFRpbWUiOiIyMDI2LTA4LTAyIDA5OjAwOjAwIiwiVHlwZSI6ImRhdiIsIlZpZGVvU3RyZWFtIjoiTWFpbiJ9LHsiQ2hhbm5lbCI6MSwiQ2x1c3RlciI6NDA0MDM4LCJDdXRMZW5ndGgiOjI0MTQzNDYyNCwiRGlzayI6MiwiRW5kVGltZSI6IjIwMjYtMDgtMDIgMTA6MDA6MDAiLCJFdmVudHMiOlsiVmlkZW9Nb3Rpb24iXSwiRmlsZVBhdGgiOiJcL21udFwvZHZyXC8yMDI2LTA4LTAyXC8xXC9kYXZcLzA5XC8wXC8yXC80MDQwMzhcLzA5LjMwLjAwLTEwLjAwLjAwW01dWzBAMF1bMF0uZGF2IiwiRmxhZ3MiOlsiRXZlbnQiXSwiTGVuZ3RoIjoyNDE0MzQ2MjQsIlBhcnRpdGlvbiI6MiwiU3RhcnRUaW1lIjoiMjAyNi0wOC0wMiAwOTozMDowMCIsIlR5cGUiOiJkYXYiLCJWaWRlb1N0cmVhbSI6Ik1haW4ifSx7IkNoYW5uZWwiOjEsIkNsdXN0ZXIiOjQwNDUwNCwiQ3V0TGVuZ3RoIjoyNDExNzI0ODAsIkRpc2siOjIsIkVuZFRpbWUiOiIyMDI2LTA4LTAyIDEwOjMwOjAwIiwiRXZlbnRzIjpbIlZpZGVvTW90aW9uIl0sIkZpbGVQYXRoIjoiXC9tbnRcL2R2clwvMjAyNi0wOC0wMlwvMVwvZGF2XC8xMFwvMFwvMlwvNDA0NTA0XC8xMC4wMC4wMC0xMC4zMC4wMFtNXVswQDBdWzBdLmRhdiIsIkZsYWdzIjpbIkV2ZW50Il0sIkxlbmd0aCI6MjQxMTcyNDgwLCJQYXJ0aXRpb24iOjIsIlN0YXJ0VGltZSI6IjIwMjYtMDgtMDIgMTA6MDA6MDAiLCJUeXBlIjoiZGF2IiwiVmlkZW9TdHJlYW0iOiJNYWluIn0seyJDaGFubmVsIjoxLCJDbHVzdGVyIjo0MDQ5NjYsIkN1dExlbmd0aCI6MjQxMTcyNDgwLCJEaXNrIjoyLCJFbmRUaW1lIjoiMjAyNi0wOC0wMiAxMTowMDowMCIsIkV2ZW50cyI6WyJWaWRlb01vdGlvbiJdLCJGaWxlUGF0aCI6IlwvbW50XC9kdnJcLzIwMjYtMDgtMDJcLzFcL2RhdlwvMTBcLzBcLzJcLzQwNDk2NlwvMTAuMzAuMDAtMTEuMDAuMDBbTV1bMEAwXVswXS5kYXYiLCJGbGFncyI6WyJFdmVudCJdLCJMZW5ndGgiOjI0MTE3MjQ4MCwiUGFydGl0aW9uIjoyLCJTdGFydFRpbWUiOiIyMDI2LTA4LTAyIDEwOjMwOjAwIiwiVHlwZSI6ImRhdiIsIlZpZGVvU3RyZWFtIjoiTWFpbiJ9LHsiQ2hhbm5lbCI6MSwiQ2x1c3RlciI6NDA1NDI2LCJDdXRMZW5ndGgiOjI0MTA0MTQwOCwiRGlzayI6MiwiRW5kVGltZSI6IjIwMjYtMDgtMDIgMTE6MzA6MDAiLCJFdmVudHMiOlsiVmlkZW9Nb3Rpb24iXSwiRmlsZVBhdGgiOiJcL21udFwvZHZyXC8yMDI2LTA4LTAyXC8xXC9kYXZcLzExXC8wXC8yXC80MDU0MjZcLzExLjAwLjAwLTExLjMwLjAwW01dWzBAMF1bMF0uZGF2IiwiRmxhZ3MiOlsiRXZlbnQiXSwiTGVuZ3RoIjoyNDEwNDE0MDgsIlBhcnRpdGlvbiI6MiwiU3RhcnRUaW1lIjoiMjAyNi0wOC0wMiAxMTowMDowMCIsIlR5cGUiOiJkYXYiLCJWaWRlb1N0cmVhbSI6Ik1haW4ifV19LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.close",
+   "corpo_req": "6576484e5499",
+   "dur": 0.013,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "70"
+   },
+   "corpo_b64": "eyJpZCI6OTA0LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.factory.create",
+   "corpo_req": "00e879189cfc",
+   "dur": 0.018,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "76"
+   },
+   "corpo_b64": "eyJpZCI6OTAxLCJyZXN1bHQiOjMwMjg5MjU2MDgsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.findFile",
+   "corpo_req": "c08c9b5a5759",
+   "dur": 0.039,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "70"
+   },
+   "corpo_b64": "eyJpZCI6OTAyLCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.findNextFile",
+   "corpo_req": "cced124e8f0a",
+   "dur": 0.035,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "Content-Encoding": "deflate",
+    "CONTENT-LENGTH": "2761"
+   },
+   "corpo_b64": "eyJpZCI6OTAzLCJwYXJhbXMiOnsiZm91bmQiOjgsImluZm9zIjpbeyJDaGFubmVsIjoyLCJDbHVzdGVyIjo0MDIxNzcsIkN1dExlbmd0aCI6Mjg0NDI2MjQsIkRpc2siOjIsIkVuZFRpbWUiOiIyMDI2LTA4LTAyIDA3OjMzOjE4IiwiRXZlbnRzIjpbIlZpZGVvTW90aW9uIl0sIkZpbGVQYXRoIjoiXC9tbnRcL2R2clwvMjAyNi0wOC0wMlwvMlwvZGF2XC8wN1wvMFwvMlwvNDAyMTc3XC8wNy4zMC4wMC0wNy4zMy4xOFtNXVswQDBdWzBdLmRhdiIsIkZsYWdzIjpbIkV2ZW50Il0sIkxlbmd0aCI6Mjg0NDI2MjQsIlBhcnRpdGlvbiI6MiwiU3RhcnRUaW1lIjoiMjAyNi0wOC0wMiAwNzozMDowMCIsIlR5cGUiOiJkYXYiLCJWaWRlb1N0cmVhbSI6Ik1haW4ifSx7IkNoYW5uZWwiOjIsIkNsdXN0ZXIiOjQwMjIzMSwiQ3V0TGVuZ3RoIjoyNzY1NjE5MiwiRGlzayI6MiwiRW5kVGltZSI6IjIwMjYtMDgtMDIgMDc6MzY6MjkiLCJFdmVudHMiOlsiVmlkZW9Nb3Rpb24iXSwiRmlsZVBhdGgiOiJcL21udFwvZHZyXC8yMDI2LTA4LTAyXC8yXC9kYXZcLzA3XC8wXC8yXC80MDIyMzFcLzA3LjMzLjIwLTA3LjM2LjI5W01dWzBAMF1bMF0uZGF2IiwiRmxhZ3MiOlsiRXZlbnQiXSwiTGVuZ3RoIjoyNzY1NjE5MiwiUGFydGl0aW9uIjoyLCJTdGFydFRpbWUiOiIyMDI2LTA4LTAyIDA3OjMzOjIwIiwiVHlwZSI6ImRhdiIsIlZpZGVvU3RyZWFtIjoiTWFpbiJ9LHsiQ2hhbm5lbCI6MiwiQ2x1c3RlciI6NDAyMjgxLCJDdXRMZW5ndGgiOjM4OTkzOTIwLCJEaXNrIjoyLCJFbmRUaW1lIjoiMjAyNi0wOC0wMiAwNzo0MTowNiIsIkV2ZW50cyI6WyJWaWRlb01vdGlvbiJdLCJGaWxlUGF0aCI6IlwvbW50XC9kdnJcLzIwMjYtMDgtMDJcLzJcL2RhdlwvMDdcLzBcLzJcLzQwMjI4MVwvMDcuMzYuMzItMDcuNDEuMDZbTV1bMEAwXVswXS5kYXYiLCJGbGFncyI6WyJFdmVudCJdLCJMZW5ndGgiOjM4OTkzOTIwLCJQYXJ0aXRpb24iOjIsIlN0YXJ0VGltZSI6IjIwMjYtMDgtMDIgMDc6MzY6MzIiLCJUeXBlIjoiZGF2IiwiVmlkZW9TdHJlYW0iOiJNYWluIn0seyJDaGFubmVsIjoyLCJDbHVzdGVyIjo0MDIzNTcsIkN1dExlbmd0aCI6NjI2NTI0MTYsIkRpc2siOjIsIkVuZFRpbWUiOiIyMDI2LTA4LTAyIDA3OjQ4OjQxIiwiRXZlbnRzIjpbIlZpZGVvTW90aW9uIl0sIkZpbGVQYXRoIjoiXC9tbnRcL2R2clwvMjAyNi0wOC0wMlwvMlwvZGF2XC8wN1wvMFwvMlwvNDAyMzU3XC8wNy40MS4wOC0wNy40OC40MVtNXVswQDBdWzBdLmRhdiIsIkZsYWdzIjpbIkV2ZW50Il0sIkxlbmd0aCI6NjI2NTI0MTYsIlBhcnRpdGlvbiI6MiwiU3RhcnRUaW1lIjoiMjAyNi0wOC0wMiAwNzo0MTowOCIsIlR5cGUiOiJkYXYiLCJWaWRlb1N0cmVhbSI6Ik1haW4ifSx7IkNoYW5uZWwiOjIsIkNsdXN0ZXIiOjQwMjQ3MiwiQ3V0TGVuZ3RoIjoyMDQ0NzIzMiwiRGlzayI6MiwiRW5kVGltZSI6IjIwMjYtMDgtMDIgMDc6NTA6NTgiLCJFdmVudHMiOlsiVmlkZW9Nb3Rpb24iXSwiRmlsZVBhdGgiOiJcL21udFwvZHZyXC8yMDI2LTA4LTAyXC8yXC9kYXZcLzA3XC8wXC8yXC80MDI0NzJcLzA3LjQ4LjQ0LTA3LjUwLjU4W01dWzBAMF1bMF0uZGF2IiwiRmxhZ3MiOlsiRXZlbnQiXSwiTGVuZ3RoIjoyMDQ0NzIzMiwiUGFydGl0aW9uIjoyLCJTdGFydFRpbWUiOiIyMDI2LTA4LTAyIDA3OjQ4OjQ0IiwiVHlwZSI6ImRhdiIsIlZpZGVvU3RyZWFtIjoiTWFpbiJ9LHsiQ2hhbm5lbCI6MiwiQ2x1c3RlciI6NDAyNTA5LCJDdXRMZW5ndGgiOjYyMzI0NzM2LCJEaXNrIjoyLCJFbmRUaW1lIjoiMjAyNi0wOC0wMiAwNzo1ODozMCIsIkV2ZW50cyI6WyJWaWRlb01vdGlvbiJdLCJGaWxlUGF0aCI6IlwvbW50XC9kdnJcLzIwMjYtMDgtMDJcLzJcL2RhdlwvMDdcLzBcLzJcLzQwMjUwOVwvMDcuNTEuMDMtMDcuNTguMzBbTV1bMEAwXVswXS5kYXYiLCJGbGFncyI6WyJFdmVudCJdLCJMZW5ndGgiOjYyMzI0NzM2LCJQYXJ0aXRpb24iOjIsIlN0YXJ0VGltZSI6IjIwMjYtMDgtMDIgMDc6NTE6MDMiLCJUeXBlIjoiZGF2IiwiVmlkZW9TdHJlYW0iOiJNYWluIn0seyJDaGFubmVsIjoyLCJDbHVzdGVyIjo0MDI2MjYsIkN1dExlbmd0aCI6MjUzMTY1NTY4LCJEaXNrIjoyLCJFbmRUaW1lIjoiMjAyNi0wOC0wMiAwODozMDowMCIsIkV2ZW50cyI6WyJWaWRlb01vdGlvbiJdLCJGaWxlUGF0aCI6IlwvbW50XC9kdnJcLzIwMjYtMDgtMDJcLzJcL2RhdlwvMDdcLzBcLzJcLzQwMjYyNlwvMDcuNTguMzMtMDguMzAuMDBbTV1bMEAwXVswXS5kYXYiLCJGbGFncyI6WyJFdmVudCJdLCJMZW5ndGgiOjI1MzE2NTU2OCwiUGFydGl0aW9uIjoyLCJTdGFydFRpbWUiOiIyMDI2LTA4LTAyIDA3OjU4OjMzIiwiVHlwZSI6ImRhdiIsIlZpZGVvU3RyZWFtIjoiTWFpbiJ9LHsiQ2hhbm5lbCI6MiwiQ2x1c3RlciI6NDAzMTA5LCJDdXRMZW5ndGgiOjIxNzQ0ODQ0OCwiRGlzayI6MiwiRW5kVGltZSI6IjIwMjYtMDgtMDIgMDg6NTY6NTkiLCJFdmVudHMiOlsiVmlkZW9Nb3Rpb24iXSwiRmlsZVBhdGgiOiJcL21udFwvZHZyXC8yMDI2LTA4LTAyXC8yXC9kYXZcLzA4XC8wXC8yXC80MDMxMDlcLzA4LjMwLjAwLTA4LjU2LjU5W01dWzBAMF1bMF0uZGF2IiwiRmxhZ3MiOlsiRXZlbnQiXSwiTGVuZ3RoIjoyMTc0NDg0NDgsIlBhcnRpdGlvbiI6MiwiU3RhcnRUaW1lIjoiMjAyNi0wOC0wMiAwODozMDowMCIsIlR5cGUiOiJkYXYiLCJWaWRlb1N0cmVhbSI6Ik1haW4ifV19LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 mediaFileFind.close",
+   "corpo_req": "32c16dad5567",
+   "dur": 0.016,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "70"
+   },
+   "corpo_b64": "eyJpZCI6OTA0LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiJkMTIyMTYyODYxNDEyMzBlNGY2Y2ExZjVmZTliMjE1MyJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 global.logout",
+   "corpo_req": "36a847a854d4",
+   "dur": 0.02,
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "71"
+   },
+   "corpo_b64": "eyJpZCI6OTk5OSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiZDEyMjE2Mjg2MTQxMjMwZTRmNmNhMWY1ZmU5YjIxNTMifQo=",
+   "encoding": null
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.2.217",
+    8080
+   ],
+   "ok": true,
+   "dur": 0.004
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  DISPONIBILIDADE DE GRAVACOES  |  1024 - A  |  10.99.2.217\n──────────────────────────────────────────────────────────────\n  Modelo  : iMHDX3108\n  Tipo    : intelbras\n  Canais  : 8\n  Janela  : ultimos 90 dias\n  Faixas  : >30d CONFORME | >20d REGULAR | >10d ALERTA | resto CRITICO\n  [RPC2_Login] Passo 1: HTTP 200\n  encrypt : Default\n  [RPC2_Login] Passo 2: HTTP 200\n  result  : True\n  OK  Login Dahua/Intelbras bem-sucedido!\n  HD      : 3726 GB, 100.0% em uso  [ok]\n\n  Canais sem camera (ignorados): 5, 6, 7, 8\n  Canal   Dias    Gravando desde        Janela   Obs\n  ----------------------------------------------------------------\n  1       88      2026-08-02 07:30:00   90       \n  2       88      2026-08-02 07:30:00   90       \n  3       88      2026-08-02 07:30:00   90       \n\n  Dias medidos  : 88\n  Gravando desde: 2026-08-02 07:30:00\n  CLASSE        : CONFORME  (88 dias em disco)\n  Tempo         : 0.6s (orcamento 30s)\n\n",
+ "retorno": "{'dias': 88, 'dias_min': 88, 'desde': '2026-08-02 07:30:00', 'aprox': False, 'janela': 90, 'canais_sondados': [1, 2, 3], 'canais_sem_gravacao': [], 'canais_ignorados': [5, 6, 7, 8], 'detalhe': {1: {'dias': 88, 'desde': '2026-08-02 07:30:00', 'metodo': 'janela', 'descartados': 0, 'erro': '', 'janela': 90, 'truncado': False}, 2: {'dias': 88, 'desde': '2026-08-02 07:30:00', 'metodo': 'janela', 'descartados': 0, 'erro': '', 'janela': 90, 'truncado': False}, 3: {'dias': 88, 'desde': '2026-08-02 07:30:00', 'metodo': 'janela', 'descartados': 0, 'erro': '', 'janela': 90, 'truncado': False}}, 'segundos': 0.6, 'erro': '', 'retentavel': False, 'relogio_diff_seg': -5, 'relogio_erro': '', 'descartados': 0, 'classe': 'CONFORME', 'rotulo': 'Conforme', 'dias_efetivo': 88, 'projetado': False, 'motivo': '88 dias em disco'}"
+}

@@ -1,0 +1,106 @@
+{
+ "codigo": "1024 - A",
+ "funcao": "verificar_datetime",
+ "agora": "2026-10-29T08:16:09.878679",
+ "dvr_raw": {
+  "codigo_original": "1024 - A",
+  "ip": "10.99.2.217",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "iMHDX3108",
+  "canais": 8,
+  "tipo_stream": "intelbras",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:07:40",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "intelbras",
+  "modelo_detectado": "iMHDX3108",
+  "canais_detectados": 8,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 1024 - A",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "328"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjoyNjg2MzIwNzksIm1lc3NhZ2UiOiJDb21wb25lbnQgZXJyb3I6IGxvZ2luIGNoYWxsZW5nZSEifSwiaWQiOjEsInBhcmFtcyI6eyJhdXRob3JpemF0aW9uIjoiIiwiZW5jcnlwdGlvbiI6IkRlZmF1bHQiLCJvcGFxdWUiOiI0NWQwMzUzMzliYmEzNGZlNDM0ZTU2NjdmYzhmYmEzMCIsInFvcCI6WyJhdXRoIl0sInJhbmRvbSI6IjM0OTA2MDEyNzYiLCJyZWFsbSI6IkxvZ2luIHRvIGM5OWIzODg4YmEzMDU1NzRkYzg2ZTNhNmFkMTlhNmVkIn0sInJlc3VsdCI6ZmFsc2UsInNlc3Npb24iOiJjYTMzOGY2MzU0YjgwMGQxOGMxNWI0ODcxMWE1YzBmZSJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-TYPE": "application/json",
+    "Set-Cookie": "WebClientHttpSessionID=ca338f6354b800d18c15b48711a5c0fe; SameSite=Strict; HttpOnly",
+    "CONTENT-LENGTH": "123"
+   },
+   "corpo_b64": "eyJpZCI6MiwicGFyYW1zIjp7ImlzUHdkT3ZlcmR1ZSI6ZmFsc2UsImtlZXBBbGl2ZUludGVydmFsIjo2MH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImNhMzM4ZjYzNTRiODAwZDE4YzE1YjQ4NzExYTVjMGZlIn0K",
+   "encoding": "utf-8"
+  },
+  {
+   "req": "POST /RPC2 global.getCurrentTime",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "126"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJ0aW1lIjoiMjAyNi0xMC0yOSAwODoxNjowNSIsInV0YyI6MTc5MzI3NjE2NX0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImNhMzM4ZjYzNTRiODAwZDE4YzE1YjQ4NzExYTVjMGZlIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 global.logout",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "71"
+   },
+   "corpo_b64": "eyJpZCI6OTk5OSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiY2EzMzhmNjM1NGI4MDBkMThjMTViNDg3MTFhNWMwZmUifQo=",
+   "encoding": null
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.2.217",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  VERIFICACAO DATA/HORA  |  1024 - A  |  10.99.2.217\n──────────────────────────────────────────────────────────────\n  Modelo  : iMHDX3108\n  Tipo    : intelbras\n  Horario local: 2026-10-29 08:16:09\n  [RPC2_Login] Passo 1: HTTP 200\n  encrypt : Default\n  [RPC2_Login] Passo 2: HTTP 200\n  result  : True\n  OK  Login Dahua/Intelbras bem-sucedido!\n  Auth OK ('sen*****')\n\n  Horario DVR   : 2026-10-29 08:16:05\n  Horario local : 2026-10-29 08:16:09\n  Diferenca     : 4s\n  Status        : OK  Relogio sincronizado (diff=4s)\n\n",
+ "retorno": "None"
+}

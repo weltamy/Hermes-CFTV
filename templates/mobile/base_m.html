@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1a33">
+  <title>{% block title %}Hermes{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ static_v('img/favicon-64.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0d1117; --surface:#161b22; --surface2:#1c2230; --border:#21262d; --border2:#30363d;
+      --text:#e6edf3; --text2:#8b949e; --text-soft:#c9d1d9;
+      --navy1:#0c1a33; --navy2:#081325; --nav-txt:#9fb2d0; --nav-sub:#8fa6c9;
+      --cyan:#22d3ee; --cyan-lt:rgba(34,211,238,.12);
+      --blue:#58a6ff; --ok:#4ade80; --ok-bar:#22c55e; --danger:#f87171; --warn:#fbbf24;
+      --purple:#c084fc; --slate:#94a3b8;
+      --sans:'DM Sans',system-ui,sans-serif; --mono:'DM Mono',ui-monospace,monospace;
+      --display:'Space Grotesk',var(--sans);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;height:100%}
+    body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;
+         line-height:1.45;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+    a{color:var(--blue);text-decoration:none}
+    button{font-family:var(--sans)}
+    .app{min-height:100%;display:flex;flex-direction:column}
+    .bar{background:linear-gradient(185deg,var(--navy1),var(--navy2))}
+    .logo{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+    .top{position:sticky;top:0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 12px 12px;
+         border-bottom:1px solid rgba(120,170,255,.12)}
+    .main{flex:1;padding:14px 14px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:16px}
+    .h2{margin:0;font-size:15px;font-weight:700;color:#fff}
+    .mono{font-family:var(--mono)}
+    .muted{color:var(--text2)}
+    .icon-btn{width:44px;height:44px;border:1px solid rgba(120,170,255,.18);border-radius:12px;
+              background:rgba(120,170,255,.06);color:#c9d6ea;display:inline-flex;align-items:center;
+              justify-content:center;cursor:pointer;flex-shrink:0}
+    .btn{min-height:44px;padding:0 14px;border:1px solid var(--border2);border-radius:12px;background:var(--surface2);
+         color:var(--text);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+    .btn:disabled{opacity:.55;cursor:default}
+    .btn-cyan{background:var(--cyan);border-color:var(--cyan);color:var(--navy2);font-weight:700}
+    .btn-outline-cyan{background:rgba(34,211,238,.08);border-color:var(--cyan);color:var(--cyan);font-weight:700}
+    .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
+    .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+         gap:4px;padding:6px 6px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(120,170,255,.12)}
+    .nav a{min-height:56px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+           gap:3px;font-size:11px;font-weight:500;color:var(--nav-txt)}
+    .nav a.on{background:var(--cyan-lt);color:#fff;font-weight:700}
+    .nav a.on svg{stroke:var(--cyan)}
+    .toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;padding:12px 14px;
+           border-radius:12px;background:#1c2230;border:1px solid var(--border2);color:var(--text);font-size:13px;
+           box-shadow:0 8px 24px rgba(0,0,0,.5);display:none}
+    .toast.on{display:block}
+    .vazio{padding:28px 16px;text-align:center;color:var(--text2)}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    {% block css %}{% endblock %}
+  </style>
+</head>
+<body>
+<div class="app">
+  {% block topo %}{% endblock %}
+  <main class="main">{% block conteudo %}{% endblock %}</main>
+  {% block nav %}
+  <nav class="nav bar" aria-label="Navegação principal">
+    <a href="{{ url_for('mobile.painel') }}" class="{{ 'on' if aba == 'painel' }}" {% if aba == 'painel' %}aria-current="page"{% endif %}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Painel
+    </a>
+    <a href="{{ url_for('mobile.painel') }}#buscar" id="nav-buscar">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      Buscar
+    </a>
+    <a href="{{ url_for('mobile.desktop') }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Versão PC
+    </a>
+    <form id="form-logout" method="post" action="{{ url_for('auth.logout') }}" hidden></form>
+    <a href="#" onclick="document.getElementById('form-logout').submit();return false;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      Sair
+    </a>
+  </nav>
+  {% endblock %}
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ── utilitarios comuns da versao mobile ── */
+async function apiFetch(url,opts={}){
+  try{
+    const h=Object.assign({"X-Hermes-Sessao":"1"},opts.headers||{});
+    const r=await fetch(url,Object.assign({},opts,{headers:h,credentials:"same-origin"}));
+    if(r.status===401||r.redirected&&r.url.indexOf("/login")>=0){location.href="/login?next="+encodeURIComponent(location.pathname);return{ok:false,error:"login"};}
+    const ct=r.headers.get("content-type")||"";
+    if(!ct.includes("application/json"))return{ok:false,error:"HTTP "+r.status};
+    return await r.json();
+  }catch(e){return{ok:false,error:String(e)};}
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function parseDt(s){if(!s)return null;const d=new Date(String(s).replace(" ","T"));return isNaN(d)?null:d;}
+function duracao(s){
+  const d=parseDt(s);if(!d)return"";
+  let m=Math.max(0,Math.floor((Date.now()-d.getTime())/60000));
+  const dd=Math.floor(m/1440);m-=dd*1440;const hh=Math.floor(m/60);m-=hh*60;
+  if(dd>0)return dd+"d "+hh+"h";if(hh>0)return hh+"h "+m+"min";return m+" min";
+}
+function hhmm(s){return s&&s.length>=16?s.substring(11,16):"";}
+/* grupo do alerta -- mesma leitura de status do dashboard.html */
+function grupo(d){
+  const s=d.status||"";
+  if(s.includes("OFFLINE"))return"offline";
+  if(s==="PING ALTO")return"ping";
+  if(s.includes("DESCONFIG"))return"desconf";
+  if(s.includes("ERRO DE"))return"hd";
+  if((d.cameras_sem_sinal||0)>0)return"cam";
+  return s==="ONLINE"?"ok":"nd";
+}
+const COR={offline:"#f87171",ping:"#c084fc",desconf:"#94a3b8",hd:"#fbbf24",cam:"#58a6ff",ok:"#4ade80",nd:"#8b949e"};
+function rotulo(d){
+  const g=grupo(d),s=d.status||"";
+  if(g==="desconf")return"DESCONF.";
+  if(g==="hd")return s.replace(/ERRO DE /g,"ERRO ");
+  if(g==="cam"||g==="ok")return"ONLINE";
+  return s||"NÃO VERIFICADO";
+}
+function infoLinha(d){
+  const g=grupo(d),n=d.cameras_sem_sinal||0;
+  if(g==="offline")return d.offline_desde?"Offline há "+duracao(d.offline_desde):"Offline";
+  if(g==="ping")return d.offline_desde?"Sem acesso HTTP há "+duracao(d.offline_desde):"Sem acesso HTTP";
+  if(g==="desconf")return d.offline_desde?"Desconfigurado há "+duracao(d.offline_desde):"Desconfigurado";
+  if(g==="hd"){
+    if(d.hd_erro_desde)return"Erro HD há "+duracao(d.hd_erro_desde);
+    return(d.detalhe_dt&&d.detalhe_dt!=="ok"&&!d.detalhe_dt.startsWith("ok ("))?"Data/hora: "+d.detalhe_dt:(d.detalhe_hd||"Erro");
+  }
+  if(g==="cam")return n+" câm. apagada"+(n>1?"s":"")+" sem sinal";
+  return d.verificado_em?"Verificado às "+hhmm(d.verificado_em):"";
+}
+let _toastT=null;
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");clearTimeout(_toastT);_toastT=setTimeout(()=>t.classList.remove("on"),3500);}
+function copiarTexto(txt){
+  if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(txt).then(()=>true,()=>false);}
+  /* HTTP na rede interna: clipboard API indisponivel -> fallback */
+  const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");
+  ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);
+  let ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta);return Promise.resolve(ok);
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

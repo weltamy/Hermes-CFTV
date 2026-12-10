@@ -1,0 +1,287 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Usuários{% endblock %}
+{% block page_path %}Acesso / Usuários (Bot){% endblock %}
+
+{% block content %}
+
+{% if current_user.is_admin %}
+<div class="card" style="max-width:720px;margin-bottom:24px;">
+  <div class="card-header">
+    <div class="card-title">＋ Cadastrar usuário do bot</div>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('usuarios.novo_usuario') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nome <span class="text-danger">*</span></label>
+          <input type="text" name="nome" class="form-control" placeholder="Nome completo" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telegram User ID <span class="text-danger">*</span></label>
+          <input type="number" name="telegram_user_id" class="form-control" placeholder="123456789" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select name="tipo" class="form-control">
+            <option value="comum">Comum</option>
+            <option value="operador">🔧 Operador</option>
+            <option value="admin">⭐ Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select name="ativo" class="form-control">
+            <option value="1">● Ativo</option>
+            <option value="0">○ Inativo</option>
+          </select>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <div class="section-label">
+        Agendamento individual
+        <span class="text-muted" style="font-size:10px;text-transform:none;letter-spacing:0;margin-left:6px;">
+          — vazio herda as configurações globais
+        </span>
+      </div>
+
+      <div class="form-row" style="align-items:flex-start;">
+        <div class="form-group" style="flex:3;">
+          <label class="form-label">Dias permitidos</label>
+          <div class="day-picker">
+            {% set dias = [('1','Seg'),('2','Ter'),('3','Qua'),('4','Qui'),('5','Sex'),('6','Sáb'),('0','Dom')] %}
+            {% for val, label in dias %}
+            <label class="day-chip">
+              <input type="checkbox" name="access_days_cb" value="{{ val }}"
+                     style="accent-color:var(--accent);">
+              {{ label }}
+            </label>
+            {% endfor %}
+          </div>
+          <input type="hidden" name="access_days" id="new_access_days">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Início</label>
+          <input type="time" name="access_start" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fim</label>
+          <input type="time" name="access_end" class="form-control">
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="submit" class="btn btn-primary">＋ Cadastrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">👤 Usuários do bot</div>
+    <span class="tag">{{ usuarios | length }} registro(s)</span>
+  </div>
+
+  {% if not current_user.is_admin %}
+  <div style="padding:10px 20px 0;font-size:12px;color:var(--text3);">
+    👁 Visualização somente leitura — edições requerem nível Administrador.
+  </div>
+  {% endif %}
+
+  {% if usuarios %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nome</th>
+          <th>Telegram ID</th>
+          <th>Tipo</th>
+          <th>Agendamento individual</th>
+          <th>Status</th>
+          <th>Cadastrado</th>
+          <th>Último acesso</th>
+          {% if current_user.is_admin %}<th>Ações</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr id="row-u-{{ u.id }}">
+
+          <td class="text-muted" style="font-size:11px;">{{ u.id }}</td>
+
+          <td style="min-width:130px;">
+            {% if current_user.is_admin %}
+            <form method="post" action="{{ url_for('usuarios.editar_usuario', id=u.id) }}"
+                  id="form-u-{{ u.id }}" style="display:contents;">
+              <input type="hidden" name="csrf_token"       value="{{ csrf_token() }}">
+              <input type="hidden" name="telegram_user_id" value="{{ u.telegram_user_id }}">
+              <input type="hidden" name="ativo"            value="{{ u.ativo }}">
+              <input type="hidden" name="access_days"      class="hid-days-{{ u.id }}" value="{{ u.access_days or '' }}">
+              <input type="text"   name="nome"             value="{{ u.nome }}"
+                     class="form-control" style="font-weight:600;"
+                     onchange="markDirty({{ u.id }})">
+            </form>
+            {% else %}
+              <span style="font-weight:600;">{{ u.nome }}</span>
+            {% endif %}
+          </td>
+
+          <td><code>{{ u.telegram_user_id }}</code></td>
+
+          <td>
+            {% if current_user.is_admin %}
+            <select name="tipo" form="form-u-{{ u.id }}" class="form-control"
+                    style="width:110px;" onchange="markDirty({{ u.id }})">
+              <option value="comum"    {% if u.tipo=='comum'    %}selected{% endif %}>Comum</option>
+              <option value="operador" {% if u.tipo=='operador' %}selected{% endif %}>🔧 Operador</option>
+              <option value="admin"    {% if u.tipo=='admin'    %}selected{% endif %}>⭐ Admin</option>
+            </select>
+            {% else %}
+              {% if u.tipo == 'admin' %}
+                <span class="badge badge-admin">⭐ Admin</span>
+              {% elif u.tipo == 'operador' %}
+                <span class="badge badge-operador">🔧 Operador</span>
+              {% else %}
+                <span class="badge badge-comum">Comum</span>
+              {% endif %}
+            {% endif %}
+          </td>
+
+          <td style="min-width:250px;">
+            {% if current_user.is_admin %}
+              {% set user_days = (u.access_days or '').split(',') %}
+              <div class="day-picker" style="margin-bottom:6px;">
+                {% set dias = [('1','Seg'),('2','Ter'),('3','Qua'),('4','Qui'),('5','Sex'),('6','Sáb'),('0','Dom')] %}
+                {% for val, label in dias %}
+                <label class="day-chip day-chip-sm">
+                  <input type="checkbox" value="{{ val }}"
+                         {% if val in user_days and u.access_days %}checked{% endif %}
+                         onchange="syncDays({{ u.id }})"
+                         style="accent-color:var(--accent);width:12px;height:12px;">
+                  {{ label }}
+                </label>
+                {% endfor %}
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="time" form="form-u-{{ u.id }}" name="access_start"
+                       value="{{ u.access_start or '' }}"
+                       class="form-control" style="width:105px;font-size:12px;"
+                       onchange="markDirty({{ u.id }})">
+                <span class="text-muted" style="font-size:11px;">até</span>
+                <input type="time" form="form-u-{{ u.id }}" name="access_end"
+                       value="{{ u.access_end or '' }}"
+                       class="form-control" style="width:105px;font-size:12px;"
+                       onchange="markDirty({{ u.id }})">
+              </div>
+              {% if not u.access_days and not u.access_start %}
+              <div style="font-size:10px;color:var(--text3);margin-top:4px;">usa config global</div>
+              {% endif %}
+            {% else %}
+              {% if u.access_days or u.access_start %}
+                <div style="font-size:11px;display:flex;flex-direction:column;gap:3px;">
+                  {% if u.access_days %}
+                    <span class="tag" style="font-size:10px;">{{ u.access_days }}</span>
+                  {% endif %}
+                  {% if u.access_start %}
+                    <span class="text-muted">{{ u.access_start }} – {{ u.access_end }}</span>
+                  {% endif %}
+                </div>
+              {% else %}
+                <span class="text-muted" style="font-size:11px;">usa config global</span>
+              {% endif %}
+            {% endif %}
+          </td>
+
+          <td>
+            {% if u.ativo %}
+              <span class="badge badge-active">● Ativo</span>
+            {% else %}
+              <span class="badge badge-inactive">○ Inativo</span>
+            {% endif %}
+          </td>
+
+          <td class="text-muted" style="font-size:11px;">
+            {{ u.criado_em[:10] if u.criado_em else '—' }}
+          </td>
+
+          <td class="text-muted" style="font-size:11px;">
+            {% if u.ultimo_acesso %}
+              {{ u.ultimo_acesso[:16] }}
+            {% else %}
+              <span class="text-muted">nunca</span>
+            {% endif %}
+          </td>
+
+          {% if current_user.is_admin %}
+          <td>
+            <div class="action-row">
+              <button type="submit" form="form-u-{{ u.id }}"
+                      id="btn-save-{{ u.id }}"
+                      class="btn btn-success btn-sm"
+                      style="display:none;">✓ Salvar</button>
+
+              <form method="post" action="{{ url_for('usuarios.alternar_ativo_usuario', id=u.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                        class="btn {% if u.ativo %}btn-warn{% else %}btn-success{% endif %} btn-sm"
+                        title="{% if u.ativo %}Desativar{% else %}Ativar{% endif %}">
+                  {% if u.ativo %}⏸{% else %}▶{% endif %}
+                </button>
+              </form>
+
+              <form method="post" action="{{ url_for('usuarios.excluir_usuario', id=u.id) }}"
+                    data-confirm="Excluir o usuário {{ u.nome }}?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">✕</button>
+              </form>
+            </div>
+          </td>
+          {% endif %}
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">👤</div>
+    <div class="empty-title">Nenhum usuário cadastrado</div>
+    <div class="empty-sub">Use o formulário acima para adicionar o primeiro usuário.</div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function markDirty(id) {
+  const btn = document.getElementById('btn-save-' + id);
+  if (btn) btn.style.display = 'inline-flex';
+}
+
+function syncDays(id) {
+  const row  = document.getElementById('row-u-' + id);
+  const boxes = row.querySelectorAll('input[type="checkbox"]');
+  const vals  = [...boxes].filter(c => c.checked).map(c => c.value);
+  const hid   = row.querySelector('.hid-days-' + id);
+  if (hid) hid.value = vals.join(',');
+  markDirty(id);
+}
+
+(function() {
+  const boxes = document.querySelectorAll('input[name="access_days_cb"]');
+  const hid   = document.getElementById('new_access_days');
+  if (!hid) return;
+  function sync() { hid.value = [...boxes].filter(c=>c.checked).map(c=>c.value).join(','); }
+  boxes.forEach(c => c.addEventListener('change', sync));
+})();
+</script>
+{% endblock %}

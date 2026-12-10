@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Upload Manual{% endblock %}
+{% block page_path %}Mídia / Upload Manual{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('midia.imagens') }}" class="btn btn-ghost">← Banco de imagens</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:500px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⬆ Indexar imagem manualmente</div>
+    </div>
+
+    <div class="card-body">
+      <div style="background:rgba(0,229,255,0.04); border:1px solid rgba(0,229,255,0.12); border-radius:var(--radius); padding:10px 14px; margin-bottom:20px; font-size:11px; color:var(--text2);">
+        ℹ O painel aceita no máximo <strong style="color:var(--accent);">3 imagens ativas por código/categoria</strong>. Imagens além deste limite serão recusadas.
+      </div>
+
+      <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label class="form-label">Código do DVR <span style="color:var(--danger)">*</span></label>
+          <select name="codigo" class="form-control" required>
+            <option value="">— Selecione —</option>
+            {% for d in dvrs %}
+              <option value="{{ d.codigo }}"
+                {% if d.codigo == pre_codigo|default('') %}selected{% endif %}>
+                {{ d.codigo }}{% if d.nome_local %} — {{ d.nome_local }}{% else %} — {{ d.ip }}{% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Categoria <span style="color:var(--danger)">*</span></label>
+          <select name="categoria" class="form-control" required>
+            <option value="print_antigo"
+              {% if pre_categoria|default('') == 'print_antigo' %}selected{% endif %}>📷 print_antigo</option>
+            <option value="imagem_noturna"
+              {% if pre_categoria|default('') == 'imagem_noturna' %}selected{% endif %}>🌙 imagem_noturna</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Arquivo (JPG/PNG) <span style="color:var(--danger)">*</span></label>
+          <input type="file" name="arquivo" class="form-control" accept="image/*" required
+                 style="cursor:pointer;">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Observação</label>
+          <input type="text" name="observacao" class="form-control"
+                 placeholder="Ex: Câmera de referência do setor norte">
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <a href="{{ url_for('midia.imagens') }}" class="btn btn-ghost">Cancelar</a>
+          <button type="submit" class="btn btn-primary">⬆ Enviar imagem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

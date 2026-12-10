@@ -1,0 +1,232 @@
+{
+ "codigo": "1024 - A",
+ "funcao": "verificar_cameras_inoperantes",
+ "agora": "2026-10-29T08:16:09.475156",
+ "dvr_raw": {
+  "codigo_original": "1024 - A",
+  "ip": "10.99.2.217",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "iMHDX3108",
+  "canais": 8,
+  "tipo_stream": "intelbras",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:07:40",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "intelbras",
+  "modelo_detectado": "iMHDX3108",
+  "canais_detectados": 8,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 1024 - A",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "328"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjoyNjg2MzIwNzksIm1lc3NhZ2UiOiJDb21wb25lbnQgZXJyb3I6IGxvZ2luIGNoYWxsZW5nZSEifSwiaWQiOjEsInBhcmFtcyI6eyJhdXRob3JpemF0aW9uIjoiIiwiZW5jcnlwdGlvbiI6IkRlZmF1bHQiLCJvcGFxdWUiOiJiMDU1NjE5MDc1NmI4ODFlMDYxZWE0NTc0NTc4Y2EzMyIsInFvcCI6WyJhdXRoIl0sInJhbmRvbSI6Ijg1NjQ4MDI2NDUiLCJyZWFsbSI6IkxvZ2luIHRvIGM5OWIzODg4YmEzMDU1NzRkYzg2ZTNhNmFkMTlhNmVkIn0sInJlc3VsdCI6ZmFsc2UsInNlc3Npb24iOiIyYTc3Yzg3MDJjOWQ0OGE1ZjAyNWJhMTljYmYxYzI1MCJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-TYPE": "application/json",
+    "Set-Cookie": "WebClientHttpSessionID=2a77c8702c9d48a5f025ba19cbf1c250; SameSite=Strict; HttpOnly",
+    "CONTENT-LENGTH": "123"
+   },
+   "corpo_b64": "eyJpZCI6MiwicGFyYW1zIjp7ImlzUHdkT3ZlcmR1ZSI6ZmFsc2UsImtlZXBBbGl2ZUludGVydmFsIjo2MH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6IjJhNzdjODcwMmM5ZDQ4YTVmMDI1YmExOWNiZjFjMjUwIn0K",
+   "encoding": "utf-8"
+  },
+  {
+   "req": "POST /RPC2 configManager.getConfig",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "262"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJ0YWJsZSI6W3siTmFtZSI6IkNhbWVyYSAwMSJ9LHsiTmFtZSI6IkNhbWVyYSAwMiJ9LHsiTmFtZSI6IkNhbWVyYSAwMyJ9LHsiTmFtZSI6IkNhbWVyYSAwNCJ9LHsiTmFtZSI6IlNFTSBDQU1FUkEifSx7Ik5hbWUiOiJTRU0gQ0FNRVJBIn0seyJOYW1lIjoiU0VNIENBTUVSQSJ9LHsiTmFtZSI6IlNFTSBDQU1FUkEifV19LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiIyYTc3Yzg3MDJjOWQ0OGE1ZjAyNWJhMTljYmYxYzI1MCJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 LogicDeviceManager.getVideoInputChannels",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "301"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJjaGFubmVsQ291bnRJbmZvIjp7IkN1ckNhc2NhZGUiOjAsIkN1ckNvbXBvc2l0ZSI6MCwiQ3VyTG9jYWwiOjgsIkN1ckxvY2FsSW5mbyI6MCwiQ3VyUmVtb3RlIjowLCJDdXJUb3RhbCI6OCwiSERNSVZpZGVvIjowLCJNYXhDYXNjYWRlIjowLCJNYXhDb21wb3NpdGUiOjAsIk1heExvY2FsIjo4LCJNYXhSZW1vdGUiOjAsIk1heFRvdGFsIjo4LCJUVlZpZGVvIjowLCJWR0FWaWRlbyI6MH19LCJyZXN1bHQiOnRydWUsInNlc3Npb24iOiIyYTc3Yzg3MDJjOWQ0OGE1ZjAyNWJhMTljYmYxYzI1MCJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.factory.instance",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "73"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInJlc3VsdCI6ODg5OTEwNDAsInNlc3Npb24iOiIyYTc3Yzg3MDJjOWQ0OGE1ZjAyNWJhMTljYmYxYzI1MCJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.getMaxSize",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "108"
+   },
+   "corpo_b64": "eyJpZCI6MTAxLCJwYXJhbXMiOnsiaGVpZ2h0IjoxMDgwLCJ3aWR0aCI6MTkyMH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6IjJhNzdjODcwMmM5ZDQ4YTVmMDI1YmExOWNiZjFjMjUwIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.factory.instance",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "74"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInJlc3VsdCI6MTA2OTcxMjMyLCJzZXNzaW9uIjoiMmE3N2M4NzAyYzlkNDhhNWYwMjViYTE5Y2JmMWMyNTAifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.getMaxSize",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "108"
+   },
+   "corpo_b64": "eyJpZCI6MTAyLCJwYXJhbXMiOnsiaGVpZ2h0IjoxMDgwLCJ3aWR0aCI6MTkyMH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6IjJhNzdjODcwMmM5ZDQ4YTVmMDI1YmExOWNiZjFjMjUwIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.factory.instance",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "74"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInJlc3VsdCI6MTA3MDA1MzM2LCJzZXNzaW9uIjoiMmE3N2M4NzAyYzlkNDhhNWYwMjViYTE5Y2JmMWMyNTAifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.getMaxSize",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "108"
+   },
+   "corpo_b64": "eyJpZCI6MTAzLCJwYXJhbXMiOnsiaGVpZ2h0IjoxMDgwLCJ3aWR0aCI6MTkyMH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6IjJhNzdjODcwMmM5ZDQ4YTVmMDI1YmExOWNiZjFjMjUwIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.factory.instance",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "74"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInJlc3VsdCI6MTA3MDQ3MTY4LCJzZXNzaW9uIjoiMmE3N2M4NzAyYzlkNDhhNWYwMjViYTE5Y2JmMWMyNTAifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 devVideoInput.getMaxSize",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "108"
+   },
+   "corpo_b64": "eyJpZCI6MTA0LCJwYXJhbXMiOnsiaGVpZ2h0IjoxMDgwLCJ3aWR0aCI6MTkyMH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6IjJhNzdjODcwMmM5ZDQ4YTVmMDI1YmExOWNiZjFjMjUwIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 global.logout",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "71"
+   },
+   "corpo_b64": "eyJpZCI6OTk5OSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiMmE3N2M4NzAyYzlkNDhhNWYwMjViYTE5Y2JmMWMyNTAifQo=",
+   "encoding": null
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.2.217",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  CAMERAS INOPERANTES  |  1024 - A  |  10.99.2.217\n──────────────────────────────────────────────────────────────\n  Modelo  : iMHDX3108\n  Tipo    : intelbras\n  Canais  : 8\n  Usuario : tecnico\n  Porta   : 8080\n\n[1/3] Ping HTTP -> 10.99.2.217:8080\n  OK  Porta 8080 acessivel\n\n[2/3] Autenticando (2 senha(s)) — Tipo: intelbras\n\n[3/3] Status dos canais via RPC2 (Intelbras)...\n  [RPC2_Login] Passo 1: HTTP 200\n  encrypt : Default\n  [RPC2_Login] Passo 2: HTTP 200\n  result  : True\n  OK  Login Dahua/Intelbras bem-sucedido!\n  Cam  1  ATIVA      Camera 01 | 1920x1080\n  Cam  2  ATIVA      Camera 02 | 1920x1080\n  Cam  3  ATIVA      Camera 03 | 1920x1080\n  Cam  4  ATIVA      Camera 04 | 1920x1080\n  Cam  5  IGNORADO   SEM CAMERA\n  Cam  6  IGNORADO   SEM CAMERA\n  Cam  7  IGNORADO   SEM CAMERA\n  Cam  8  IGNORADO   SEM CAMERA\n\n  OK  Todas as cameras operando normalmente\n\n",
+ "retorno": "None"
+}

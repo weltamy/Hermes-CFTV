@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or 'Hermes — Painel CFTV' }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{{ static_v('img/favicon-64.png') }}">
+  <script>(function(){var t=localStorage.getItem('cftv_theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="{{ static_v('css/relatorios.css') }}">
+</head>
+<body>
+<aside class="sidebar" id="rel-sidebar">
+  <div class="sidebar-logo">
+    <img class="logo-mark color" src="{{ static_v('img/hermes-mark-sm.png') }}" alt="Hermes">
+    <img class="logo-mark white" src="{{ static_v('img/hermes-mark-white-sm.png') }}" alt="Hermes">
+    <div class="logo-text">
+      <div class="logo-label">HERMES</div>
+      <div class="logo-sub">Gestão Inteligente · CFTV</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Acesso rápido</div>
+    <a href="/configurar/"
+       class="nav-item">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+      <span class="nav-text">Configurar DVR</span>
+    </a>
+    <a href="/relacao-offline"
+       class="nav-item">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg></span>
+      <span class="nav-text">DVRs para atendimento</span>
+    </a>
+
+    <div class="nav-section">Relatórios</div>
+    <a href="/relatorios/disponibilidade"
+       class="nav-item {% if request.endpoint == 'relatorios.disponibilidade' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="20" y2="8"/><circle cx="9" cy="8" r="2.4"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="15" cy="16" r="2.4"/></svg></span>
+      <span class="nav-text">Disponibilidade</span>
+    </a>
+    <a href="/relatorios/cameras_gravacao"
+       class="nav-item {% if request.endpoint == 'relatorios.cameras_gravacao' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg></span>
+      <span class="nav-text">Câmeras e Gravação</span>
+    </a>
+    <a href="/relatorios/manutencao"
+       class="nav-item {% if request.endpoint == 'relatorios.manutencao' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+      <span class="nav-text">Manutenção</span>
+    </a>
+    <a href="/relatorios/equipamentos"
+       class="nav-item {% if request.endpoint == 'relatorios.equipamentos' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.6"/><rect x="3" y="13" width="18" height="7" rx="1.6"/><line x1="6.5" y1="7.5" x2="6.6" y2="7.5"/><line x1="6.5" y1="16.5" x2="6.6" y2="16.5"/></svg></span>
+      <span class="nav-text">Equipamentos</span>
+    </a>
+    <a href="/relatorios/busca"
+       class="nav-item {% if request.endpoint == 'relatorios.busca' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></span>
+      <span class="nav-text">Busca</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-footer-inner">
+      <div class="footer-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></div>
+      <div class="footer-text">
+        <div class="fi-name">{{ current_user.username if current_user.is_authenticated else '—' }}</div>
+        <div class="fi-version">{% if current_user.is_authenticated %}{% if current_user.is_superadmin %}Superadmin{% elif current_user.is_admin %}Admin{% elif current_user.is_operador %}Operador{% else %}Monitor{% endif %}{% endif %}</div>
+      </div>
+      <form id="form-logout" method="post" action="{{ url_for('auth.logout') }}" hidden></form>
+      <a href="#" onclick="document.getElementById('form-logout').submit();return false;" title="Sair" class="sb-logout"
+         style="color:var(--text3);text-decoration:none;flex-shrink:0;display:flex;"
+         onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text3)'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v8"/><path d="M7 7a7 7 0 1 0 10 0"/></svg></a>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">{% block page_title %}Relatórios{% endblock %}</div>
+      <div class="topbar-path">{% block page_path %}{% endblock %}</div>
+    </div>
+    <div class="topbar-actions">
+      {% block export_btn %}{% endblock %}
+      <button class="btn btn-ghost btn-sm" onclick="window.print()" title="Imprimir / Salvar PDF"
+              style="gap:4px;">🖨 PDF</button>
+      <button class="btn btn-ghost btn-sm" id="theme-toggle-rel"
+        onclick="toggleTheme()" title="Alternar tema"
+        style="width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;">
+        <span id="theme-icon-rel" style="width:16px;height:16px;display:flex;"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, msg in messages %}
+            {% if category == 'success' %}<div class="flash flash-ok">✓ {{ msg }}</div>
+            {% elif category == 'danger' %}<div class="flash flash-err">✕ {{ msg }}</div>
+            {% else %}<div class="flash flash-def">ℹ {{ msg }}</div>{% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% block rel_content %}{% endblock %}
+    <p class="rel-ts">Gerado em {{ now }}</p>{% endblock %}
+  </div>
+</div>
+
+<script>
+(function(){
+  if (localStorage.getItem('cftv_sb') === 'col') {
+    var sb=document.querySelector('.sidebar');if(sb)sb.classList.add('col');
+    document.body.classList.add('sb-col');
+  }
+})();
+
+function toggleSidebar() {
+  var sb  = document.querySelector('.sidebar');
+  var col = sb.classList.toggle('col');
+  document.body.classList.toggle('sb-col', col);
+  localStorage.setItem('cftv_sb', col ? 'col' : 'open');
+}
+
+document.querySelectorAll('.flash').forEach(el => {
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.4s, transform 0.4s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-4px)';
+    setTimeout(() => el.remove(), 400);
+  }, 4500);
+});
+document.querySelectorAll('[data-confirm]').forEach(form => {
+  form.addEventListener('submit', e => {
+    if (!confirm(form.dataset.confirm)) e.preventDefault();
+  });
+});
+</script>
+</body>
+<script>
+function toggleTheme(){
+  var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('cftv_theme',t);
+  _applyThemeBtnRel(t);
+}
+var _moonSvg=`<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.4 6.4 0 0 0 20 14.5Z"/></svg>`;
+var _sunSvg=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>`;
+function _applyThemeBtnRel(t){
+  var ic=document.getElementById('theme-icon-rel');
+  if(ic) ic.innerHTML = t==='dark' ? _sunSvg : _moonSvg;
+}
+(function(){
+  var t=localStorage.getItem('cftv_theme')||'light';
+  document.documentElement.setAttribute('data-theme',t);
+  _applyThemeBtnRel(t);
+  var btnSb=document.querySelector('.sidebar');
+  if(btnSb)btnSb.addEventListener('click',function(e){
+    if(e.target.closest('.sidebar-logo')){
+      document.querySelector('.sidebar').classList.toggle('col');
+      document.body.classList.toggle('sb-col');
+      localStorage.setItem('cftv_sb',document.body.classList.contains('sb-col')?'col':'');
+    }
+  });
+})();
+</script>
+</html>

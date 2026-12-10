@@ -1,0 +1,108 @@
+{
+ "codigo": "7100",
+ "funcao": "verificar_hd",
+ "agora": "2026-10-29T08:16:10.085084",
+ "dvr_raw": {
+  "codigo_original": "7100",
+  "ip": "10.99.13.2",
+  "rtsp_port": 45021,
+  "http_port": 45021,
+  "modelo": "MHDX3116-C",
+  "canais": 24,
+  "tipo_stream": "intelbras",
+  "tipo_equipamento": "speed_dome",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:08:12",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "intelbras",
+  "modelo_detectado": "MHDX3116-C",
+  "canais_detectados": 24,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 7100",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=01b974656da21d1cc8895d03c021e27c; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "269"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjoyNjg2MzIwNzksIm1lc3NhZ2UiOiJDb21wb25lbnQgZXJyb3I6IGxvZ2luIGNoYWxsZW5nZSEifSwiaWQiOjEsInBhcmFtcyI6eyJhdXRob3JpemF0aW9uIjoiIiwiZW5jcnlwdGlvbiI6IkRlZmF1bHQiLCJyYW5kb20iOiIwMzkxMTc3MDcwIiwicmVhbG0iOiJMb2dpbiB0byBjZjAzZWY2N2E1OWQ5ZGM5ZThhMThhYjM3Nzc5MzBhZiJ9LCJyZXN1bHQiOmZhbHNlLCJzZXNzaW9uIjoiMDFiOTc0NjU2ZGEyMWQxY2M4ODk1ZDAzYzAyMWUyN2MifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=01b974656da21d1cc8895d03c021e27c; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "123"
+   },
+   "corpo_b64": "eyJpZCI6MiwicGFyYW1zIjp7ImlzUHdkT3ZlcmR1ZSI6ZmFsc2UsImtlZXBBbGl2ZUludGVydmFsIjo2MH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6IjAxYjk3NDY1NmRhMjFkMWNjODg5NWQwM2MwMjFlMjdjIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 StorageDeviceManager.getDeviceInfos",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=01b974656da21d1cc8895d03c021e27c; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "134"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjoyODUyNzgyNDksIm1lc3NhZ2UiOiJBdXRob3JpdHk6Y2hlY2sgZmFpbHVyZS4ifSwiaWQiOjEwLCJyZXN1bHQiOmZhbHNlLCJzZXNzaW9uIjoiMDFiOTc0NjU2ZGEyMWQxY2M4ODk1ZDAzYzAyMWUyN2MifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 global.logout",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=01b974656da21d1cc8895d03c021e27c; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "71"
+   },
+   "corpo_b64": "eyJpZCI6OTk5OSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiMDFiOTc0NjU2ZGEyMWQxY2M4ODk1ZDAzYzAyMWUyN2MifQo=",
+   "encoding": null
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.13.2",
+    45021
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  VERIFICACAO DE HD  |  7100  |  10.99.13.2\n──────────────────────────────────────────────────────────────\n  Modelo     : MHDX3116-C\n  Tipo       : intelbras\n  Canais     : 24\n  Usuario    : tecnico\n  Porta HTTP : 45021\n  Status JSON: validado  |  Ult sucesso: 2026-10-29 08:08:12\n\n[1/3] Ping HTTP -> 10.99.13.2:45021\n  OK  Porta 45021 acessivel\n\n[2/3] Autenticando (2 senha(s)) — Tipo: intelbras\n\n[3/3] Lendo HDs via RPC2 (Intelbras)...\n  [RPC2_Login] Passo 1: HTTP 200\n  encrypt : Default\n  [RPC2_Login] Passo 2: HTTP 200\n  result  : True\n  OK  Login Dahua/Intelbras bem-sucedido!\n  INFO: Intelbras iMHDX usa JSON-RPC (/RPC2_Login + /RPC2)\n  AVISO  Nenhum dispositivo retornado pelo StorageDeviceManager\n\n",
+ "retorno": "None"
+}

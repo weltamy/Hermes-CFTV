@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block page_title %}Hermes{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:         #f4f5f7;
+      --surface:    #ffffff;
+      --surface2:   #f8f9fb;
+      --border:     #e5e7eb;
+      --border2:    #d1d5db;
+      --accent:     #2563eb;
+      --accent-lt:  #eff4ff;
+      --accent-md:  #bfccfd;
+      --warn:       #d97706;
+      --warn-lt:    #fffbeb;
+      --danger:     #dc2626;
+      --danger-lt:  #fef2f2;
+      --success:    #16a34a;
+      --success-lt: #f0fdf4;
+      --text:       #111827;
+      --text2:      #4b5563;
+      --text3:      #9ca3af;
+      --sans:       'DM Sans', sans-serif;
+      --display:    'Space Grotesk', sans-serif;
+      --mono:       'DM Mono', monospace;
+      --radius:     8px;
+      --radius2:    14px;
+      --shadow:     0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+      --purple:     #7c3aed;
+      --purple-lt:  #f5f3ff;
+      --purple-md:  #ddd6fe;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .modal-wrap { padding: 20px; }
+
+    /* Flash */
+    .flash-list { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .flash { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; font-weight: 500;
+             display: flex; align-items: center; gap: 10px; border: 1px solid; }
+    .flash-ok  { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+    .flash-err { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+    .flash-def { background: var(--accent-lt); border-color: var(--accent-md); color: var(--accent); }
+
+    /* Card */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius2);
+            overflow: hidden; margin-bottom: 0; }
+    .card-header { padding: 14px 20px; border-bottom: 1px solid var(--border);
+                   display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-weight: 600; font-size: 14px; color: var(--text);
+                  display: flex; align-items: center; gap: 8px; }
+    .card-body { padding: 20px; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+           border-radius: var(--radius); font-family: var(--sans); font-size: 13px;
+           font-weight: 600; cursor: pointer; transition: all 0.12s; border: 1px solid transparent;
+           text-decoration: none; white-space: nowrap; line-height: 1; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent);
+                   box-shadow: 0 1px 4px rgba(37,99,235,0.22); }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-ghost { background: var(--surface); color: var(--text2); border-color: var(--border2); }
+    .btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+    /* Forms */
+    .form-group { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 12.5px; font-weight: 600;
+                  color: var(--text2); margin-bottom: 6px; }
+    .form-control { width: 100%; padding: 9px 12px; background: var(--surface);
+                    border: 1px solid var(--border2); border-radius: var(--radius);
+                    color: var(--text); font-family: var(--sans); font-size: 14px;
+                    transition: border-color 0.12s, box-shadow 0.12s; outline: none; }
+    .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .form-control::placeholder { color: var(--text3); }
+    select.form-control { cursor: pointer; }
+    textarea.form-control { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .form-hint { font-size: 11.5px; color: var(--text3); margin-top: 4px; }
+
+    /* Misc */
+    code { background: var(--surface2); border: 1px solid var(--border); border-radius: 5px;
+           padding: 1px 7px; font-family: var(--mono); font-size: 12px; color: var(--accent); }
+    .tag { display: inline-block; background: var(--surface2); border: 1px solid var(--border);
+           border-radius: 5px; padding: 2px 7px; font-size: 11px; font-family: var(--mono); color: var(--text2); }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .text-muted   { color: var(--text3); }
+    .text-accent  { color: var(--accent); }
+    .text-danger  { color: var(--danger); }
+    .text-success { color: var(--success); }
+    .section-label { font-family: var(--mono); font-size: 11px;
+                     font-weight: 500; color: var(--text2); margin-bottom: 14px;
+                     letter-spacing: .08em; text-transform: uppercase; }
+    .learn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+    .learn-item { background: var(--surface2); border-radius: var(--radius); padding: 10px 14px; }
+    .learn-item-label { color: var(--text3); font-size: 10px; margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="flash-list" style="padding:12px 20px 0;">
+  {% for m in messages %}
+  <div class="flash flash-err">⚠ {{ m }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+<div class="modal-wrap">
+{% block content %}{% endblock %}
+</div>
+</body>
+</html>

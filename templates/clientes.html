@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Clientes{% endblock %}
+{% block page_path %}Sistema / DVRs / Clientes{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('dvrs.index') }}" class="btn btn-ghost">&larr; Voltar a DVRs</a>
+{% endblock %}
+
+{% block content %}
+
+<div style="display:grid; grid-template-columns:320px 1fr; gap:20px; align-items:flex-start;">
+
+  <!-- Formulario novo -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div class="card-title">+ Novo cliente</div>
+    </div>
+    <div class="card-body">
+      <form method="post" action="{{ url_for('dvrs.cliente_novo') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label class="form-label">Nome / Sigla <span style="color:var(--danger)">*</span></label>
+          <input type="text" name="nome" class="form-control"
+                 placeholder="Ex: CLIENTE" required autofocus
+                 style="text-transform:uppercase;">
+          <div class="form-hint">Salvo em maiusculas automaticamente.</div>
+        </div>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="submit" class="btn btn-primary">+ Cadastrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-header">
+      <div class="card-title">&#x1F3E2; Clientes cadastrados</div>
+      <span class="tag">{{ clientes | length }} registro(s)</span>
+    </div>
+
+    {% if clientes %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nome</th>
+            <th>DVRs ativos</th>
+            <th>Acoes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in clientes %}
+          <tr>
+            <td class="text-muted" style="font-size:11px;">{{ c.id }}</td>
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('dvrs.cliente_editar', id=c.id) }}"
+                    id="form-cli-{{ c.id }}"
+                    style="display:flex; gap:6px; align-items:center;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="nome" value="{{ c.nome }}"
+                       class="form-control"
+                       style="font-weight:600; text-transform:uppercase;"
+                       onchange="document.getElementById('btn-cli-{{ c.id }}').style.display='inline-flex'">
+                <button type="submit" id="btn-cli-{{ c.id }}"
+                        class="btn btn-success btn-sm" style="display:none;">
+                  Salvar
+                </button>
+              </form>
+            </td>
+
+            <td>
+              {% if c.total_dvrs %}
+                <span class="badge badge-active">{{ c.total_dvrs }}</span>
+              {% else %}
+                <span class="text-muted">0</span>
+              {% endif %}
+            </td>
+
+            <td>
+              <form method="post"
+                    action="{{ url_for('dvrs.cliente_excluir', id=c.id) }}"
+                    data-confirm="Excluir o cliente {{ c.nome }}? Esta acao e permanente.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm"
+                        {% if c.total_dvrs %}
+                          disabled
+                          title="Em uso por {{ c.total_dvrs }} DVR(s)"
+                        {% endif %}>
+                  Excluir
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">&#x1F3E2;</div>
+        <div class="empty-title">Nenhum cliente cadastrado</div>
+        <div class="empty-sub">Use o formulario ao lado para adicionar o primeiro cliente.</div>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

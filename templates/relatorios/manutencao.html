@@ -1,0 +1,92 @@
+{% extends 'relatorios/base_rel.html' %}
+{% block page_title %}Manutenção{% endblock %}
+{% block page_path %}Relatórios / Manutenção{% endblock %}
+{% block export_btn %}<a href="/relatorios/exportar/manutencao" class="btn btn-ghost btn-sm" style="gap:4px;">📥 Excel</a>{% endblock %}
+
+{% block rel_content %}
+<div class="kpi-row">
+  <div class="kpi c-warn"><div class="kpi-num">{{ pendentes }}</div><div class="kpi-lbl">Pendentes</div></div>
+  <div class="kpi c-blue"><div class="kpi-num">{{ programados }}</div><div class="kpi-lbl">Programados</div></div>
+  <div class="kpi"><div class="kpi-num">{{ rows|length }}</div><div class="kpi-lbl">Total em aberto</div></div>
+</div>
+
+<!-- Filtros -->
+<form method="get" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+  <select name="zona" class="form-control" style="width:160px;height:32px;font-size:12px;">
+    <option value="">Todas as zonas</option>
+    {% for z in zonas %}<option {% if z == zona_filtro %}selected{% endif %}>{{ z }}</option>{% endfor %}
+  </select>
+  <select name="status_atend" class="form-control" style="width:160px;height:32px;font-size:12px;">
+    <option value="">Todos os status</option>
+    <option value="pendente"  {% if status_filtro=='pendente'  %}selected{% endif %}>Pendente</option>
+    <option value="programado"{% if status_filtro=='programado'%}selected{% endif %}>Programado</option>
+  </select>
+  <button type="submit" class="btn btn-ghost btn-sm">Filtrar</button>
+  <a href="{{ url_for('relatorios.manutencao') }}" class="btn btn-ghost btn-sm">Limpar</a>
+</form>
+
+<div class="rel-card">
+  <div class="rel-card-head">🔧 Câmeras em aberto — atendimento pendente / programado</div>
+  {% if rows %}
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead><tr><th>Código</th><th>Local</th><th>Zona</th><th>Status DVR</th>
+        <th>Canal</th><th>Aberto há</th><th>Atendimento</th><th>Agendamento</th><th>Ações</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr id="row-{{ r.id }}">
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td>{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td>
+            {% if r.mon_status == 'ONLINE' %}<span class="sb sb-online">ONLINE</span>
+            {% elif r.mon_status == 'OFFLINE' %}<span class="sb sb-offline">OFFLINE</span>
+            {% else %}<span class="sb sb-desconf">{{ r.mon_status or '—' }}</span>{% endif %}
+          </td>
+          <td style="font-family:var(--mono)">{{ r.canal if r.canal else '—' }}</td>
+          <td style="font-weight:600;{% if r.duracao_aberto > 48 %}color:var(--danger){% elif r.duracao_aberto > 24 %}color:var(--warn){% endif %}">
+            {{ r.duracao_aberto }}h</td>
+          <td>
+            {% if r.status_atend == 'programado' %}<span class="sb sb-prog">Programado</span>
+            {% else %}<span class="sb sb-pend">Pendente</span>{% endif %}
+          </td>
+          <td style="font-family:var(--mono);font-size:11px">{{ (r.dt_agendamento or '')[:16] or '—' }}</td>
+          <td>
+            <div style="display:flex;gap:4px;">
+              <button class="btn btn-sm btn-ghost" title="Agendar"
+                onclick="agendar({{ r.id }}, 'programado')">📅</button>
+              <button class="btn btn-sm btn-success" title="Concluir"
+                onclick="agendar({{ r.id }}, 'concluido')">✓</button>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rel-empty">✅ Nenhum registro de câmera em aberto.</div>
+  {% endif %}
+</div>
+
+<script>
+async function agendar(id, status) {
+  const dt = status === 'programado'
+    ? prompt('Data de agendamento (AAAA-MM-DD HH:MM):') : null;
+  if (status === 'programado' && !dt) return;
+  const r = await fetch(`/relatorios/manutencao/agendar/${id}`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({status_atend: status, dt_agendamento: dt})
+  });
+  const data = await r.json();
+  if (data.ok) {
+    const row = document.getElementById(`row-${id}`);
+    if (status === 'concluido' && row) row.style.opacity = '0.3';
+    else location.reload();
+  } else {
+    alert('Erro: ' + (data.error || 'falha'));
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,97 @@
+{
+ "codigo": "971",
+ "funcao": "verificar_gateway",
+ "agora": "2026-10-29T08:31:27.326868",
+ "dvr_raw": {
+  "codigo_original": "971",
+  "ip": "10.99.16.188",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DHD-2216N",
+  "canais": 16,
+  "tipo_stream": "jfl",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:28:54",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "jfl",
+  "modelo_detectado": "DHD-2216N",
+  "canais_detectados": "",
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 971",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "GET /ISAPI/System/Network/interfaces",
+   "status": 401,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:31:26 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "138",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=99",
+    "WWW-Authenticate": "Digest realm=\"303a4ec0439d239cbad72094\", domain=\"::\", qop=\"auth\", nonce=\"3ec959ea71961be22f99cba7d9cb6f6d665a90385988b416a56e26fe31eb81b5::86c91280:303a4ec0439d239cbad72094:1793262686848\", opaque=\"\", algorithm=\"MD5\", stale=\"FALSE\""
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+Cjx1c2VyQ2hlY2s+CjxzdGF0dXNWYWx1ZT40MDE8L3N0YXR1c1ZhbHVlPgo8c3RhdHVzU3RyaW5nPlVuYXV0aG9yaXplZDwvc3RhdHVzU3RyaW5nPgo8L3VzZXJDaGVjaz4K",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/Network/interfaces",
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:31:26 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "1223",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=97"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxOZXR3b3JrSW50ZXJmYWNlTGlzdCB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3LnN0ZC1jZ2kuY29tL3ZlcjIwL1hNTFNjaGVtYSI+CjxOZXR3b3JrSW50ZXJmYWNlIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuc3RkLWNnaS5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGlkPjE8L2lkPgo8SVBBZGRyZXNzIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuc3RkLWNnaS5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGlwVmVyc2lvbj5kdWFsPC9pcFZlcnNpb24+CjxhZGRyZXNzaW5nVHlwZT5zdGF0aWM8L2FkZHJlc3NpbmdUeXBlPgo8aXBBZGRyZXNzPjEwLjk5LjE2LjE4ODwvaXBBZGRyZXNzPgo8c3VibmV0TWFzaz4yNTUuMjU1LjI1NS4yMjQ8L3N1Ym5ldE1hc2s+CjxpcHY2QWRkcmVzcz5mZTgwOjo4MjdjOjYyZmY6ZmUzMjo4OWYzPC9pcHY2QWRkcmVzcz4KPGJpdE1hc2s+ZmZmZjpmZmZmOmZmZmY6ZmZmZjo6PC9iaXRNYXNrPgo8RGVmYXVsdEdhdGV3YXk+CjxpcEFkZHJlc3M+MTAuOTkuMTYuMTYxPC9pcEFkZHJlc3M+CjwvRGVmYXVsdEdhdGV3YXk+CjxQcmltYXJ5RE5TPgo8aXBBZGRyZXNzPjEwLjk5LjExLjE2NDwvaXBBZGRyZXNzPgo8L1ByaW1hcnlETlM+CjxTZWNvbmRhcnlETlM+CjxpcEFkZHJlc3M+MTAuOTkuMTEuMTY4PC9pcEFkZHJlc3M+CjwvU2Vjb25kYXJ5RE5TPgo8RE5TRW5hYmxlPmZhbHNlPC9ETlNFbmFibGU+CjwvSVBBZGRyZXNzPgo8RGlzY292ZXJ5IHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuc3RkLWNnaS5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPFVQblA+CjxlbmFibGVkPmZhbHNlPC9lbmFibGVkPgo8L1VQblA+CjxaZXJvY29uZj4KPGVuYWJsZWQ+ZmFsc2U8L2VuYWJsZWQ+CjwvWmVyb2NvbmY+CjwvRGlzY292ZXJ5Pgo8TGluayB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3LnN0ZC1jZ2kuY29tL3ZlcjIwL1hNTFNjaGVtYSI+CjxNQUNBZGRyZXNzPjAwOjAwOjVlOjAwOjUzOjA5PC9NQUNBZGRyZXNzPgo8YXV0b05lZ290aWF0aW9uPnRydWU8L2F1dG9OZWdvdGlhdGlvbj4KPHNwZWVkPjA8L3NwZWVkPgo8ZHVwbGV4PmhhbGY8L2R1cGxleD4KPE1UVSBtaW49IjUwMCIgbWF4PSIxNTAwIj4xNTAwPC9NVFU+CjwvTGluaz4KPC9OZXR3b3JrSW50ZXJmYWNlPgo8L05ldHdvcmtJbnRlcmZhY2VMaXN0Pgo=",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/Network/interfaces",
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:31:26 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "1223",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=96"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxOZXR3b3JrSW50ZXJmYWNlTGlzdCB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3LnN0ZC1jZ2kuY29tL3ZlcjIwL1hNTFNjaGVtYSI+CjxOZXR3b3JrSW50ZXJmYWNlIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuc3RkLWNnaS5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGlkPjE8L2lkPgo8SVBBZGRyZXNzIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuc3RkLWNnaS5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGlwVmVyc2lvbj5kdWFsPC9pcFZlcnNpb24+CjxhZGRyZXNzaW5nVHlwZT5zdGF0aWM8L2FkZHJlc3NpbmdUeXBlPgo8aXBBZGRyZXNzPjEwLjk5LjE2LjE4ODwvaXBBZGRyZXNzPgo8c3VibmV0TWFzaz4yNTUuMjU1LjI1NS4yMjQ8L3N1Ym5ldE1hc2s+CjxpcHY2QWRkcmVzcz5mZTgwOjo4MjdjOjYyZmY6ZmUzMjo4OWYzPC9pcHY2QWRkcmVzcz4KPGJpdE1hc2s+ZmZmZjpmZmZmOmZmZmY6ZmZmZjo6PC9iaXRNYXNrPgo8RGVmYXVsdEdhdGV3YXk+CjxpcEFkZHJlc3M+MTAuOTkuMTYuMTYxPC9pcEFkZHJlc3M+CjwvRGVmYXVsdEdhdGV3YXk+CjxQcmltYXJ5RE5TPgo8aXBBZGRyZXNzPjEwLjk5LjExLjE2NDwvaXBBZGRyZXNzPgo8L1ByaW1hcnlETlM+CjxTZWNvbmRhcnlETlM+CjxpcEFkZHJlc3M+MTAuOTkuMTEuMTY4PC9pcEFkZHJlc3M+CjwvU2Vjb25kYXJ5RE5TPgo8RE5TRW5hYmxlPmZhbHNlPC9ETlNFbmFibGU+CjwvSVBBZGRyZXNzPgo8RGlzY292ZXJ5IHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuc3RkLWNnaS5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPFVQblA+CjxlbmFibGVkPmZhbHNlPC9lbmFibGVkPgo8L1VQblA+CjxaZXJvY29uZj4KPGVuYWJsZWQ+ZmFsc2U8L2VuYWJsZWQ+CjwvWmVyb2NvbmY+CjwvRGlzY292ZXJ5Pgo8TGluayB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3LnN0ZC1jZ2kuY29tL3ZlcjIwL1hNTFNjaGVtYSI+CjxNQUNBZGRyZXNzPjAwOjAwOjVlOjAwOjUzOjA5PC9NQUNBZGRyZXNzPgo8YXV0b05lZ290aWF0aW9uPnRydWU8L2F1dG9OZWdvdGlhdGlvbj4KPHNwZWVkPjA8L3NwZWVkPgo8ZHVwbGV4PmhhbGY8L2R1cGxleD4KPE1UVSBtaW49IjUwMCIgbWF4PSIxNTAwIj4xNTAwPC9NVFU+CjwvTGluaz4KPC9OZXR3b3JrSW50ZXJmYWNlPgo8L05ldHdvcmtJbnRlcmZhY2VMaXN0Pgo=",
+   "encoding": "UTF-8"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.16.188",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  GATEWAY IPv4  |  971  |  10.99.16.188\n──────────────────────────────────────────────────────────────\n  Tipo       : jfl\n  Porta HTTP : 8080\n\n  Gateway   : 10.99.16.161\n  IP        : 10.99.16.188\n  Mascara   : 255.255.255.224\n  DNS 1     : 10.99.11.164\n  DNS 2     : 10.99.11.168\n  Modo      : static\n  MAC       : 00:00:5e:00:53:09\n  Interface : 1\n  Fonte     : ISAPI\n\n",
+ "retorno": "{'interface': '1', 'ip': '10.99.16.188', 'mascara': '255.255.255.224', 'gateway': '10.99.16.161', 'dns1': '10.99.11.164', 'dns2': '10.99.11.168', 'modo': 'static', 'mac': '00:00:5e:00:53:09', 'fonte': 'ISAPI', 'codigo': '971', 'ip_cadastro': '10.99.16.188', 'tipo': 'jfl', 'porta': 8080, 'status': 'OK', 'erro': '', 'alerta': ''}"
+}

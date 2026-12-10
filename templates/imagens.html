@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Banco de Imagens{% endblock %}
+{% block page_path %}Mídia / Banco de Imagens{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('midia.upload_imagem') }}" class="btn btn-primary">⬆ Upload manual</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Dashboard -->
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:24px;">
+
+  <div class="stat-card">
+    <div class="stat-icon">🖥</div>
+    <div class="stat-value">{{ total_dvrs_ativos }}</div>
+    <div class="stat-label">DVRs ativos</div>
+  </div>
+
+  <div class="stat-card" style="position:relative;overflow:hidden;">
+    <div class="stat-icon">📷</div>
+    <div style="display:flex;align-items:baseline;gap:10px;">
+      <div class="stat-value text-warn">{{ codigos_print }}</div>
+      <div class="stat-value-den">/ {{ total_dvrs_ativos }}</div>
+    </div>
+    <div class="stat-label">Com print_antigo</div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill progress-bar-warn" style="width:{{ pct_print }}%;"></div>
+    </div>
+    <div class="progress-label text-warn">{{ pct_print }}%</div>
+  </div>
+
+  <div class="stat-card" style="position:relative;overflow:hidden;">
+    <div class="stat-icon">🌙</div>
+    <div style="display:flex;align-items:baseline;gap:10px;">
+      <div class="stat-value text-purple">{{ codigos_noturna }}</div>
+      <div class="stat-value-den">/ {{ total_dvrs_ativos }}</div>
+    </div>
+    <div class="stat-label">Com imagem_noturna</div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill progress-bar-purple" style="width:{{ pct_noturna }}%;"></div>
+    </div>
+    <div class="progress-label text-purple">{{ pct_noturna }}%</div>
+  </div>
+
+</div>
+
+<!-- Cobertura combinada -->
+{% if total_dvrs_ativos > 0 %}
+{% set pct_ambos = ((codigos_print + codigos_noturna) / (total_dvrs_ativos * 2) * 100) | round(1) %}
+<div class="coverage-bar-card">
+  <div class="coverage-label">Cobertura total do banco</div>
+  <div style="flex:1;min-width:200px;">
+    <div class="coverage-track">
+      <div class="coverage-seg coverage-seg-warn"  style="width:{{ pct_print   / 2 }}%;"></div>
+      <div class="coverage-seg coverage-seg-purple" style="width:{{ pct_noturna / 2 }}%;"></div>
+    </div>
+    <div class="coverage-legend">
+      <span>📷 print_antigo <strong class="text-warn">{{ pct_print }}%</strong></span>
+      <span>🌙 imagem_noturna <strong class="text-purple">{{ pct_noturna }}%</strong></span>
+    </div>
+  </div>
+  <div class="coverage-total text-accent">{{ pct_ambos }}%</div>
+</div>
+{% endif %}
+
+<!-- Filtros -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="get" class="search-bar">
+      <div class="search-input-wrap" style="flex:1;max-width:300px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="q" value="{{ busca }}" placeholder="Buscar por código…" class="form-control">
+      </div>
+
+      <select name="categoria" class="form-control" style="width:170px;"
+              {% if pendencia %}disabled title="Não se aplica ao filtro de pendência"{% endif %}>
+        <option value="">Todas as categorias</option>
+        <option value="print_antigo"   {% if categoria=='print_antigo'   %}selected{% endif %}>📷 print_antigo</option>
+        <option value="imagem_noturna" {% if categoria=='imagem_noturna' %}selected{% endif %}>🌙 imagem_noturna</option>
+      </select>
+
+      {# Pendência inverte a consulta: lista DVRs que NÃO têm imagem, algo que o
+         filtro de categoria não consegue expressar (ele só filtra o que existe). #}
+      <select name="pendencia" class="form-control" style="width:210px;
+              {% if pendencia %}border-color:var(--accent);background:var(--accent-lt);color:var(--accent);font-weight:600;{% endif %}">
+        <option value="">— Sem filtro de pendência</option>
+        <option value="sem_print"   {% if pendencia=='sem_print'   %}selected{% endif %}>⚠ Sem print_antigo ({{ sem_print }})</option>
+        <option value="sem_noturna" {% if pendencia=='sem_noturna' %}selected{% endif %}>⚠ Sem imagem_noturna ({{ sem_noturna }})</option>
+        <option value="sem_ambas"   {% if pendencia=='sem_ambas'   %}selected{% endif %}>⚠ Sem nenhuma das duas</option>
+      </select>
+
+      <button type="submit" class="btn btn-ghost">Filtrar</button>
+      <a href="{{ url_for('midia.imagens') }}"
+         class="btn btn-ghost"
+         style="{% if not busca and not categoria and not pendencia %}opacity:.35;pointer-events:none;{% endif %}">
+        ✕ Limpar filtro
+      </a>
+    </form>
+  </div>
+</div>
+
+<!-- Tabela -->
+<div class="card">
+  <div class="card-header">
+    {% if pendencia %}
+      <div class="card-title">⚠ {{ pendencia_titulo }}</div>
+      <span class="tag badge-print">{{ total_registros }} pendente(s)</span>
+    {% else %}
+      <div class="card-title">🖼 Imagens indexadas</div>
+      <span class="tag">{{ total_registros }} registro(s)</span>
+    {% endif %}
+  </div>
+
+  {% if pendencia %}
+  {# ── Modo pendência: lista DVRs faltantes ── #}
+  {% if pendentes %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>IP</th>
+          <th>Local</th>
+          <th>Falta</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in pendentes %}
+        <tr>
+          <td style="font-weight:600;">{{ d.codigo }}</td>
+
+          <td class="text-muted" style="font-family:var(--mono);font-size:11px;white-space:nowrap;">
+            {{ d.ip or '—' }}
+          </td>
+
+          <td class="text-muted" style="font-size:12px;max-width:260px;
+                     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+              data-tip="{{ d.nome_local or d.cliente or '' }}">
+            {{ d.nome_local or d.cliente or '—' }}
+          </td>
+
+          <td style="white-space:nowrap;">
+            {% if d.falta_print %}<span class="badge badge-print">📷 print</span>{% endif %}
+            {% if d.falta_noturna %}<span class="badge badge-noturna">🌙 noturna</span>{% endif %}
+          </td>
+
+          <td>
+            <div class="action-row">
+              {# A categoria do upload segue o filtro ativo, não a ordem dos campos:
+                 em "sem_noturna" um DVR que também não tem print levaria para a
+                 categoria errada se olhássemos falta_print primeiro. #}
+              {% set cat_alvo = 'imagem_noturna' if pendencia == 'sem_noturna' else 'print_antigo' %}
+              <a href="{{ url_for('midia.upload_imagem', codigo=d.codigo, categoria=cat_alvo) }}"
+                 class="btn btn-ghost btn-sm">⬆ Upload</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">✅</div>
+      <div class="empty-title">Nenhuma pendência</div>
+      <div class="empty-sub">
+        {% if busca %}
+          Nenhum DVR pendente para “{{ busca }}”.
+          <a href="?pendencia={{ pendencia }}" style="color:var(--accent);">Ver todos</a>
+        {% else %}
+          Todos os DVRs ativos já têm imagem nesta categoria.
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% elif imagens %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Código</th>
+          <th>Categoria</th>
+          <th>Origem</th>
+          <th>Principal</th>
+          <th>Registrado em</th>
+          <th>Arquivo</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for img in imagens %}
+        <tr>
+          <td class="text-muted" style="font-size:11px;">{{ img.id }}</td>
+
+          <td style="font-weight:600;">{{ img.codigo }}</td>
+
+          <td>
+            {% if img.categoria == 'print_antigo' %}
+              <span class="badge badge-print">📷 print_antigo</span>
+            {% else %}
+              <span class="badge badge-noturna">🌙 imagem_noturna</span>
+            {% endif %}
+          </td>
+
+          <td class="text-muted" style="font-size:11px;">{{ img.origem or '—' }}</td>
+
+          <td>
+            {% if img.principal %}
+              <span class="badge badge-active">★ Principal</span>
+            {% else %}
+              <span class="text-muted" style="font-size:11px;">—</span>
+            {% endif %}
+          </td>
+
+          <td class="text-muted" style="font-size:11px;white-space:nowrap;">
+            {{ img.criado_em[:16] if img.criado_em else '—' }}
+          </td>
+
+          <td style="font-family:var(--mono);font-size:10px;max-width:180px;
+                     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+              data-tip="{{ img.nome_arquivo }}">
+            {{ img.nome_arquivo or '—' }}
+          </td>
+
+          <td>
+            <div class="action-row">
+              <a href="{{ url_for('midia.imagem_arquivo', id=img.id) }}" target="_blank"
+                 class="btn btn-ghost btn-sm">🔍 Abrir</a>
+
+              <form method="post" action="{{ url_for('midia.excluir_imagem', id=img.id) }}"
+                    data-confirm="Excluir permanentemente a imagem #{{ img.id }} do código {{ img.codigo }}? O arquivo será removido do disco.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="q"         value="{{ busca or '' }}">
+                <input type="hidden" name="categoria" value="{{ categoria or '' }}">
+                <input type="hidden" name="page"      value="{{ pagina }}">
+                <button type="submit" class="btn btn-danger btn-sm">✕</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🖼</div>
+      <div class="empty-title">Nenhuma imagem encontrada</div>
+      <div class="empty-sub">
+        {% if busca or categoria %}
+          Sem resultados para os filtros aplicados.
+          <a href="{{ url_for('midia.imagens') }}" style="color:var(--accent);">Limpar filtros</a>
+        {% else %}
+          As imagens capturadas pelo bot ou enviadas manualmente aparecerão aqui.
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  {# Paginação fora do if/elif — vale tanto para imagens quanto para pendências #}
+  {% if total_paginas > 1 and (imagens or pendentes) %}
+  <div class="pagination">
+    <span class="page-info">
+      {{ inicio_registros }}–{{ fim_registros }} de {{ total_registros }}
+      {{ 'DVRs' if pendencia else 'registros' }}
+    </span>
+
+    {% set qs = '' %}
+    {% if busca %}{% set qs = qs ~ '&q=' ~ busca %}{% endif %}
+    {% if categoria and not pendencia %}{% set qs = qs ~ '&categoria=' ~ categoria %}{% endif %}
+    {% if pendencia %}{% set qs = qs ~ '&pendencia=' ~ pendencia %}{% endif %}
+
+    {% if pagina > 1 %}
+      <a href="?page={{ pagina - 1 }}{{ qs }}" class="page-btn">← Anterior</a>
+    {% else %}
+      <span class="page-btn" style="opacity:0.35;cursor:default;">← Anterior</span>
+    {% endif %}
+
+    {% set p_start = [pagina - 2, 1] | max %}
+    {% set p_end   = [pagina + 2, total_paginas] | min %}
+
+    {% if p_start > 1 %}
+      <a href="?page=1{{ qs }}" class="page-btn">1</a>
+      {% if p_start > 2 %}<span class="text-muted" style="padding:0 4px;">…</span>{% endif %}
+    {% endif %}
+
+    {% for p in range(p_start, p_end + 1) %}
+      <a href="?page={{ p }}{{ qs }}"
+         class="page-btn {% if p == pagina %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+
+    {% if p_end < total_paginas %}
+      {% if p_end < total_paginas - 1 %}
+        <span class="text-muted" style="padding:0 4px;">…</span>
+      {% endif %}
+      <a href="?page={{ total_paginas }}{{ qs }}" class="page-btn">{{ total_paginas }}</a>
+    {% endif %}
+
+    {% if pagina < total_paginas %}
+      <a href="?page={{ pagina + 1 }}{{ qs }}" class="page-btn">Próxima →</a>
+    {% else %}
+      <span class="page-btn" style="opacity:0.35;cursor:default;">Próxima →</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

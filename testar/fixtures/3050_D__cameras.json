@@ -1,0 +1,152 @@
+{
+ "codigo": "3050 - D",
+ "funcao": "verificar_cameras_inoperantes",
+ "agora": "2026-10-29T08:16:17.238884",
+ "dvr_raw": {
+  "codigo_original": "3050 - D",
+  "ip": "10.99.3.249",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DS-7616NI-Q1",
+  "canais": 3,
+  "tipo_stream": "hikvision",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "admin",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:07:46",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "hikvision",
+  "modelo_detectado": "DS-7616NI-Q1",
+  "canais_detectados": 3,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 3050 - D",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha2",
+  "senha3"
+ ],
+ "trocas": [
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 401,
+   "headers": {
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Type": "text/html",
+    "X-Content-Type-Options": "nosniff",
+    "Date": "Thu, 29 Oct 2026 08:16:17 GMT",
+    "Cache-Control": "no-cache",
+    "Content-Length": "229",
+    "X-XSS-Protection": "1; mode=block",
+    "Connection": "Keep-Alive",
+    "WWW-Authenticate": "Digest realm=\"e152ea808ac11b1ec0e2ebe8\", domain=\"/\", qop=\"auth\", nonce=\"92179ed85c6cd73c:e152ea808ac11b1ec0e2ebe8:1a186bb321a:6ca\", opaque=\"799d5\", algorithm=\"MD5\", stale=\"FALSE\"",
+    "Accept-Ranges": "bytes"
+   },
+   "corpo_b64": "PCFET0NUWVBFIGh0bWw+DQo8aGVhZD4NCiAgICA8dGl0bGU+VW5hdXRob3JpemVkPC90aXRsZT4NCiAgICA8bGluayByZWw9InNob3J0Y3V0IGljb24iIGhyZWY9ImRhdGE6aW1hZ2UveC1pY29uOywiIHR5cGU9ImltYWdlL3gtaWNvbiI+DQo8L2hlYWQ+DQo8Ym9keT4NCjxoMj5BY2Nlc3MgRXJyb3I6IDQwMSAtLSBVbmF1dGhvcml6ZWQ8L2gyPg0KPHByZT48L3ByZT4NCjwvYm9keT4NCjwvaHRtbD4NCg==",
+   "encoding": "ISO-8859-1"
+  },
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 200,
+   "headers": {
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "X-Content-Type-Options": "nosniff",
+    "Date": "Thu, 29 Oct 2026 08:16:17 GMT",
+    "Content-Length": "661",
+    "X-XSS-Protection": "1; mode=block",
+    "Connection": "Keep-Alive",
+    "Accept-Ranges": "bytes"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxEZXZpY2VJbmZvIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8ZGV2aWNlTmFtZT5VTklEQURFPC9kZXZpY2VOYW1lPgo8ZGV2aWNlSUQ+ODNmYTljNzgtOTJlNi1jYTczLTFkMDAtNzViZjI5NDExNzcyPC9kZXZpY2VJRD4KPG1vZGVsPkRTLTc2MTZOSS1RMTwvbW9kZWw+CjxzZXJpYWxOdW1iZXI+RFMtNzYxNk5JLVExMTYyMDIxMTIwMUNDUlJHMDQ0NTQwMzNXQ1ZVPC9zZXJpYWxOdW1iZXI+CjxtYWNBZGRyZXNzPjAwOjAwOjVlOjAwOjUzOjAzPC9tYWNBZGRyZXNzPgo8ZmlybXdhcmVWZXJzaW9uPlY0LjMxLjEwMjwvZmlybXdhcmVWZXJzaW9uPgo8ZmlybXdhcmVSZWxlYXNlZERhdGU+YnVpbGQgMjEwNjI2PC9maXJtd2FyZVJlbGVhc2VkRGF0ZT4KPGVuY29kZXJWZXJzaW9uPlY1LjA8L2VuY29kZXJWZXJzaW9uPgo8ZW5jb2RlclJlbGVhc2VkRGF0ZT5idWlsZCAyMTA1MDc8L2VuY29kZXJSZWxlYXNlZERhdGU+CjxkZXZpY2VUeXBlPk5WUjwvZGV2aWNlVHlwZT4KPHRlbGVjb250cm9sSUQ+MjU1PC90ZWxlY29udHJvbElEPgo8bWFudWZhY3R1cmVyPmhpa3Zpc2lvbjwvbWFudWZhY3R1cmVyPgo8L0RldmljZUluZm8+Cg==",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/Video/inputs/channels",
+   "status": 403,
+   "headers": {
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "X-Content-Type-Options": "nosniff",
+    "Date": "Thu, 29 Oct 2026 08:16:17 GMT",
+    "Content-Length": "315",
+    "X-XSS-Protection": "1; mode=block",
+    "Connection": "Keep-Alive",
+    "Accept-Ranges": "bytes"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxSZXNwb25zZVN0YXR1cyB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPHJlcXVlc3RVUkw+L0lTQVBJL1N5c3RlbS9WaWRlby9pbnB1dHMvY2hhbm5lbHM8L3JlcXVlc3RVUkw+CjxzdGF0dXNDb2RlPjQ8L3N0YXR1c0NvZGU+CjxzdGF0dXNTdHJpbmc+SW52YWxpZCBPcGVyYXRpb248L3N0YXR1c1N0cmluZz4KPHN1YlN0YXR1c0NvZGU+bm90U3VwcG9ydDwvc3ViU3RhdHVzQ29kZT4KPC9SZXNwb25zZVN0YXR1cz4K",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/Video/inputs/channels",
+   "status": 403,
+   "headers": {
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "X-Content-Type-Options": "nosniff",
+    "Date": "Thu, 29 Oct 2026 08:16:17 GMT",
+    "Content-Length": "315",
+    "X-XSS-Protection": "1; mode=block",
+    "Connection": "Keep-Alive",
+    "Accept-Ranges": "bytes"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxSZXNwb25zZVN0YXR1cyB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPHJlcXVlc3RVUkw+L0lTQVBJL1N5c3RlbS9WaWRlby9pbnB1dHMvY2hhbm5lbHM8L3JlcXVlc3RVUkw+CjxzdGF0dXNDb2RlPjQ8L3N0YXR1c0NvZGU+CjxzdGF0dXNTdHJpbmc+SW52YWxpZCBPcGVyYXRpb248L3N0YXR1c1N0cmluZz4KPHN1YlN0YXR1c0NvZGU+bm90U3VwcG9ydDwvc3ViU3RhdHVzQ29kZT4KPC9SZXNwb25zZVN0YXR1cz4K",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/ContentMgmt/InputProxy/channels",
+   "status": 200,
+   "headers": {
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "X-Content-Type-Options": "nosniff",
+    "Date": "Thu, 29 Oct 2026 08:16:17 GMT",
+    "Content-Length": "1781",
+    "X-XSS-Protection": "1; mode=block",
+    "Connection": "Keep-Alive",
+    "Accept-Ranges": "bytes"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxJbnB1dFByb3h5Q2hhbm5lbExpc3QgdmVyc2lvbj0iMS4wIiB4bWxucz0iaHR0cDovL3d3dy5oaWt2aXNpb24uY29tL3ZlcjIwL1hNTFNjaGVtYSIgc2l6ZT0iMTMiPgo8SW5wdXRQcm94eUNoYW5uZWwgdmVyc2lvbj0iMS4wIiB4bWxucz0iaHR0cDovL3d3dy5oaWt2aXNpb24uY29tL3ZlcjIwL1hNTFNjaGVtYSI+CjxpZD4xPC9pZD4KPG5hbWU+Q2FtZXJhIDAxPC9uYW1lPgo8c291cmNlSW5wdXRQb3J0RGVzY3JpcHRvcj4KPHByb3h5UHJvdG9jb2w+SElLVklTSU9OPC9wcm94eVByb3RvY29sPgo8YWRkcmVzc2luZ0Zvcm1hdFR5cGU+aXBhZGRyZXNzPC9hZGRyZXNzaW5nRm9ybWF0VHlwZT4KPGlwQWRkcmVzcz4xMC45OS40LjE5PC9pcEFkZHJlc3M+CjxtYW5hZ2VQb3J0Tm8+ODAwMDwvbWFuYWdlUG9ydE5vPgo8c3JjSW5wdXRQb3J0PjE8L3NyY0lucHV0UG9ydD4KPHVzZXJOYW1lPmFkbWluPC91c2VyTmFtZT4KPHN0cmVhbVR5cGU+YXV0bzwvc3RyZWFtVHlwZT4KPGRldmljZUlEPjwvZGV2aWNlSUQ+Cjwvc291cmNlSW5wdXRQb3J0RGVzY3JpcHRvcj4KPGVuYWJsZVRpbWluZz50cnVlPC9lbmFibGVUaW1pbmc+CjxkZXZJbmRleD40NDYxNGI2OC05NjEzLTdiNWEtNzAzNS0yOGU3NmNlZmE0Nzg8L2RldkluZGV4Pgo8L0lucHV0UHJveHlDaGFubmVsPgo8SW5wdXRQcm94eUNoYW5uZWwgdmVyc2lvbj0iMS4wIiB4bWxucz0iaHR0cDovL3d3dy5oaWt2aXNpb24uY29tL3ZlcjIwL1hNTFNjaGVtYSI+CjxpZD4yPC9pZD4KPG5hbWU+Q2FtZXJhIDAyPC9uYW1lPgo8c291cmNlSW5wdXRQb3J0RGVzY3JpcHRvcj4KPHByb3h5UHJvdG9jb2w+SElLVklTSU9OPC9wcm94eVByb3RvY29sPgo8YWRkcmVzc2luZ0Zvcm1hdFR5cGU+aXBhZGRyZXNzPC9hZGRyZXNzaW5nRm9ybWF0VHlwZT4KPGlwQWRkcmVzcz4xMC45OS40LjIyPC9pcEFkZHJlc3M+CjxtYW5hZ2VQb3J0Tm8+ODAwMDwvbWFuYWdlUG9ydE5vPgo8c3JjSW5wdXRQb3J0PjE8L3NyY0lucHV0UG9ydD4KPHVzZXJOYW1lPmFkbWluPC91c2VyTmFtZT4KPHN0cmVhbVR5cGU+YXV0bzwvc3RyZWFtVHlwZT4KPGRldmljZUlEPjwvZGV2aWNlSUQ+Cjwvc291cmNlSW5wdXRQb3J0RGVzY3JpcHRvcj4KPGVuYWJsZVRpbWluZz50cnVlPC9lbmFibGVUaW1pbmc+CjxkZXZJbmRleD4yZjYzZGI1MC00OTRlLTgzNzQtYTFhYS05OWM1NmI1ZGEzZjk8L2RldkluZGV4Pgo8L0lucHV0UHJveHlDaGFubmVsPgo8SW5wdXRQcm94eUNoYW5uZWwgdmVyc2lvbj0iMS4wIiB4bWxucz0iaHR0cDovL3d3dy5oaWt2aXNpb24uY29tL3ZlcjIwL1hNTFNjaGVtYSI+CjxpZD4zPC9pZD4KPG5hbWU+Q2FtZXJhIDAzPC9uYW1lPgo8c291cmNlSW5wdXRQb3J0RGVzY3JpcHRvcj4KPHByb3h5UHJvdG9jb2w+T05WSUY8L3Byb3h5UHJvdG9jb2w+CjxhZGRyZXNzaW5nRm9ybWF0VHlwZT5pcGFkZHJlc3M8L2FkZHJlc3NpbmdGb3JtYXRUeXBlPgo8aXBBZGRyZXNzPjEwLjk5LjQuMTM8L2lwQWRkcmVzcz4KPG1hbmFnZVBvcnRObz44MDwvbWFuYWdlUG9ydE5vPgo8c3JjSW5wdXRQb3J0PjE8L3NyY0lucHV0UG9ydD4KPHVzZXJOYW1lPmFkbWluPC91c2VyTmFtZT4KPHN0cmVhbVR5cGU+YXV0bzwvc3RyZWFtVHlwZT4KPGRldmljZUlEPjwvZGV2aWNlSUQ+Cjwvc291cmNlSW5wdXRQb3J0RGVzY3JpcHRvcj4KPGVuYWJsZVRpbWluZz50cnVlPC9lbmFibGVUaW1pbmc+CjwvSW5wdXRQcm94eUNoYW5uZWw+CjwvSW5wdXRQcm94eUNoYW5uZWxMaXN0Pgo=",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/ContentMgmt/InputProxy/channels/status",
+   "status": 200,
+   "headers": {
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "X-Content-Type-Options": "nosniff",
+    "Date": "Thu, 29 Oct 2026 08:16:17 GMT",
+    "Content-Length": "2956",
+    "X-XSS-Protection": "1; mode=block",
+    "Connection": "Keep-Alive",
+    "Accept-Ranges": "bytes"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxJbnB1dFByb3h5Q2hhbm5lbFN0YXR1c0xpc3QgdmVyc2lvbj0iMS4wIiB4bWxucz0iaHR0cDovL3d3dy5oaWt2aXNpb24uY29tL3ZlcjIwL1hNTFNjaGVtYSI+CjxJbnB1dFByb3h5Q2hhbm5lbFN0YXR1cyB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGlkPjE8L2lkPgo8c291cmNlSW5wdXRQb3J0RGVzY3JpcHRvcj4KPHByb3h5UHJvdG9jb2w+SElLVklTSU9OPC9wcm94eVByb3RvY29sPgo8YWRkcmVzc2luZ0Zvcm1hdFR5cGU+aXBhZGRyZXNzPC9hZGRyZXNzaW5nRm9ybWF0VHlwZT4KPGlwQWRkcmVzcz4xMC45OS40LjE5PC9pcEFkZHJlc3M+CjxtYW5hZ2VQb3J0Tm8+ODAwMDwvbWFuYWdlUG9ydE5vPgo8c3JjSW5wdXRQb3J0PjE8L3NyY0lucHV0UG9ydD4KPHVzZXJOYW1lPmFkbWluPC91c2VyTmFtZT4KPHN0cmVhbVR5cGU+YXV0bzwvc3RyZWFtVHlwZT4KPGRldmljZUlEPjwvZGV2aWNlSUQ+Cjwvc291cmNlSW5wdXRQb3J0RGVzY3JpcHRvcj4KPG9ubGluZT50cnVlPC9vbmxpbmU+CjxzdHJlYW1pbmdQcm94eUNoYW5uZWxJZExpc3Q+CjxzdHJlYW1pbmdQcm94eUNoYW5uZWxJZD4xMDE8L3N0cmVhbWluZ1Byb3h5Q2hhbm5lbElkPgo8c3RyZWFtaW5nUHJveHlDaGFubmVsSWQ+MTAyPC9zdHJlYW1pbmdQcm94eUNoYW5uZWxJZD4KPC9zdHJlYW1pbmdQcm94eUNoYW5uZWxJZExpc3Q+CjxyZWxhdGVkSU9Qcm94eT4KPGlucHV0UHJveHlQb3J0SWRMaXN0Pgo8L2lucHV0UHJveHlQb3J0SWRMaXN0Pgo8b3V0cHV0UHJveHlQb3J0SWRMaXN0Pgo8L291dHB1dFByb3h5UG9ydElkTGlzdD4KPC9yZWxhdGVkSU9Qcm94eT4KPGNoYW5EZXRlY3RSZXN1bHQ+Y29ubmVjdDwvY2hhbkRldGVjdFJlc3VsdD4KPHVybD5odHRwOi8vMTAuOTkuNC4xOTo4MDwvdXJsPgo8U2VjdXJpdHlTdGF0dXM+CjxQYXNzd29yZFN0YXR1cz53ZWFrPC9QYXNzd29yZFN0YXR1cz4KPC9TZWN1cml0eVN0YXR1cz4KPC9JbnB1dFByb3h5Q2hhbm5lbFN0YXR1cz4KPElucHV0UHJveHlDaGFubmVsU3RhdHVzIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8aWQ+MjwvaWQ+Cjxzb3VyY2VJbnB1dFBvcnREZXNjcmlwdG9yPgo8cHJveHlQcm90b2NvbD5ISUtWSVNJT048L3Byb3h5UHJvdG9jb2w+CjxhZGRyZXNzaW5nRm9ybWF0VHlwZT5pcGFkZHJlc3M8L2FkZHJlc3NpbmdGb3JtYXRUeXBlPgo8aXBBZGRyZXNzPjEwLjk5LjQuMjI8L2lwQWRkcmVzcz4KPG1hbmFnZVBvcnRObz44MDAwPC9tYW5hZ2VQb3J0Tm8+CjxzcmNJbnB1dFBvcnQ+MTwvc3JjSW5wdXRQb3J0Pgo8dXNlck5hbWU+YWRtaW48L3VzZXJOYW1lPgo8c3RyZWFtVHlwZT5hdXRvPC9zdHJlYW1UeXBlPgo8ZGV2aWNlSUQ+PC9kZXZpY2VJRD4KPC9zb3VyY2VJbnB1dFBvcnREZXNjcmlwdG9yPgo8b25saW5lPnRydWU8L29ubGluZT4KPHN0cmVhbWluZ1Byb3h5Q2hhbm5lbElkTGlzdD4KPHN0cmVhbWluZ1Byb3h5Q2hhbm5lbElkPjIwMTwvc3RyZWFtaW5nUHJveHlDaGFubmVsSWQ+CjxzdHJlYW1pbmdQcm94eUNoYW5uZWxJZD4yMDI8L3N0cmVhbWluZ1Byb3h5Q2hhbm5lbElkPgo8L3N0cmVhbWluZ1Byb3h5Q2hhbm5lbElkTGlzdD4KPHJlbGF0ZWRJT1Byb3h5Pgo8aW5wdXRQcm94eVBvcnRJZExpc3Q+CjwvaW5wdXRQcm94eVBvcnRJZExpc3Q+CjxvdXRwdXRQcm94eVBvcnRJZExpc3Q+Cjwvb3V0cHV0UHJveHlQb3J0SWRMaXN0Pgo8L3JlbGF0ZWRJT1Byb3h5Pgo8Y2hhbkRldGVjdFJlc3VsdD5jb25uZWN0PC9jaGFuRGV0ZWN0UmVzdWx0Pgo8dXJsPmh0dHA6Ly8xMC45OS40LjIyOjgwPC91cmw+CjxTZWN1cml0eVN0YXR1cz4KPFBhc3N3b3JkU3RhdHVzPndlYWs8L1Bhc3N3b3JkU3RhdHVzPgo8L1NlY3VyaXR5U3RhdHVzPgo8L0lucHV0UHJveHlDaGFubmVsU3RhdHVzPgo8SW5wdXRQcm94eUNoYW5uZWxTdGF0dXMgdmVyc2lvbj0iMS4wIiB4bWxucz0iaHR0cDovL3d3dy5oaWt2aXNpb24uY29tL3ZlcjIwL1hNTFNjaGVtYSI+CjxpZD4zPC9pZD4KPHNvdXJjZUlucHV0UG9ydERlc2NyaXB0b3I+Cjxwcm94eVByb3RvY29sPk9OVklGPC9wcm94eVByb3RvY29sPgo8YWRkcmVzc2luZ0Zvcm1hdFR5cGU+aXBhZGRyZXNzPC9hZGRyZXNzaW5nRm9ybWF0VHlwZT4KPGlwQWRkcmVzcz4xMC45OS40LjEzPC9pcEFkZHJlc3M+CjxtYW5hZ2VQb3J0Tm8+ODA8L21hbmFnZVBvcnRObz4KPHNyY0lucHV0UG9ydD4xPC9zcmNJbnB1dFBvcnQ+Cjx1c2VyTmFtZT5hZG1pbjwvdXNlck5hbWU+CjxzdHJlYW1UeXBlPmF1dG88L3N0cmVhbVR5cGU+CjxkZXZpY2VJRD48L2RldmljZUlEPgo8L3NvdXJjZUlucHV0UG9ydERlc2NyaXB0b3I+CjxvbmxpbmU+dHJ1ZTwvb25saW5lPgo8c3RyZWFtaW5nUHJveHlDaGFubmVsSWRMaXN0Pgo8c3RyZWFtaW5nUHJveHlDaGFubmVsSWQ+MzAxPC9zdHJlYW1pbmdQcm94eUNoYW5uZWxJZD4KPHN0cmVhbWluZ1Byb3h5Q2hhbm5lbElkPjMwMjwvc3RyZWFtaW5nUHJveHlDaGFubmVsSWQ+Cjwvc3RyZWFtaW5nUHJveHlDaGFubmVsSWRMaXN0Pgo8cmVsYXRlZElPUHJveHk+CjxpbnB1dFByb3h5UG9ydElkTGlzdD4KPC9pbnB1dFByb3h5UG9ydElkTGlzdD4KPG91dHB1dFByb3h5UG9ydElkTGlzdD4KPC9vdXRwdXRQcm94eVBvcnRJZExpc3Q+CjwvcmVsYXRlZElPUHJveHk+CjxjaGFuRGV0ZWN0UmVzdWx0PmNvbm5lY3Q8L2NoYW5EZXRlY3RSZXN1bHQ+Cjx1cmw+aHR0cDovLzEwLjk5LjQuMTM6ODA8L3VybD4KPFNlY3VyaXR5U3RhdHVzPgo8UGFzc3dvcmRTdGF0dXM+c3Ryb25nPC9QYXNzd29yZFN0YXR1cz4KPC9TZWN1cml0eVN0YXR1cz4KPC9JbnB1dFByb3h5Q2hhbm5lbFN0YXR1cz4KPC9JbnB1dFByb3h5Q2hhbm5lbFN0YXR1c0xpc3Q+Cg==",
+   "encoding": "UTF-8"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.3.249",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  CAMERAS INOPERANTES  |  3050 - D  |  10.99.3.249\n──────────────────────────────────────────────────────────────\n  Modelo  : DS-7616NI-Q1\n  Tipo    : hikvision\n  Canais  : 3\n  Usuario : admin\n  Porta   : 8080\n\n[1/3] Ping HTTP -> 10.99.3.249:8080\n  OK  Porta 8080 acessivel\n\n[2/3] Autenticando (3 senha(s)) — Tipo: hikvision\n\n  Testando usuario='admin'  senha='sen*****'\n  [Digest] 200  OK  Autenticado via Digest\n\n[3/3] Status dos canais via VideoInput (ISAPI)...\n  Nota: INOPERANTE = camera apagada ou sem sinal (NO VIDEO)\n  Cam  1  ATIVA      Cam 01 | \n  Cam  2  ATIVA      Cam 02 | \n  Cam  3  ATIVA      Cam 03 | \n  Senha valida: 'sen*****'\n\n  OK  Todas as cameras operando normalmente\n\n",
+ "retorno": "None"
+}

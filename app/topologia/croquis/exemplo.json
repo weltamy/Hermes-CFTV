@@ -1,0 +1,510 @@
+{
+ "versao": 1,
+ "atualizado": "2026-01-01",
+ "titulo": "Ponte de exemplo",
+ "fonte": "Croqui fictício para demonstração",
+ "dvrs": [
+  {
+   "code": "1025-A",
+   "tipo": "DVR",
+   "rack": "RACK 1",
+   "pista": "P1",
+   "x": 207,
+   "y": 110,
+   "ip": "192.0.2.10",
+   "switch": "192.0.2.100",
+   "qtd": 4,
+   "codigo": "1025 - A"
+  },
+  {
+   "code": "1025-B",
+   "tipo": "DVR",
+   "rack": "RACK 2",
+   "pista": "P1",
+   "x": 600,
+   "y": 110,
+   "ip": "192.0.2.11",
+   "switch": "192.0.2.101",
+   "qtd": 4,
+   "codigo": "1025 - B"
+  },
+  {
+   "code": "1024-A",
+   "tipo": "DVR",
+   "rack": "RACK 3",
+   "pista": "P2",
+   "x": 1000,
+   "y": 410,
+   "ip": "192.0.2.12",
+   "switch": "192.0.2.102",
+   "qtd": 4,
+   "codigo": "1024 - A"
+  },
+  {
+   "code": "1024-B",
+   "tipo": "DVR",
+   "rack": "RACK 4",
+   "pista": "P2",
+   "x": 1400,
+   "y": 410,
+   "ip": "192.0.2.13",
+   "switch": "192.0.2.103",
+   "qtd": 4,
+   "codigo": "1024 - B"
+  },
+  {
+   "code": "1024-X",
+   "tipo": "DVR",
+   "rack": "RACK 5",
+   "pista": "P2",
+   "x": 1650,
+   "y": 410,
+   "ip": "192.0.2.14",
+   "switch": "192.0.2.104",
+   "qtd": 4,
+   "codigo": "1024 - X"
+  }
+ ],
+ "cameras": [
+  {
+   "dvr": "1025-A",
+   "ch": 1,
+   "poste": "1",
+   "pista": "P1",
+   "x": 177,
+   "y": 200,
+   "ang": 0,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c001"
+  },
+  {
+   "dvr": "1025-A",
+   "ch": 2,
+   "poste": "2",
+   "pista": "P1",
+   "x": 207,
+   "y": 200,
+   "ang": 0,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c002"
+  },
+  {
+   "dvr": "1025-A",
+   "ch": 3,
+   "poste": "3",
+   "pista": "P1",
+   "x": 237,
+   "y": 200,
+   "ang": 180,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c003"
+  },
+  {
+   "dvr": "1025-A",
+   "ch": 4,
+   "poste": "4",
+   "pista": "P1",
+   "x": 267,
+   "y": 200,
+   "ang": 90,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "IP",
+   "ip": "192.0.2.154",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c004"
+  },
+  {
+   "dvr": "1025-B",
+   "ch": 1,
+   "poste": "5",
+   "pista": "P1",
+   "x": 570,
+   "y": 200,
+   "ang": 90,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c005"
+  },
+  {
+   "dvr": "1025-B",
+   "ch": 2,
+   "poste": "6",
+   "pista": "P1",
+   "x": 600,
+   "y": 200,
+   "ang": 90,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c006"
+  },
+  {
+   "dvr": "1025-B",
+   "ch": 3,
+   "poste": "7",
+   "pista": "P1",
+   "x": 630,
+   "y": 200,
+   "ang": 0,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c007"
+  },
+  {
+   "dvr": "1025-B",
+   "ch": 4,
+   "poste": "8",
+   "pista": "P1",
+   "x": 660,
+   "y": 200,
+   "ang": 0,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "IP",
+   "ip": "192.0.2.158",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c008"
+  },
+  {
+   "dvr": "1024-A",
+   "ch": 1,
+   "poste": "9",
+   "pista": "P2",
+   "x": 970,
+   "y": 330,
+   "ang": 270,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c009"
+  },
+  {
+   "dvr": "1024-A",
+   "ch": 2,
+   "poste": "10",
+   "pista": "P2",
+   "x": 1000,
+   "y": 330,
+   "ang": 0,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c010"
+  },
+  {
+   "dvr": "1024-A",
+   "ch": 3,
+   "poste": "11",
+   "pista": "P2",
+   "x": 1030,
+   "y": 330,
+   "ang": 0,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c011"
+  },
+  {
+   "dvr": "1024-A",
+   "ch": 4,
+   "poste": "12",
+   "pista": "P2",
+   "x": 1060,
+   "y": 330,
+   "ang": 0,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "IP",
+   "ip": "192.0.2.162",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c012"
+  },
+  {
+   "dvr": "1024-B",
+   "ch": 1,
+   "poste": "13",
+   "pista": "P2",
+   "x": 1370,
+   "y": 330,
+   "ang": 90,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c013"
+  },
+  {
+   "dvr": "1024-B",
+   "ch": 2,
+   "poste": "14",
+   "pista": "P2",
+   "x": 1400,
+   "y": 330,
+   "ang": 90,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c014"
+  },
+  {
+   "dvr": "1024-B",
+   "ch": 3,
+   "poste": "15",
+   "pista": "P2",
+   "x": 1430,
+   "y": 330,
+   "ang": 0,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c015"
+  },
+  {
+   "dvr": "1024-B",
+   "ch": 4,
+   "poste": "16",
+   "pista": "P2",
+   "x": 1460,
+   "y": 330,
+   "ang": 90,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "IP",
+   "ip": "192.0.2.166",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c016"
+  },
+  {
+   "dvr": "1024-X",
+   "ch": 1,
+   "poste": "17",
+   "pista": "P2",
+   "x": 1620,
+   "y": 330,
+   "ang": 270,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c017"
+  },
+  {
+   "dvr": "1024-X",
+   "ch": 2,
+   "poste": "18",
+   "pista": "P2",
+   "x": 1650,
+   "y": 330,
+   "ang": 90,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c018"
+  },
+  {
+   "dvr": "1024-X",
+   "ch": 3,
+   "poste": "19",
+   "pista": "P2",
+   "x": 1680,
+   "y": 330,
+   "ang": 270,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "Analógica",
+   "ip": "",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c019"
+  },
+  {
+   "dvr": "1024-X",
+   "ch": 4,
+   "poste": "20",
+   "pista": "P2",
+   "x": 1710,
+   "y": 330,
+   "ang": 180,
+   "fov": 60,
+   "alc": 36,
+   "tipo": "IP",
+   "ip": "192.0.2.170",
+   "status": "confirmada",
+   "obs": "",
+   "id": "c020"
+  }
+ ],
+ "postes": {
+  "P1": [
+   [
+    55,
+    "1"
+   ],
+   [
+    175,
+    "2"
+   ],
+   [
+    295,
+    "3"
+   ],
+   [
+    415,
+    "4"
+   ],
+   [
+    535,
+    "5"
+   ],
+   [
+    655,
+    "6"
+   ],
+   [
+    775,
+    "7"
+   ],
+   [
+    895,
+    "8"
+   ],
+   [
+    1015,
+    "9"
+   ],
+   [
+    1135,
+    "10"
+   ],
+   [
+    1255,
+    "11"
+   ],
+   [
+    1375,
+    "12"
+   ],
+   [
+    1495,
+    "13"
+   ],
+   [
+    1615,
+    "14"
+   ]
+  ],
+  "P2": [
+   [
+    55,
+    "1"
+   ],
+   [
+    175,
+    "2"
+   ],
+   [
+    295,
+    "3"
+   ],
+   [
+    415,
+    "4"
+   ],
+   [
+    535,
+    "5"
+   ],
+   [
+    655,
+    "6"
+   ],
+   [
+    775,
+    "7"
+   ],
+   [
+    895,
+    "8"
+   ],
+   [
+    1015,
+    "9"
+   ],
+   [
+    1135,
+    "10"
+   ],
+   [
+    1255,
+    "11"
+   ],
+   [
+    1375,
+    "12"
+   ],
+   [
+    1495,
+    "13"
+   ],
+   [
+    1615,
+    "14"
+   ]
+  ]
+ },
+ "postesRack": [],
+ "slug": "exemplo"
+}

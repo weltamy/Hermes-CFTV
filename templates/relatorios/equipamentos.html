@@ -1,0 +1,508 @@
+{% extends 'relatorios/base_rel.html' %}
+{% block page_title %}Equipamentos{% endblock %}
+{% block page_path %}Relatórios / Equipamentos{% endblock %}
+{% block export_btn %}<a href="/relatorios/exportar/equipamentos" class="btn btn-ghost btn-sm" style="gap:4px;">📥 Excel</a>{% endblock %}
+
+{% block rel_content %}
+<style>
+  /* Inventario/alertas de equipamentos: classes no lugar de style= por linha */
+  .eq-cod{font-family:var(--mono);font-weight:700}
+  .eq-sm{font-size:11px}
+  .eq-fw{font-family:var(--mono);font-size:11px}
+  .eq-ser{font-family:var(--mono);font-size:10px;color:var(--text3)}
+  .eq-ok{color:var(--success);font-size:11px;font-weight:600}
+  .eq-cap{font-size:10px;opacity:.7}
+  .eq-mut{color:var(--text3)}
+  tr.eq-alerta{background:rgba(239,68,68,.03)}
+</style>
+<div class="kpi-row">
+  <div class="kpi c-blue"><div class="kpi-num">{{ total_ativos }}</div><div class="kpi-lbl">DVRs ativos</div></div>
+  <div class="kpi c-warn"><div class="kpi-num">{{ sem_diag_cnt }}</div><div class="kpi-lbl">Sem diagnóstico</div></div>
+  <div class="kpi c-red"><div class="kpi-num">{{ alertas_hd|length }}</div><div class="kpi-lbl">Alertas de HD</div></div>
+  <div class="kpi c-green"><div class="kpi-num">{{ fw_resumo|length }}</div><div class="kpi-lbl">Grupos firmware</div></div>
+</div>
+
+{# ── Alertas de HD ──────────────────────────────────────────────────────── #}
+{% if alertas_hd %}
+<div class="rel-card">
+  <div class="rel-card-head" style="color:var(--danger)">
+    💾 Alertas de HD
+    <span class="rel-card-sub">{{ alertas_hd|length }} DVR(s)</span>
+  </div>
+  <div style="padding:8px 18px 4px;font-size:11px;color:var(--text3);">
+    Inclui: erro físico · sem disco (DVR online) · capacidade abaixo do padrão para o número de canais.
+    HD cheio em sobrescrita circular é comportamento normal e não é listado.
+  </div>
+
+  {# Filtro + ordenação #}
+  <div style="padding:10px 18px 6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <input type="text" id="alerta-busca" placeholder="Filtrar código ou zona…"
+           oninput="filtrarAlertas()"
+           style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+                  font-family:var(--sans);font-size:12px;color:var(--text);
+                  background:var(--surface);width:200px;">
+    <select id="alerta-ordem" onchange="ordenarAlertas()"
+            style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+                   font-family:var(--sans);font-size:12px;color:var(--text);background:var(--surface);">
+      <option value="codigo">Ordenar: Código</option>
+      <option value="zona">Ordenar: Zona</option>
+      <option value="canais">Ordenar: Canais</option>
+      <option value="hd">Ordenar: HD (GB)</option>
+      <option value="alerta">Ordenar: Tipo de alerta</option>
+    </select>
+    <span id="alerta-count" style="font-size:11px;color:var(--text3);margin-left:4px;"></span>
+  </div>
+
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-alertas">
+      <thead>
+        <tr>
+          <th data-col="codigo" onclick="ordenarAlertas('codigo')" style="cursor:pointer">Código ↕</th>
+          <th>Local</th>
+          <th data-col="zona" onclick="ordenarAlertas('zona')" style="cursor:pointer">Zona ↕</th>
+          <th data-col="canais" onclick="ordenarAlertas('canais')" style="cursor:pointer">Canais ↕</th>
+          <th data-col="hd" onclick="ordenarAlertas('hd')" style="cursor:pointer">Capacidade ↕</th>
+          <th>Padrão</th>
+          <th>Status HD</th>
+          <th data-col="alerta" onclick="ordenarAlertas('alerta')" style="cursor:pointer">Alerta ↕</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-alertas">
+        {% for r in alertas_hd %}
+        <tr data-codigo="{{ r.codigo }}"
+            data-zona="{{ r.zona or '' }}"
+            data-canais="{{ r.canais|int }}"
+            data-hd="{{ r.hd_capacidade_gb|float }}"
+            data-alerta="{% if r.hd_sem_disco_real %}1{% elif r.hd_erro_fisico %}2{% else %}3{% endif %}">
+          <td class="eq-cod">{{ r.codigo }}</td>
+          <td>{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td>{{ r.canais|int }}ch</td>
+          <td>{{ '%.0f'|format(r.hd_capacidade_gb|float) }} GB</td>
+          <td class="eq-mut">{{ '%.0f'|format(r.hd_padrao_gb|float) }} GB</td>
+          <td>
+            {% if r.hd_status and r.hd_status not in ('ok','normal','') %}
+              <span class="sb sb-erro">{{ r.hd_status }}</span>
+            {% else %}
+              <span class="eq-mut">{{ r.hd_status or '—' }}</span>
+            {% endif %}
+          </td>
+          <td style="font-size:11px;font-weight:600;">
+            {% if r.hd_sem_disco_real %}<span style="color:var(--danger)">⚠ Sem disco</span>
+            {% elif r.hd_erro_fisico %}<span style="color:var(--danger)">⚠ Erro físico</span>
+            {% elif r.hd_subdim %}<span style="color:var(--warn)">⚠ Subdimensionado</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{# ── Pendentes de verificação (offline, sem dado de HD) ────────────────── #}
+{% if pendentes_offline %}
+<div class="rel-card">
+  <div class="rel-card-head" style="color:var(--text2)">
+    🕐 Sem disco — pendente de verificação
+    <span class="rel-card-sub">{{ pendentes_offline|length }} DVR(s) offline</span>
+  </div>
+  <div style="padding:8px 18px 6px;font-size:11px;color:var(--text3);">
+    DVRs sem dado de HD porque estão offline ou inacessíveis.
+    Verificação pendente para quando o equipamento voltar a responder.
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead>
+        <tr><th>Código</th><th>Local</th><th>Zona</th><th>Canais</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in pendentes_offline %}
+        <tr>
+          <td class="eq-cod">{{ r.codigo }}</td>
+          <td>{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td>{{ r.canais|int }}ch</td>
+          <td><span class="sb sb-pend">{{ r.mon_status or 'Offline' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{# ── Distribuição de firmware ───────────────────────────────────────────── #}
+{% if fw_resumo %}
+{# Agrupar por fabricante para o layout hierárquico #}
+{% set fab_order = ['hikvision','jfl','intelbras'] %}
+{# Calcular total geral para barras de proporção #}
+{% set ns = namespace(total_geral=0) %}
+{% for g in fw_resumo %}{% set ns.total_geral = ns.total_geral + g.total %}{% endfor %}
+
+<div class="rel-card">
+  <div class="rel-card-head">
+    🔖 Distribuição de firmware
+    <span class="rel-card-sub">{{ fw_resumo|length }} grupo(s) · {{ ns.total_geral }} DVR(s)</span>
+  </div>
+
+  <div style="padding:16px 20px;display:flex;flex-direction:column;gap:0;">
+
+    {# ── Agrupar grupos por fabricante ── #}
+    {% set fab_visto = namespace(lista=[]) %}
+    {% for fab in fab_order %}
+      {% set grupos_fab = fw_resumo | selectattr('fabricante','equalto',fab) | list %}
+      {% if grupos_fab %}
+        {% set total_fab = namespace(v=0) %}
+        {% for g in grupos_fab %}{% set total_fab.v = total_fab.v + g.total %}{% endfor %}
+
+        {# Separador entre fabricantes #}
+        {% if fab_visto.lista %}
+        <div style="border-top:0.5px solid var(--border);margin:14px 0;"></div>
+        {% endif %}
+        {% set _ = fab_visto.lista.append(fab) %}
+
+        {# Linha do fabricante #}
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          {% if fab == 'hikvision' %}
+            <span class="badge badge-hik">HIK</span>
+            <span style="font-size:11px;color:var(--text2);font-weight:500;">Hikvision</span>
+          {% elif fab == 'jfl' %}
+            <span class="badge badge-jfl">JFL</span>
+            <span style="font-size:11px;color:var(--text2);font-weight:500;">JFL DHD</span>
+          {% elif fab == 'intelbras' %}
+            <span class="badge badge-intel">INTEL</span>
+            <span style="font-size:11px;color:var(--text2);font-weight:500;">Intelbras</span>
+          {% endif %}
+          <span style="font-size:11px;color:var(--text3);margin-left:auto;">{{ total_fab.v }} DVR(s)</span>
+        </div>
+
+        {# Versões base dentro do fabricante #}
+        <div style="display:flex;flex-direction:column;gap:7px;padding-left:6px;">
+          {% for grupo in grupos_fab %}
+          {% set pct = ((grupo.total / ns.total_geral) * 100) | round(1) %}
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+
+            {# Versão base #}
+            <span style="font-family:var(--mono);font-size:12px;font-weight:600;
+                         color:var(--text);min-width:52px;">{{ grupo.versao_base }}</span>
+
+            {# Barra de proporção #}
+            <div style="flex:0 0 180px;height:5px;background:var(--border);
+                        border-radius:3px;overflow:hidden;">
+              <div style="height:100%;border-radius:3px;width:{{ pct }}%;
+                {% if fab == 'hikvision' %}background:#c2410c;
+                {% elif fab == 'jfl' %}background:#6d28d9;
+                {% else %}background:#1d4ed8;{% endif %}"></div>
+            </div>
+
+            {# Chips de versão exata #}
+            <div style="display:flex;flex-wrap:wrap;gap:4px;flex:1;">
+              {% for fw_ver, qtd in grupo.versoes.items()|sort %}
+              <span style="font-family:var(--mono);font-size:10px;
+                           padding:2px 7px;border-radius:5px;
+                           border:1px solid var(--border);
+                           background:var(--surface2);color:var(--text2);">
+                {{ fw_ver }}
+                <span style="color:var(--text3);margin-left:3px;">×{{ qtd }}</span>
+              </span>
+              {% endfor %}
+            </div>
+
+            {# Subtotal do grupo #}
+            <span style="font-size:11px;color:var(--text3);
+                         min-width:42px;text-align:right;">{{ grupo.total }}×</span>
+          </div>
+          {% endfor %}
+        </div>
+
+      {% endif %}
+    {% endfor %}
+
+    {# Fabricantes não listados em fab_order #}
+    {% for grupo in fw_resumo %}
+      {% if grupo.fabricante not in fab_order %}
+        <div style="border-top:0.5px solid var(--border);margin:14px 0;"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <span class="badge badge-comum">{{ grupo.fabricante|upper }}</span>
+          <span style="font-size:11px;color:var(--text3);margin-left:auto;">{{ grupo.total }} DVR(s)</span>
+        </div>
+        <div style="padding-left:6px;display:flex;flex-wrap:wrap;gap:4px;">
+          {% for fw_ver, qtd in grupo.versoes.items()|sort %}
+          <span style="font-family:var(--mono);font-size:10px;padding:2px 7px;
+                       border-radius:5px;border:1px solid var(--border);
+                       background:var(--surface2);color:var(--text2);">
+            {{ fw_ver }} <span style="color:var(--text3);">×{{ qtd }}</span>
+          </span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+
+  </div>
+</div>
+{% endif %}
+
+{# ── Distribuição de modelos ────────────────────────────────────────────── #}
+{% if modelo_resumo %}
+{% set ns2 = namespace(total_mod=0, ch4=0, ch8=0, ch16=0, ch_outro=0) %}
+{% for g in modelo_resumo %}{% set ns2.total_mod = ns2.total_mod + g.total %}{% endfor %}
+{# totais globais de canais #}
+{% for fab, fd in fab_canais_resumo.items() %}
+  {% for ch_str, qtd in fd.canais_dist.items() %}
+    {% set ch = ch_str|int %}
+    {% if ch == 4 %}{% set ns2.ch4 = ns2.ch4 + qtd %}
+    {% elif ch == 8 %}{% set ns2.ch8 = ns2.ch8 + qtd %}
+    {% elif ch == 16 %}{% set ns2.ch16 = ns2.ch16 + qtd %}
+    {% else %}{% set ns2.ch_outro = ns2.ch_outro + qtd %}{% endif %}
+  {% endfor %}
+{% endfor %}
+
+<div class="rel-card">
+  <div class="rel-card-head">
+    🖥 Distribuição de modelos
+    <span class="rel-card-sub">{{ modelo_resumo|length }} grupo(s) · {{ ns2.total_mod }} DVR(s)</span>
+    {# Totais globais de canais no cabeçalho #}
+    <span style="margin-left:auto;display:flex;gap:8px;font-size:11px;font-weight:400;">
+      {% if ns2.ch4 %}<span style="color:var(--text3)">4ch <strong style="color:var(--text)">{{ ns2.ch4 }}</strong></span>{% endif %}
+      {% if ns2.ch8 %}<span style="color:var(--text3)">8ch <strong style="color:var(--text)">{{ ns2.ch8 }}</strong></span>{% endif %}
+      {% if ns2.ch16 %}<span style="color:var(--text3)">16ch <strong style="color:var(--text)">{{ ns2.ch16 }}</strong></span>{% endif %}
+      {% if ns2.ch_outro %}<span style="color:var(--text3)">outros <strong style="color:var(--text)">{{ ns2.ch_outro }}</strong></span>{% endif %}
+    </span>
+  </div>
+
+  <div style="padding:16px 20px;display:flex;flex-direction:column;gap:0;">
+
+    {% set fab_order_m = ['hikvision','jfl','intelbras'] %}
+    {% set fv2 = namespace(lista=[]) %}
+
+    {% for fab in fab_order_m %}
+      {% set grupos_fab = modelo_resumo | selectattr('fabricante','equalto',fab) | list %}
+      {% if grupos_fab %}
+        {% set fd = fab_canais_resumo.get(fab, {}) %}
+        {% set total_fab2 = fd.get('total', 0) %}
+        {% set cd = fd.get('canais_dist', {}) %}
+
+        {% if fv2.lista %}
+        <div style="border-top:0.5px solid var(--border);margin:14px 0;"></div>
+        {% endif %}
+        {% set _ = fv2.lista.append(fab) %}
+
+        {# Cabeçalho do fabricante com legenda de canais #}
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+          {% if fab == 'hikvision' %}<span class="badge badge-hik">HIK</span>
+            <span style="font-size:11px;color:var(--text2);font-weight:500;">Hikvision</span>
+          {% elif fab == 'jfl' %}<span class="badge badge-jfl">JFL</span>
+            <span style="font-size:11px;color:var(--text2);font-weight:500;">JFL DHD</span>
+          {% elif fab == 'intelbras' %}<span class="badge badge-intel">INTEL</span>
+            <span style="font-size:11px;color:var(--text2);font-weight:500;">Intelbras</span>
+          {% endif %}
+          {# Legenda de canais por fabricante #}
+          <div style="display:flex;gap:6px;margin-left:6px;flex-wrap:wrap;">
+            {% for ch_str in ['4','8','16'] %}
+              {% set qtd_ch = cd.get(ch_str|int, cd.get(ch_str, 0)) %}
+              {% if qtd_ch %}
+              <span style="font-size:10px;padding:1px 7px;border-radius:10px;
+                           background:var(--surface2);border:1px solid var(--border);
+                           color:var(--text3);">
+                {{ ch_str }}ch
+                <strong style="color:var(--text2);margin-left:2px;">{{ qtd_ch }}</strong>
+              </span>
+              {% endif %}
+            {% endfor %}
+            {# Canais fora de 4/8/16 #}
+            {% for ch_key, qtd_ch in cd.items() %}
+              {% if ch_key|int not in [4,8,16] and qtd_ch %}
+              <span style="font-size:10px;padding:1px 7px;border-radius:10px;
+                           background:var(--surface2);border:1px solid var(--border);
+                           color:var(--text3);">
+                {{ ch_key }}ch
+                <strong style="color:var(--text2);margin-left:2px;">{{ qtd_ch }}</strong>
+              </span>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <span style="font-size:11px;color:var(--text3);margin-left:auto;">{{ total_fab2 }} DVR(s)</span>
+        </div>
+
+        {# Linhas por modelo base #}
+        <div style="display:flex;flex-direction:column;gap:7px;padding-left:6px;">
+          {% for grupo in grupos_fab %}
+          {% set pct2 = ((grupo.total / ns2.total_mod) * 100) | round(1) %}
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+
+            <span style="font-family:var(--mono);font-size:12px;font-weight:600;
+                         color:var(--text);min-width:140px;">{{ grupo.modelo_base }}</span>
+
+            <div style="flex:0 0 160px;height:5px;background:var(--border);
+                        border-radius:3px;overflow:hidden;">
+              <div style="height:100%;border-radius:3px;width:{{ pct2 }}%;
+                {% if fab == 'hikvision' %}background:#c2410c;
+                {% elif fab == 'jfl' %}background:#6d28d9;
+                {% else %}background:#1d4ed8;{% endif %}"></div>
+            </div>
+            <span style="font-size:10px;color:var(--text3);min-width:36px;">{{ pct2 }}%</span>
+
+            <div style="display:flex;flex-wrap:wrap;gap:4px;flex:1;">
+              {% for modelo_ver, qtd in grupo.modelos.items()|sort %}
+              <span style="font-family:var(--mono);font-size:10px;
+                           padding:2px 7px;border-radius:5px;
+                           border:1px solid var(--border);
+                           background:var(--surface2);color:var(--text2);">
+                {{ modelo_ver }}
+                <span style="color:var(--text3);margin-left:3px;">×{{ qtd }}</span>
+              </span>
+              {% endfor %}
+            </div>
+
+            <span style="font-size:11px;color:var(--text3);
+                         min-width:42px;text-align:right;">{{ grupo.total }}×</span>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    {% for grupo in modelo_resumo %}
+      {% if grupo.fabricante not in fab_order_m %}
+        <div style="border-top:0.5px solid var(--border);margin:14px 0;"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <span class="badge badge-comum">{{ grupo.fabricante|upper }}</span>
+          <span style="font-size:11px;color:var(--text3);margin-left:auto;">{{ grupo.total }} DVR(s)</span>
+        </div>
+        <div style="padding-left:6px;display:flex;flex-wrap:wrap;gap:4px;">
+          {% for modelo_ver, qtd in grupo.modelos.items()|sort %}
+          <span style="font-family:var(--mono);font-size:10px;padding:2px 7px;
+                       border-radius:5px;border:1px solid var(--border);
+                       background:var(--surface2);color:var(--text2);">
+            {{ modelo_ver }} <span style="color:var(--text3);">×{{ qtd }}</span>
+          </span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+
+  </div>
+</div>
+{% endif %}
+
+{# ── Inventário completo ────────────────────────────────────────────────── #}
+<div class="rel-card">
+  <div class="rel-card-head">🖥 Inventário completo
+    <span class="rel-card-sub">{{ rows_eq|length }} equipamentos</span>
+  </div>
+  {% if rows_eq %}
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead><tr>
+        <th>Código</th><th>Local</th><th>Zona</th><th>Modelo</th><th>Tipo</th>
+        <th>Canais</th><th>Firmware</th><th>Serial</th><th>HD</th><th>Status HD</th><th>Evento HD</th>
+      </tr></thead>
+      <tbody>
+        {#- Linha compacta: ~1.200 linhas, sem style= repetido nem espaco em branco (26/11/2026) -#}
+        {%- for r in rows_eq %}
+        <tr{% if r.hd_alerta %} class="eq-alerta"{% endif %}>
+          {%- set serial_str = r.serial ~ '' %}{% set ev = r.hd_evento ~ '' -%}
+          <td class="eq-cod">{{ r.codigo }}</td><td>{{ r.nome_local or '—' }}</td><td><span class="zona-tag">{{ r.zona or '—' }}</span></td><td class="eq-sm">{{ r.modelo or '—' }}</td><td>
+          {%- if r.tipo_stream == 'hikvision' %}<span class="badge badge-hik">HIK</span>
+          {%- elif r.tipo_stream == 'intelbras' %}<span class="badge badge-intel">INTEL</span>
+          {%- elif r.tipo_stream == 'jfl' %}<span class="badge badge-jfl">JFL</span>
+          {%- else %}<span class="badge badge-comum">{{ r.tipo_stream }}</span>{% endif -%}
+          </td><td>{{ r.canais|int }}ch</td><td class="eq-fw">{{ r.firmware or '—' }}</td><td class="eq-ser" title="{{ serial_str }}">{{ serial_str[-12:] if serial_str else '—' }}</td><td class="eq-sm">{{ '%.0f'|format((r.hd_capacidade_gb or 0)|float) }} GB</td><td>
+          {%- if r.hd_pendente_offline %}<span class="sb sb-pend" title="DVR offline">⏳ Pendente</span>
+          {%- elif r.hd_sem_disco_real %}<span class="sb sb-erro">Sem disco</span>
+          {%- elif r.hd_erro_fisico %}<span class="sb sb-erro">{{ r.hd_status }}</span>
+          {%- elif r.hd_subdim %}<span class="sb sb-pend">Subdim.</span>
+          {%- elif r.hd_status %}<span class="eq-ok">✓ {{ r.hd_status }}</span>
+          {%- else %}—{% endif -%}
+          </td><td>
+          {%- if ev == 'trocado' %}<span class="sb sb-conc" title="Detectado em: {{ r.hd_evento_em }}">🔄 Trocado
+            {%- if r.hd_cap_anterior and r.hd_cap_anterior != r.hd_capacidade_gb %} <span class="eq-cap">({{ '%.0f'|format((r.hd_cap_anterior or 0)|float) }}→{{ '%.0f'|format((r.hd_capacidade_gb or 0)|float) }} GB)</span>{% endif -%}
+            </span>
+          {%- elif ev == 'recuperado' %}<span class="sb sb-prog" title="Detectado em: {{ r.hd_evento_em }}">↩ Recuperado</span>
+          {%- else %}—{% endif -%}
+          </td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rel-empty">Sem dados de inventário. Execute um ciclo de diagnóstico.</div>
+  {% endif %}
+</div>
+
+<script>
+// ── Ordenação e filtro da tabela de alertas ─────────────────────────────
+var _ordemAtual = "codigo";
+var _direcao = 1;
+
+function filtrarAlertas() {
+  var busca = document.getElementById("alerta-busca").value.toLowerCase();
+  var trs = document.querySelectorAll("#tbody-alertas tr");
+  var vis = 0;
+  trs.forEach(function(tr) {
+    var cod  = (tr.dataset.codigo || "").toLowerCase();
+    var zona = (tr.dataset.zona   || "").toLowerCase();
+    var ok   = !busca || cod.includes(busca) || zona.includes(busca);
+    tr.style.display = ok ? "" : "none";
+    if (ok) vis++;
+  });
+  var ct = document.getElementById("alerta-count");
+  if (ct) ct.textContent = busca ? vis + " resultado(s)" : "";
+}
+
+function ordenarAlertas(col) {
+  var sel = document.getElementById("alerta-ordem");
+  if (col) {
+    if (_ordemAtual === col) { _direcao *= -1; }
+    else { _ordemAtual = col; _direcao = 1; }
+    if (sel) sel.value = col;
+  } else if (sel) {
+    _ordemAtual = sel.value;
+    _direcao = 1;
+  }
+
+  var tbody = document.getElementById("tbody-alertas");
+  var trs   = Array.from(tbody.querySelectorAll("tr"));
+
+  trs.sort(function(a, b) {
+    var va, vb;
+    switch(_ordemAtual) {
+      case "codigo":
+        va = a.dataset.codigo || ""; vb = b.dataset.codigo || "";
+        return _direcao * va.localeCompare(vb, "pt", {numeric: true});
+      case "zona":
+        va = a.dataset.zona || ""; vb = b.dataset.zona || "";
+        return _direcao * va.localeCompare(vb, "pt");
+      case "canais":
+        va = parseInt(a.dataset.canais) || 0; vb = parseInt(b.dataset.canais) || 0;
+        return _direcao * (va - vb);
+      case "hd":
+        va = parseFloat(a.dataset.hd) || 0; vb = parseFloat(b.dataset.hd) || 0;
+        return _direcao * (va - vb);
+      case "alerta":
+        va = parseInt(a.dataset.alerta) || 9; vb = parseInt(b.dataset.alerta) || 9;
+        return _direcao * (va - vb);
+      default:
+        return 0;
+    }
+  });
+
+  // Atualizar ícone de direção nos cabeçalhos
+  document.querySelectorAll("#tbl-alertas thead th[data-col]").forEach(function(th) {
+    var base = th.textContent.replace(/ [↑↓↕]$/, "");
+    if (th.dataset.col === _ordemAtual) {
+      th.textContent = base + " " + (_direcao === 1 ? "↑" : "↓");
+    } else {
+      th.textContent = base + " ↕";
+    }
+  });
+
+  trs.forEach(function(tr) { tbody.appendChild(tr); });
+}
+
+// Inicializar contador
+filtrarAlertas();
+</script>
+{% endblock %}

@@ -1,0 +1,154 @@
+{
+ "codigo": "7100",
+ "funcao": "verificar_serial",
+ "agora": "2026-10-29T08:31:28.919739",
+ "dvr_raw": {
+  "codigo_original": "7100",
+  "ip": "10.99.13.2",
+  "rtsp_port": 45021,
+  "http_port": 45021,
+  "modelo": "MHDX3116-C",
+  "canais": 24,
+  "tipo_stream": "intelbras",
+  "tipo_equipamento": "speed_dome",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:29:14",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "intelbras",
+  "modelo_detectado": "MHDX3116-C",
+  "canais_detectados": 24,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 7100",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=f905fa4b5dec3e07ee45624968b49d92; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "269"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjoyNjg2MzIwNzksIm1lc3NhZ2UiOiJDb21wb25lbnQgZXJyb3I6IGxvZ2luIGNoYWxsZW5nZSEifSwiaWQiOjEsInBhcmFtcyI6eyJhdXRob3JpemF0aW9uIjoiIiwiZW5jcnlwdGlvbiI6IkRlZmF1bHQiLCJyYW5kb20iOiI4NzUxNzgzNTM1IiwicmVhbG0iOiJMb2dpbiB0byBjZjAzZWY2N2E1OWQ5ZGM5ZThhMThhYjM3Nzc5MzBhZiJ9LCJyZXN1bHQiOmZhbHNlLCJzZXNzaW9uIjoiZjkwNWZhNGI1ZGVjM2UwN2VlNDU2MjQ5NjhiNDlkOTIifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=f905fa4b5dec3e07ee45624968b49d92; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "123"
+   },
+   "corpo_b64": "eyJpZCI6MiwicGFyYW1zIjp7ImlzUHdkT3ZlcmR1ZSI6ZmFsc2UsImtlZXBBbGl2ZUludGVydmFsIjo2MH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6ImY5MDVmYTRiNWRlYzNlMDdlZTQ1NjI0OTY4YjQ5ZDkyIn0K",
+   "encoding": null
+  },
+  {
+   "req": "GET /cgi-bin/magicBox.cgi?action=getSystemInfo",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=a64dc423dfcd9a8e0a4771d0b36f2670; Path=/; SameSite=Strict; HttpOnly",
+    "Content-type": "text/plain;charset=utf-8",
+    "CONNECTION": "close",
+    "CONTENT-LENGTH": "71"
+   },
+   "corpo_b64": "cHJvY2Vzc29yPVNUNzEwOA0Kc2VyaWFsTnVtYmVyPTBKME0wMDAwMDAwWFgNCnVwZGF0ZVNlcmlhbD1NSERYMzExNi1DDQo=",
+   "encoding": "utf-8"
+  },
+  {
+   "req": "POST /RPC2 magicBox.getSoftwareVersion",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=f905fa4b5dec3e07ee45624968b49d92; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "218"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJ2ZXJzaW9uIjp7IkJ1aWxkRGF0ZSI6IjIwMjUtMTItMjUgMTc6MTA6NTYiLCJTZWN1cml0eUJhc2VMaW5lVmVyc2lvbiI6IlYyLjIiLCJWZXJzaW9uIjoiNC4wMDEuMDBJQjAwMC4wLlQiLCJXZWJWZXJzaW9uIjoiMy4yLjcuNjU3MTMzNiJ9fSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiZjkwNWZhNGI1ZGVjM2UwN2VlNDU2MjQ5NjhiNDlkOTIifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 configManager.getConfig",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=f905fa4b5dec3e07ee45624968b49d92; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "224"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJ0YWJsZSI6eyJMb2NhbE5vIjo4LCJMb2NrTG9naW5FbmFibGUiOnRydWUsIkxvY2tMb2dpblRpbWVzIjo1LCJMb2dpbkZhaWxMb2NrVGltZSI6MTgwMCwiTWFjaGluZUFkZHJlc3MiOiJNYWNoaW5lQWRkcmVzcyIsIk1hY2hpbmVOYW1lIjoiTUhEWCJ9fSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiZjkwNWZhNGI1ZGVjM2UwN2VlNDU2MjQ5NjhiNDlkOTIifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 configManager.getConfig",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=f905fa4b5dec3e07ee45624968b49d92; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "383"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJ0YWJsZSI6eyJEZWZhdWx0SW50ZXJmYWNlIjoiZXRoMCIsIkRvbWFpbiI6ImRhaHVhIiwiSG9zdG5hbWUiOiJNSERYIiwiZXRoMCI6eyJEZWZhdWx0R2F0ZXdheSI6IjEwLjk5LjE0LjI1NCIsIkRoY3BFbmFibGUiOmZhbHNlLCJEbnNBdXRvR2V0IjpmYWxzZSwiRG5zU2VydmVycyI6WyIxMC45OS4xNC4yIiwiOC44LjQuNCJdLCJJUEFkZHJlc3MiOiIxMC45OS4xNC4xMCIsIk1UVSI6MTUwMCwiTWF4QnBzIjowLCJQaHlzaWNhbEFkZHJlc3MiOiIwMDowMDo1ZTowMDo1MzowNyIsIlN1Ym5ldE1hc2siOiIyNTUuMjU1LjI1NS4wIn19fSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiZjkwNWZhNGI1ZGVjM2UwN2VlNDU2MjQ5NjhiNDlkOTIifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 global.logout",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=f905fa4b5dec3e07ee45624968b49d92; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "71"
+   },
+   "corpo_b64": "eyJpZCI6OTk5OSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiZjkwNWZhNGI1ZGVjM2UwN2VlNDU2MjQ5NjhiNDlkOTIifQo=",
+   "encoding": null
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.13.2",
+    45021
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  INFORMACOES DO EQUIPAMENTO  |  7100  |  10.99.13.2\n──────────────────────────────────────────────────────────────\n  Modelo JSON: MHDX3116-C\n  Tipo       : intelbras\n  Porta HTTP : 45021\n  Auth OK RPC2 ('sen*****')\n\n  Nome     : MHDX\n  Modelo   : MHDX3116-C\n  Serial   : 0J0M0000000XX\n  MAC      : 00:00:5e:00:53:07\n  Firmware : 4.001.00IB000.0.T\n  Build    : 2025-12-25\n\n",
+ "retorno": "None"
+}

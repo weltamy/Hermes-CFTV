@@ -1,0 +1,39 @@
+{
+ "codigo": "7100",
+ "funcao": "retencao_gravacao",
+ "agora": "2026-10-29T08:31:28.915859",
+ "dvr_raw": {
+  "codigo_original": "7100",
+  "ip": "10.99.13.2",
+  "rtsp_port": 45021,
+  "http_port": 45021,
+  "modelo": "MHDX3116-C",
+  "canais": 24,
+  "tipo_stream": "intelbras",
+  "tipo_equipamento": "speed_dome",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:29:14",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "intelbras",
+  "modelo_detectado": "MHDX3116-C",
+  "canais_detectados": 24,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 7100",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [],
+ "pings": [],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  DISPONIBILIDADE DE GRAVACOES  |  7100  |  10.99.13.2\n──────────────────────────────────────────────────────────────\n  Modelo  : MHDX3116-C\n  Tipo    : intelbras\n  Canais  : 24\n  Janela  : ultimos 90 dias\n  Faixas  : >30d CONFORME | >20d REGULAR | >10d ALERTA | resto CRITICO\n\n  N/A  speed_dome sem armazenamento local — nada a medir\n\n",
+ "retorno": "None"
+}

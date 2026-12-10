@@ -1,0 +1,1854 @@
+{% extends 'base.html' %}
+{% block page_title %}Monitoramento{% endblock %}
+{% block page_path %}Sistema / Monitoramento em tempo real{% endblock %}
+
+{% block topbar_actions %}{% endblock %}
+
+{% block content %}
+<style>
+/* ── Cores fixas dos cards — iguais nos dois temas ── */
+:root {
+  --c-online:   #22c55e; --c-online-bg:  #052e16; --c-online-bd:  #166534;
+  --c-ping:     #eab308; --c-ping-bg:    #1c1a05; --c-ping-bd:    #713f12;
+  --c-offline:  #a855f7; --c-offline-bg: #1a0533; --c-offline-bd: #581c87;
+  --c-errhd:    #ef4444; --c-errhd-bg:   #1f0707; --c-errhd-bd:   #7f1d1d;
+  --c-errhdoff: #c026d3; --c-errhdoff-bg:#1a0320; --c-errhdoff-bd:#701a75;
+  --c-desconf:  #f97316; --c-desconf-bg: #1c0a00; --c-desconf-bd: #7c2d12;
+  --c-unknown:  #475569; --c-unknown-bg: #0f172a; --c-unknown-bd: #1e293b;
+  --c-cameras:  #fb923c; --c-cameras-bg: #1c0a00; --c-cameras-bd: #9a3412;
+  --c-pb:       #94a3b8;
+  --c-total:    #38bdf8; --c-total-bg:   #082f49; --c-total-bd:   #0c4a6e;
+}
+
+/* ── Shell dark override (tema escuro) ── */
+
+/* ── Botão de tema na topbar ── */
+.theme-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 13px; border-radius: 20px;
+  border: 1px solid var(--border2);
+  background: var(--surface2); color: var(--text2);
+  font-size: 12px; font-weight: 600; font-family: var(--sans);
+  cursor: pointer; transition: all .15s;
+}
+.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ══ Chips de status ════════════════════════════════════ */
+.chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.chips-lbl{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text3);margin-right:2px;flex-shrink:0;}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 13px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;font-weight:600;color:var(--text2);cursor:pointer;transition:all .12s;user-select:none;font-family:var(--sans);}
+.chip:hover{border-color:var(--border2);color:var(--text);}
+.chip .c-dot{width:8px;height:8px;border-radius:50%;background:var(--cc,var(--text3));flex-shrink:0;}
+.chip .c-ct{font-size:11px;font-weight:700;color:var(--text3);font-variant-numeric:tabular-nums;min-width:20px;text-align:right;}
+.chip.active{border-color:var(--cc,var(--accent));background:var(--cc-lt,var(--accent-lt));color:var(--cc,var(--accent));}
+.chip.active .c-ct{color:var(--cc,var(--accent));opacity:.85;}
+.chip.c-all{--cc:var(--accent);--cc-lt:var(--accent-lt);}
+.chip.c-online{--cc:var(--c-online);--cc-lt:rgba(34,197,94,.08);}
+.chip.c-ping{--cc:var(--c-ping);--cc-lt:rgba(234,179,8,.08);}
+.chip.c-offline{--cc:var(--c-offline);--cc-lt:rgba(168,85,247,.08);}
+.chip.c-desconf{--cc:var(--c-desconf);--cc-lt:rgba(249,115,22,.08);}
+.chip.c-errhd{--cc:var(--c-errhd);--cc-lt:rgba(239,68,68,.08);}
+.chip.c-cam{--cc:var(--c-cameras);--cc-lt:rgba(56,189,248,.08);}
+.chip.c-pb{--cc:var(--c-pb);--cc-lt:rgba(148,163,184,.12);}
+[data-theme="dark"] .chip{background:#161b22;border-color:#21262d;color:#8b949e;}
+[data-theme="dark"] .chip:hover{background:#1c2230;border-color:#30363d;color:#e6edf3;}
+/* sel wrapper p/ ícones nas zonas/clientes */
+.sel-wrap{position:relative;display:flex;align-items:center;}
+.sel-wrap>.sel-ic{position:absolute;left:10px;width:14px;height:14px;color:var(--text3);pointer-events:none;}
+.sel-wrap>.sel-chev{position:absolute;right:8px;width:13px;height:13px;color:var(--text3);pointer-events:none;}
+.sel-wrap .tb-sel{padding-left:30px;padding-right:24px;}
+
+/* ══ Barra de progresso (thread) ════════════════════════ */
+.threadbar{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 16px;margin-bottom:14px;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.07);}
+[data-theme="dark"] .threadbar{background:#161b22;border-color:#21262d;}
+.tb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3);transition:background .3s;}
+.tb-dot.running{background:var(--c-online);box-shadow:0 0 8px var(--c-online);animation:mpulse 1.4s infinite;}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.4}}
+.prog{flex:1;min-width:120px;height:6px;background:var(--border);border-radius:4px;overflow:hidden;}
+.prog-in{height:100%;border-radius:4px;background:var(--c-online);transition:width .4s ease;}
+.prog-pct{font-size:15px;font-weight:800;color:var(--text);min-width:42px;text-align:right;}
+[data-theme="dark"] .prog-pct{color:#e6edf3;}
+.tinfo{color:var(--text2);}.tinfo strong{color:var(--text);}
+[data-theme="dark"] .tinfo strong{color:#e6edf3;}
+.mon-next{color:var(--text2);font-size:11px;white-space:nowrap;}
+.mon-next strong{color:var(--accent);}
+[data-theme="dark"] .mon-next strong{color:#58a6ff;}
+.btn-runnow{height:30px;padding:0 13px;font-size:11.5px;font-weight:600;border-radius:7px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .12s;font-family:var(--sans);}
+.btn-runnow:hover{background:var(--accent-lt);border-color:var(--accent-md);color:var(--accent);}
+.btn-runnow:disabled{opacity:.4;cursor:default;}
+[data-theme="dark"] .btn-runnow{background:#1c2230;border-color:#30363d;color:#8b949e;}
+[data-theme="dark"] .btn-runnow:hover{background:#21262d;color:#e6edf3;}
+
+/* ══ TOOLBAR — busca centralizada ════════════════════════ */
+.dash-toolbar{display:grid;grid-template-columns:auto minmax(260px,420px) auto;align-items:center;gap:10px;margin-bottom:14px;}
+@media(max-width:960px){.dash-toolbar{grid-template-columns:1fr;}}
+.tb-left2{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.tb-right2{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;}
+.tb-search{position:relative;display:flex;align-items:center;}
+.tb-search .tb-si{position:absolute;left:13px;font-size:14px;pointer-events:none;opacity:.45;color:var(--text2);}
+.tb-search input{width:100%;height:42px;padding:0 14px 0 40px;border-radius:11px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:13px;font-family:var(--sans);outline:none;transition:border-color .12s,box-shadow .12s;box-shadow:0 1px 3px rgba(0,0,0,.07);}
+.tb-search input::placeholder{color:var(--text3);}
+.tb-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+[data-theme="dark"] .tb-search input{background:#161b22;border-color:#30363d;color:#e6edf3;}
+[data-theme="dark"] .tb-search input:focus{box-shadow:0 0 0 3px rgba(88,166,255,.16);}
+.tb-sep{display:none;}
+.tb-sel{height:36px;padding:0 8px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:500;font-family:var(--sans);flex-shrink:0;cursor:pointer;outline:none;transition:border-color .12s;}
+.tb-sel:focus{border-color:var(--accent);}
+[data-theme="dark"] .tb-sel{background:#161b22;border-color:#21262d;color:#e6edf3;}
+.tb-btn{height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:12px;font-weight:600;font-family:var(--sans);cursor:pointer;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:6px;transition:all .12s;}
+.tb-btn:hover{background:var(--bg);color:var(--text);border-color:var(--border2);}
+.tb-btn.active{background:var(--accent-lt);border-color:var(--accent-md);color:var(--accent);}
+[data-theme="dark"] .tb-btn{background:#161b22;border-color:#21262d;color:#8b949e;}
+[data-theme="dark"] .tb-btn:hover{background:#21262d;color:#e6edf3;}
+[data-theme="dark"] .tb-btn.active{background:rgba(88,166,255,.1);border-color:#58a6ff;color:#58a6ff;}
+.tb-alert{position:relative;height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:12px;font-weight:600;font-family:var(--sans);cursor:pointer;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:5px;transition:all .12s;}
+.tb-alert:hover{background:var(--bg);color:var(--text);}
+.tb-alert.has-alerts{border-color:#fecaca;color:var(--c-errhd);background:rgba(239,68,68,.06);}
+[data-theme="dark"] .tb-alert{background:#161b22;border-color:#30363d;color:#8b949e;}
+[data-theme="dark"] .tb-alert.has-alerts{background:rgba(239,68,68,.08);border-color:#7f1d1d;color:var(--c-errhd);}
+.tb-alert-badge{position:absolute;top:-5px;right:-5px;background:var(--c-errhd);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+.tb-add{height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:12px;font-weight:700;font-family:var(--sans);cursor:pointer;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:5px;text-decoration:none;transition:opacity .12s;}
+.tb-add:hover{opacity:.9;}
+
+/* ══ Grid de cards ═════════════════════════════════════ */
+.mon-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:10px;
+}
+.dvr-card {
+  border-radius:10px; border:1.5px solid var(--c-unknown-bd);
+  background:var(--c-unknown-bg); color:#e2e8f0;
+  display:flex; flex-direction:column;
+  transition:transform .15s,box-shadow .15s; position:relative;
+}
+.dc-body,.dc-foot,.dc-notify,.dc-detail,.dc-ts,.dc-meta { overflow:hidden; }
+.dc-head { overflow:visible; }
+.dvr-card:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(0,0,0,.45); }
+.dvr-card[data-status="ONLINE"]                    {border-color:var(--c-online-bd);  background:var(--c-online-bg);}
+.dvr-card[data-status="PING ALTO"]                 {border-color:var(--c-ping-bd);    background:var(--c-ping-bg);}
+.dvr-card[data-status="OFFLINE"]                   {border-color:var(--c-offline-bd); background:var(--c-offline-bg);}
+.dvr-card[data-status="ERRO DE HD"]                {border-color:var(--c-errhd-bd);   background:var(--c-errhd-bg);}
+.dvr-card[data-status="ERRO DE DATA/HORA"]         {border-color:var(--c-errhd-bd);   background:var(--c-errhd-bg);}
+.dvr-card[data-status="DESCONFIGURADO"]             {border-color:var(--c-desconf-bd); background:var(--c-desconf-bg);}
+.dvr-card[data-status="ERRO DE HD+DESCONFIGURADO"] {border-color:var(--c-errhdoff-bd);background:var(--c-errhdoff-bg);}
+.dvr-card[data-status="ERRO DE HD+OFFLINE"]        {border-color:var(--c-errhdoff-bd);background:var(--c-errhdoff-bg);}
+.dvr-card[data-status="ERRO DE HD+DATA/HORA"]      {border-color:var(--c-errhdoff-bd);background:var(--c-errhdoff-bg);}
+.dc-head { display:flex;align-items:center;gap:6px;padding:6px 9px 6px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06); }
+.dc-dot  { width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--c-unknown); }
+.dvr-card[data-status="ONLINE"]            .dc-dot {background:var(--c-online);  box-shadow:0 0 7px var(--c-online);}
+.dvr-card[data-status="PING ALTO"]         .dc-dot {background:var(--c-ping);    box-shadow:0 0 7px var(--c-ping);}
+.dvr-card[data-status="OFFLINE"]           .dc-dot {background:var(--c-offline); box-shadow:0 0 7px var(--c-offline);}
+.dvr-card[data-status="ERRO DE HD"]        .dc-dot {background:var(--c-errhd);   box-shadow:0 0 7px var(--c-errhd);}
+.dvr-card[data-status="ERRO DE DATA/HORA"] .dc-dot {background:var(--c-errhd);   box-shadow:0 0 7px var(--c-errhd);}
+.dvr-card[data-status="DESCONFIGURADO"]    .dc-dot {background:var(--c-desconf); box-shadow:0 0 7px var(--c-desconf);}
+.dvr-card[data-status^="ERRO DE HD+"]      .dc-dot {background:var(--c-errhdoff);box-shadow:0 0 7px var(--c-errhdoff);}
+.dc-title {font-size:11px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e2e8f0;}
+.dc-badge {font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.dvr-card[data-status="ONLINE"]            .dc-badge {background:var(--c-online);  color:#052e16;}
+.dvr-card[data-status="PING ALTO"]         .dc-badge {background:var(--c-ping);    color:#1c1a05;}
+.dvr-card[data-status="OFFLINE"]           .dc-badge {background:var(--c-offline); color:#fff;}
+.dvr-card[data-status="ERRO DE HD"]        .dc-badge {background:var(--c-errhd);   color:#fff;}
+.dvr-card[data-status="ERRO DE DATA/HORA"] .dc-badge {background:var(--c-errhd);   color:#fff;}
+.dvr-card[data-status="DESCONFIGURADO"]    .dc-badge {background:var(--c-desconf); color:#1c0a00;}
+.dvr-card[data-status^="ERRO DE HD+"]      .dc-badge {background:var(--c-errhdoff);color:#fff;}
+.dvr-card:not([data-status]) .dc-badge,
+.dvr-card[data-status=""]   .dc-badge {display:none;}
+.dc-body  {padding:6px 10px 4px;flex:1;}
+.dc-nome  {font-size:10px;color:#64748b;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* Linha modelo <-> MARCA — crossfade de 7s, marca em caixa alta na mesma cor */
+.dc-meta  {position:relative;height:15px;line-height:15px;overflow:hidden;}
+.dc-meta span {position:absolute;left:0;right:0;top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;color:#e2e8f0;animation-delay:var(--dcd,0s);}
+.dc-meta .m-model {font-weight:500;animation:dcXfModel 7s infinite;}
+.dc-meta .m-brand {font-weight:600;text-transform:uppercase;letter-spacing:.05em;animation:dcXfBrand 7s infinite;}
+@keyframes dcXfModel {0%,42%{opacity:1} 50%,92%{opacity:0} 100%{opacity:1}}
+@keyframes dcXfBrand {0%,42%{opacity:0} 50%,92%{opacity:1} 100%{opacity:0}}
+.dc-meta.solo span {animation:none !important;opacity:1;}
+.dc-meta.solo .m-brand:empty, .dc-meta.solo .m-model:empty {display:none;}
+@media (prefers-reduced-motion:reduce){
+  .dc-meta span {animation:none !important;}
+  .dc-meta .m-model {opacity:1;}
+  .dc-meta .m-brand {display:none;}
+}
+.dc-tags  {display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+.dc-tag   {font-size:9px;padding:1px 6px;border-radius:20px;background:rgba(255,255,255,.06);color:#94a3b8;font-weight:600;}
+.dc-notify{font-size:9px;color:#475569;padding:4px 10px 3px;border-top:1px solid rgba(255,255,255,.04);display:flex;align-items:center;gap:4px;}
+.dc-foot  {display:flex;align-items:center;justify-content:space-between;padding:4px 9px 6px;border-top:1px solid rgba(255,255,255,.06);gap:6px;}
+.dc-ip    {font-family:var(--mono);font-size:10px;color:#7dd3fc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
+.dc-acts  {display:flex;gap:5px;flex-shrink:0;}
+.dc-btn-cam {color:var(--accent);padding:4px;}
+/* Stream mosaico */
+.sc{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;}
+.sc-load,.sc-err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:rgba(0,0,0,.7);}
+.sc-err svg{stroke:#f87171;}
+.sc-bar{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:3px 7px;background:linear-gradient(transparent,rgba(0,0,0,.75));opacity:0;transition:opacity .2s;}
+.sc:hover .sc-bar{opacity:1;}
+.sc-lbl{font-size:11px;color:#e2e8f0;font-weight:600;}
+.sc-shot{background:rgba(255,255,255,.12);border:none;border-radius:4px;color:#e2e8f0;cursor:pointer;padding:3px 5px;display:flex;align-items:center;transition:background .15s;}
+.sc-shot:hover{background:rgba(255,255,255,.25);}
+.dc-btn   {width:25px;height:25px;border-radius:7px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;background:rgba(255,255,255,.08);color:#cbd5e1;transition:background .15s,transform .1s;}
+.dc-btn:hover  {background:rgba(255,255,255,.17);transform:scale(1.08);}
+.dc-btn:active {transform:scale(.95);}
+.dc-btn.spin   {animation:spin .7s linear infinite;}
+@keyframes spin {to{transform:rotate(360deg)}}
+.dc-detail      {font-size:9.5px;padding:3px 10px 3px;border-top:1px solid rgba(255,255,255,.04);color:#6b7280;line-height:1.4;}
+.dc-detail.warn {color:#fbbf24;}
+.dc-detail.err  {color:#f87171;}
+.dc-offline-timer {display:flex;align-items:center;gap:5px;padding:4px 10px 3px;border-top:1px solid rgba(255,255,255,.06);font-size:10px;font-weight:600;color:#c084fc;}
+.dvr-card[data-status="PING ALTO"]      .dc-offline-timer {color:#fbbf24;}
+.dvr-card[data-status="DESCONFIGURADO"] .dc-offline-timer {color:var(--c-desconf);}
+.dc-offline-timer .timer-icon {font-size:12px;flex-shrink:0;}
+.dc-offline-timer .timer-val  {font-variant-numeric:tabular-nums;}
+.dc-hd-timer {display:flex;align-items:center;gap:5px;padding:4px 10px 3px;border-top:1px solid rgba(255,255,255,.06);font-size:10px;font-weight:600;color:#fb923c;}
+.dc-hd-timer .timer-icon {font-size:12px;flex-shrink:0;}
+.dc-hd-timer .timer-val  {font-variant-numeric:tabular-nums;}
+.dc-ts {font-size:8.5px;color:#334155;text-align:right;padding:0 9px 4px;}
+.dc-sub-estado {display:flex;align-items:center;gap:5px;padding:4px 11px 3px;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-top:1px solid rgba(255,255,255,.06);}
+.dc-sub-estado.sem-rede     {color:#f87171;background:rgba(239,68,68,.08);}
+.dc-sub-estado.sem-energia  {color:#fbbf24;background:rgba(251,191,36,.08);}
+.dc-sub-estado.troca-infovia{color:#60a5fa;background:rgba(96,165,250,.08);}
+.dc-sub-estado.em-reforma   {color:#94a3b8;background:rgba(148,163,184,.08);}
+.dc-cameras-alerta {display:flex;align-items:center;gap:5px;padding:4px 11px 3px;font-size:10px;font-weight:600;color:#fb923c;border-top:1px solid rgba(255,255,255,.06);background:rgba(251,146,60,.06);}
+.dc-cameras-alerta .cam-icon{font-size:11px;flex-shrink:0;}
+/* canais preto e branco (camera presa no IR) -- app/pb_auto.py */
+.dc-pb-alerta {display:flex;align-items:center;gap:5px;padding:4px 11px 3px;font-size:10px;font-weight:600;color:#cbd5e1;border-top:1px solid rgba(255,255,255,.06);background:rgba(203,213,225,.06);}
+.dc-pb-alerta .pb-icon{font-size:11px;flex-shrink:0;}
+.dc-pb-alerta .pb-barra{color:#f87171;font-weight:700;}
+.dc-menu-item.sub-ativo {background:rgba(255,255,255,.07);color:#60a5fa;}
+.dc-menu-sub-titulo{font-size:10px;color:#64748b;padding:6px 12px 2px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;}
+.dc-menu-wrap {flex-shrink:0;}
+.dc-menu-btn  {width:22px;height:22px;border-radius:5px;border:none;cursor:pointer;background:#1e293b;color:#94a3b8;font-size:15px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;line-height:1;padding:0;letter-spacing:1px;}
+.dc-menu-btn:hover {background:#334155;color:#e2e8f0;}
+/* Portal dropdown — renderizado no body, fora dos cards */
+#dvr-menu-portal {position:fixed;z-index:99999;display:none;}
+#dvr-menu-portal.open {display:block;}
+.dc-dropdown-inner {background:#1a2535;border:1px solid #475569;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.9);min-width:210px;padding:5px;display:flex;flex-direction:column;}
+/* Submenu lateral */
+.dc-submenu-wrap {position:relative;}
+.dc-submenu-wrap>.dc-menu-item {justify-content:space-between;}
+.dc-submenu-wrap>.dc-menu-item .mi-arrow {margin-left:auto;font-size:10px;opacity:.5;}
+.dc-submenu {position:fixed;z-index:100000;background:#1a2535;border:1px solid #475569;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.9);min-width:185px;padding:5px;display:none;flex-direction:column;}
+.dc-submenu.open {display:flex;}
+.dc-menu-item {display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:6px;cursor:pointer;font-size:12px;color:#e2e8f0;border:none;background:transparent;width:100%;text-align:left;transition:background .12s,color .12s;white-space:nowrap;}
+.dc-menu-item:hover {background:#334155;color:#f8fafc;}
+.dc-menu-item .mi {font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+.dc-menu-item.danger {color:#fca5a5;}
+.dc-menu-item.danger:hover {background:#450a0a;color:#fca5a5;}
+.dc-menu-item.sub-ativo {background:rgba(96,165,250,.12);color:#60a5fa;font-weight:600;}
+.dc-menu-sep {height:1px;background:#334155;margin:4px 0;}
+.dc-menu-sub-titulo{font-size:10px;color:#64748b;padding:6px 12px 2px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;}
+.act-overlay {position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;}
+.act-modal {background:#0f172a;border:1px solid #334155;border-radius:12px;width:100%;max-width:580px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.8);}
+.act-modal-head {display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;border-bottom:1px solid #1e293b;}
+.act-modal-title {font-size:13px;font-weight:700;color:#e2e8f0;}
+.act-modal-sub   {font-size:11px;color:#64748b;margin-top:2px;}
+.act-modal-close {width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;background:rgba(255,255,255,.07);color:#94a3b8;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.act-modal-close:hover {background:rgba(255,255,255,.14);color:#e2e8f0;}
+.act-modal-body {flex:1;overflow-y:auto;padding:14px 18px;}
+.act-output {font-family:var(--mono);font-size:11px;color:#94a3b8;white-space:pre-wrap;line-height:1.6;background:#0a111e;border:1px solid #1e293b;border-radius:7px;padding:12px 14px;min-height:80px;}
+.act-output.loading {color:#475569;animation:mpulse 1.2s ease-in-out infinite;}
+.act-output .ok   {color:#4ade80;}
+.act-output .fail {color:#f87171;}
+.act-modal-foot {padding:10px 18px 14px;border-top:1px solid #1e293b;display:flex;justify-content:flex-end;}
+.act-modal-foot .btn {height:32px;font-size:12px;padding:0 16px;}
+/* ── Controle PTZ — overlay em cada celula do mosaico (Hikvision/JFL) ─────
+   Recolhido: so o icone translucido. Aberto: o painel inteiro, mesmo vidro.
+   Direcional e coluna de funcoes dividem a MESMA grade de 3 linhas de 34px,
+   entao a fileira de cima do pad casa com ZOOM, a do meio com IRIS e a de
+   baixo com FOCO. */
+.ptz-root {position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;user-select:none;-webkit-user-select:none;touch-action:none;z-index:5;}
+.ptz-glass {background:rgba(6,10,18,.55);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.11);}
+.ptz-toggle {width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#cbd5e1;cursor:pointer;opacity:.55;transition:opacity .2s,background .15s,border-color .15s;}
+.ptz-toggle:hover {opacity:1;background:rgba(56,189,248,.20);border-color:rgba(56,189,248,.5);color:#e0f2fe;}
+.ptz-toggle.aberto {opacity:1;background:rgba(56,189,248,.22);border-color:rgba(56,189,248,.55);color:#e0f2fe;}
+.ptz-toggle svg {width:19px;height:19px;}
+.ptz-box {border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;transform-origin:bottom right;transition:opacity .16s ease,transform .16s ease;}
+.ptz-box.oculto  {opacity:0;transform:scale(.9) translateY(6px);pointer-events:none;position:absolute;bottom:48px;right:0;}
+.ptz-box.visivel {opacity:1;transform:none;position:relative;}
+.ptz-topo {display:flex;align-items:center;justify-content:space-between;}
+.ptz-tag {font-size:9.5px;font-family:var(--mono);letter-spacing:.1em;color:#38bdf8;}
+.ptz-fechar {width:20px;height:20px;border-radius:5px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.05);color:#64748b;font-size:11px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ptz-fechar:hover {background:rgba(255,255,255,.12);color:#cbd5e1;}
+.ptz-corpo {display:flex;align-items:flex-start;gap:10px;}
+.ptz-pad {display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:4px;}
+.ptz-func {display:grid;grid-template-rows:repeat(3,34px);gap:4px;}
+.ptz-linha {display:grid;grid-template-columns:34px 34px 34px;gap:4px;}
+.ptz-rot {font-size:8.5px;font-family:var(--mono);letter-spacing:.04em;color:#64748b;display:flex;align-items:center;justify-content:flex-end;padding-right:3px;}
+.ptz-b {display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);color:#cbd5e1;font-size:13px;line-height:1;transition:background .12s,border-color .12s,transform .06s;}
+.ptz-b:hover {background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.45);color:#bfdbfe;}
+.ptz-b.on {background:rgba(96,165,250,.34);border-color:#60a5fa;color:#fff;transform:scale(.94);}
+.ptz-b svg {width:15px;height:15px;}
+.ptz-center {background:transparent;border:1px dashed rgba(255,255,255,.14);color:#475569;cursor:default;}
+.ptz-center:hover {background:transparent;border-color:rgba(255,255,255,.14);color:#475569;}
+.ptz-center svg {width:14px;height:14px;}
+.ptz-linha .ptz-b {flex-direction:column;gap:1px;}
+.ptz-linha .ptz-b .sg {font-family:var(--mono);font-size:9.5px;font-weight:700;line-height:1;}
+.ptz-vel {display:flex;flex-direction:column;gap:3px;}
+.ptz-vel-top {display:flex;justify-content:space-between;font-size:9.5px;font-family:var(--mono);color:#64748b;letter-spacing:.06em;}
+.ptz-vel-top b {color:#7dd3fc;font-weight:700;}
+.ptz-vel input[type=range] {width:100%;height:4px;-webkit-appearance:none;appearance:none;border-radius:3px;background:linear-gradient(90deg,#1d4ed8,#38bdf8);outline:none;cursor:pointer;}
+.ptz-vel input[type=range]::-webkit-slider-thumb {-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#e0f2fe;border:1px solid #38bdf8;cursor:pointer;}
+.ptz-status {font-size:9.5px;font-family:var(--mono);color:#475569;text-align:right;min-height:12px;}
+.ptz-status.mov {color:#7dd3fc;}
+.ptz-status.err {color:#f87171;}
+/* mosaico com muitos canais: celula pequena -> controle compacto */
+.ptz-root.ptz-compacto {right:7px;bottom:7px;gap:6px;}
+.ptz-compacto .ptz-toggle {width:30px;height:30px;}
+.ptz-compacto .ptz-toggle svg {width:15px;height:15px;}
+.ptz-compacto .ptz-box {padding:8px;gap:6px;}
+.ptz-compacto .ptz-box.oculto {bottom:36px;}
+.ptz-compacto .ptz-corpo {gap:8px;}
+.ptz-compacto .ptz-pad {grid-template-columns:repeat(3,28px);grid-template-rows:repeat(3,28px);gap:3px;}
+.ptz-compacto .ptz-func {grid-template-rows:repeat(3,28px);gap:3px;}
+.ptz-compacto .ptz-linha {grid-template-columns:28px 28px 28px;gap:3px;}
+.ptz-compacto .ptz-b {font-size:11px;border-radius:6px;}
+.ptz-compacto .ptz-b svg {width:13px;height:13px;}
+.ptz-compacto .ptz-rot {font-size:7.5px;}
+/* ── Qualidade do ao vivo: SUB (padrao) / MAIN por canal, ao lado da seta PTZ.
+   So icone: selo "SD" (substream) ou "HD" (mainstream), os dois no mesmo
+   vidro neutro e translucido -- o estado e dito pelas letras e no tooltip. ── */
+.q-toggle {position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#cbd5e1;cursor:pointer;opacity:.6;z-index:5;user-select:none;-webkit-user-select:none;transition:opacity .2s,background .15s,border-color .15s,color .15s;}
+.q-toggle.q-com-ptz {right:60px;}
+.q-toggle svg {width:19px;height:19px;pointer-events:none;}
+.q-toggle:hover {opacity:1;background:rgba(148,163,184,.18);border-color:rgba(148,163,184,.45);}
+.q-toggle.carregando {opacity:.8;cursor:wait;}
+.q-toggle.carregando svg {animation:spin .8s linear infinite;}
+.q-toggle.q-compacto {right:7px;bottom:7px;width:30px;height:30px;}
+.q-toggle.q-compacto.q-com-ptz {right:43px;}
+.q-toggle.q-compacto svg {width:15px;height:15px;}
+/* PTZ e SD/HD so aparecem com o mouse sobre o canal -- igual ao .cell-fs.
+   Continuam visiveis com o painel PTZ aberto, trocando de qualidade, com
+   foco de teclado e no canal em tela cheia. */
+.stream-cell .ptz-toggle, .stream-cell .q-toggle {opacity:0;}
+.stream-cell:hover .ptz-toggle, .stream-cell:hover .q-toggle,
+.stream-cell:fullscreen .ptz-toggle, .stream-cell:fullscreen .q-toggle,
+.stream-cell.fs-simulado .ptz-toggle, .stream-cell.fs-simulado .q-toggle {opacity:.75;}
+.stream-cell .ptz-toggle:hover, .stream-cell .q-toggle:hover,
+.stream-cell .ptz-toggle:focus-visible, .stream-cell .q-toggle:focus-visible,
+.stream-cell .ptz-toggle.aberto {opacity:1;}
+.stream-cell .q-toggle.carregando {opacity:.8;}
+.q-todos {display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.1);border-radius:6px;overflow:hidden;background:rgba(255,255,255,.04);}
+.q-todos .rot {font-size:10px;font-family:var(--mono);color:#64748b;padding:0 7px 0 9px;letter-spacing:.06em;}
+.q-todos button {background:transparent;border:0;border-left:1px solid rgba(255,255,255,.08);color:#94a3b8;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;padding:5px 10px;cursor:pointer;transition:background .15s,color .15s;}
+.q-todos button:hover:not(:disabled) {background:rgba(255,255,255,.10);color:#e2e8f0;}
+.q-todos button.on {background:rgba(56,189,248,.18);color:#7dd3fc;}
+.q-todos button.misto {background:rgba(251,191,36,.10);color:#fbbf24;}
+.q-todos button:disabled {opacity:.4;cursor:not-allowed;}
+/* ── Player: era tudo cssText inline; virou classe para o :fullscreen poder
+   sobrescrever aspect-ratio / object-fit (inline sempre venceria a classe) ── */
+.stream-painel {background:#000;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;width:min(70vw,1100px);max-height:70vh;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 24px 64px rgba(0,0,0,.9);}
+.stream-wrap {flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000;}
+.stream-grid {display:grid;gap:0;width:100%;}
+.stream-cell {position:relative;overflow:hidden;background:#0a0f1a;aspect-ratio:16/9;cursor:zoom-in;}
+.stream-video {width:100%;height:100%;object-fit:cover;display:block;}
+
+/* ── TELA CHEIA ─────────────────────────────────────────────────────────
+   Dois alvos: o PAINEL inteiro (botao da barra / tecla F) e uma CELULA
+   (clique no canal). Usa a Fullscreen API; se o navegador recusar, cai
+   para .fs-simulado -- fixed cobrindo a viewport. */
+.fs-simulado {position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;max-width:none !important;max-height:none !important;border-radius:0 !important;z-index:99999 !important;}
+.stream-painel:fullscreen, .stream-painel.fs-simulado {width:100vw;height:100vh;max-height:none;border-radius:0;}
+.stream-painel:fullscreen .stream-wrap, .stream-painel.fs-simulado .stream-wrap {flex:1;min-height:0;}
+.stream-painel:fullscreen .stream-grid, .stream-painel.fs-simulado .stream-grid {height:100%;grid-auto-rows:1fr;}
+.stream-painel:fullscreen .stream-cell, .stream-painel.fs-simulado .stream-cell {aspect-ratio:auto;height:100%;min-height:0;}
+/* canal sozinho: mostra a imagem inteira, sem cortar */
+.stream-cell:fullscreen, .stream-cell.fs-simulado {aspect-ratio:auto;background:#000;cursor:zoom-out;}
+.stream-cell:fullscreen .stream-video, .stream-cell.fs-simulado .stream-video {object-fit:contain;}
+.cell-fs {position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#cbd5e1;opacity:0;background:rgba(6,10,18,.55);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(255,255,255,.11);transition:opacity .15s,background .15s,color .15s;z-index:4;}
+.stream-cell:hover .cell-fs {opacity:.75;}
+.cell-fs:hover {opacity:1 !important;background:rgba(56,189,248,.22);border-color:rgba(56,189,248,.55);color:#e0f2fe;}
+.stream-cell:fullscreen .cell-fs, .stream-cell.fs-simulado .cell-fs {opacity:.75;}
+.cell-fs svg {width:13px;height:13px;pointer-events:none;}
+.cell-lbl-fs {position:absolute;left:10px;top:9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:#7dd3fc;background:rgba(6,10,18,.55);border:1px solid rgba(255,255,255,.11);border-radius:6px;padding:2px 7px;display:none;z-index:4;}
+.stream-cell:fullscreen .cell-lbl-fs, .stream-cell.fs-simulado .cell-lbl-fs {display:block;}
+.stream-fs-btn {background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#94a3b8;font-size:11px;padding:4px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;line-height:1;transition:background .15s,color .15s;}
+.stream-fs-btn:hover {background:rgba(255,255,255,.14);color:#e2e8f0;}
+.stream-fs-btn.ativo {background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.45);color:#7dd3fc;}
+.stream-fs-btn svg {width:13px;height:13px;}
+.stream-pag {display:inline-flex;align-items:center;gap:4px;}
+.stream-pag-btn {background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#94a3b8;width:26px;height:24px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background .15s,color .15s;}
+.stream-pag-btn:hover:not(:disabled) {background:rgba(56,189,248,.18);border-color:rgba(56,189,248,.45);color:#7dd3fc;}
+.stream-pag-btn:disabled {opacity:.3;cursor:not-allowed;}
+.stream-pag-btn svg {width:13px;height:13px;}
+.stream-pag-lbl {font-family:var(--mono);font-size:11px;color:#7dd3fc;min-width:92px;text-align:center;}
+.stream-badge-ptz {font-size:9.5px;font-family:var(--mono);letter-spacing:.08em;color:#38bdf8;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);border-radius:5px;padding:2px 6px;margin-left:8px;vertical-align:1px;}
+.mon-empty {grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text3);}
+.copy-tip  {position:fixed;z-index:9999;background:#1e293b;color:#7dd3fc;border:1px solid #334155;border-radius:6px;padding:4px 10px;font-size:11px;font-family:var(--mono);pointer-events:none;transition:opacity .2s;}
+.skel {background:linear-gradient(90deg,#1e293b 25%,#243044 50%,#1e293b 75%);background-size:200% 100%;animation:skel 1.4s infinite;border-radius:4px;}
+@keyframes skel {0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ═══════════════════════════════════════════════════════
+   GRÁFICOS DO CABEÇALHO
+   ═══════════════════════════════════════════════════════ */
+.charts-row{display:grid;grid-template-columns:340px 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:980px){.charts-row{grid-template-columns:1fr;}}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);}
+[data-theme="dark"] .chart-card{background:#161b22;border-color:#21262d;}
+.chart-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.chart-card-title{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text2);}
+.chart-card-meta{font-size:11px;color:var(--text3);}
+/* donut + legend side-by-side */
+.avail-body{display:flex;align-items:center;justify-content:center;gap:20px;padding:4px 0 6px;}
+.donut-wrap{position:relative;width:150px;height:150px;flex-shrink:0;}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
+.donut-pct-big{font-size:34px;font-weight:800;color:var(--c-online);line-height:1;letter-spacing:-.02em;}
+.donut-lbl-sm{font-size:9.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;}
+.donut-legend{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;}
+.dl-row{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:6px;font-size:12px;transition:background .12s;cursor:default;}
+.dl-row:hover{background:var(--surface2);}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dl-lbl{color:var(--text2);flex:1;}
+.dl-val{color:var(--text);font-weight:700;min-width:30px;text-align:right;font-variant-numeric:tabular-nums;}
+.dl-pct{color:var(--text3);min-width:34px;text-align:right;font-size:10.5px;font-variant-numeric:tabular-nums;}
+/* period tabs */
+.period-tabs{display:flex;gap:2px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:2px;}
+[data-theme="dark"] .period-tabs{background:#0d1117;border-color:#21262d;}
+.period-tab{font-size:11px;font-weight:600;padding:4px 11px;border-radius:6px;cursor:pointer;color:var(--text2);border:none;background:transparent;font-family:var(--sans);transition:all .12s;}
+.period-tab:hover:not(.active){color:var(--text);}
+.period-tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.07);}
+[data-theme="dark"] .period-tab.active{background:#1c2230;}
+.area-box{position:relative;height:184px;}
+</style>
+
+<!-- Gráficos -->
+<div class="charts-row">
+  <div class="chart-card">
+    <div class="chart-card-head">
+      <span class="chart-card-title">Disponibilidade atual</span>
+      <span class="chart-card-meta" id="panel-total">{{ total }} ativos</span>
+    </div>
+    <div class="avail-body">
+      <div class="donut-wrap">
+        <canvas id="dash-donut" width="150" height="150" role="img" aria-label="Gráfico em anel mostrando disponibilidade atual dos DVRs">Carregando dados de disponibilidade.</canvas>
+        <div class="donut-center">
+          <div class="donut-pct-big" id="donut-pct">—</div>
+          <div class="donut-lbl-sm">online</div>
+        </div>
+      </div>
+      <div class="donut-legend" style="display:none">
+        <div class="dl-row"><span class="dl-dot" style="background:#22c55e"></span><span class="dl-lbl">Online</span><span class="dl-val" id="lg-on">—</span><span class="dl-pct" id="lg-onp"></span></div>
+        <div class="dl-row"><span class="dl-dot" style="background:#a855f7"></span><span class="dl-lbl">Offline</span><span class="dl-val" id="lg-of">—</span><span class="dl-pct" id="lg-ofp"></span></div>
+        <div class="dl-row"><span class="dl-dot" style="background:#eab308"></span><span class="dl-lbl">Ping alto</span><span class="dl-val" id="lg-pg">—</span><span class="dl-pct" id="lg-pgp"></span></div>
+        <div class="dl-row"><span class="dl-dot" style="background:#f97316"></span><span class="dl-lbl">Desconf.</span><span class="dl-val" id="lg-dc">—</span><span class="dl-pct" id="lg-dcp"></span></div>
+        <div class="dl-row"><span class="dl-dot" style="background:#ef4444"></span><span class="dl-lbl">Erro HD</span><span class="dl-val" id="lg-hd">—</span><span class="dl-pct" id="lg-hdp"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-card-head">
+      <span class="chart-card-title">Histórico de disponibilidade</span>
+      <div class="period-tabs" id="period-tabs">
+        <button class="period-tab" data-h="2">2h</button>
+        <button class="period-tab" data-h="6">6h</button>
+        <button class="period-tab active" data-h="12">12h</button>
+        <button class="period-tab" data-h="24">24h</button>
+      </div>
+    </div>
+    <div class="area-box">
+      <canvas id="dash-area" role="img" aria-label="Gráfico de área com histórico de status dos DVRs monitorados">Histórico de monitoramento.</canvas>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Barra de progresso -->
+<div class="threadbar">
+  <div class="tb-dot" id="thread-dot"></div>
+  <div class="prog"><div class="prog-in" id="prog-bar" style="width:0%"></div></div>
+  <div class="prog-pct" id="prog-pct">0%</div>
+  <div class="tinfo" id="thread-info"><span id="thread-state">Aguardando primeira rodada…</span></div>
+  <div class="mon-next" id="thread-next" style="display:none;">Próxima: <strong id="next-time">—</strong></div>
+  <button class="btn-runnow" id="btn-runnow" onclick="runNow()" style="margin-left:auto">
+    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" width="13" height="13"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Verificar agora
+  </button>
+</div>
+
+<!-- TOOLBAR — busca centralizada -->
+<div class="dash-toolbar">
+  <div class="tb-left2">
+    <div class="sel-wrap">
+      <svg class="sel-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <select id="f-zona" class="tb-sel" title="Zona">
+        <option value="">Zona</option>
+        {% for z in zonas %}<option value="{{ z }}">{{ z }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="sel-wrap">
+      <svg class="sel-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.4"/><path d="M10 21v-3.5h4V21"/><line x1="9" y1="7" x2="9.1" y2="7"/><line x1="15" y1="7" x2="15.1" y2="7"/><line x1="9" y1="11" x2="9.1" y2="11"/><line x1="15" y1="11" x2="15.1" y2="11"/></svg>
+      <svg class="sel-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <select id="f-cliente" class="tb-sel" title="Cliente">
+        <option value="">Cliente</option>
+        {% for c in clientes %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="tb-search">
+    <span class="tb-si">🔍</span>
+    <input type="text" id="f-busca" placeholder="Buscar por código, local ou IP…">
+  </div>
+  <div class="tb-right2">
+    <select id="f-status" class="tb-sel" style="display:none;" aria-hidden="true">
+      <option value="">Todos</option>
+      <option value="ONLINE">Online</option>
+      <option value="PING ALTO">Ping alto</option>
+      <option value="OFFLINE">Offline</option>
+      <option value="__desconf__">Desconf.</option>
+      <option value="DESCONFIGURADO">Desconfigurado</option>
+      <option value="ERRO DE HD+DESCONFIGURADO">HD + Desconf.</option>
+      <option value="__erros__">HD/Hora</option>
+      <option value="ERRO DE HD">Erro de HD</option>
+      <option value="ERRO DE DATA/HORA">Erro Hora</option>
+      <option value="ERRO DE HD+OFFLINE">HD + Offline</option>
+      <option value="ERRO DE HD+DATA/HORA">HD + Hora</option>
+      <option value="__cameras__">Câm. apagadas</option>
+      <option value="__pb__">Câm. P/B</option>
+      <option value="__sem_check__">Não verificado</option>
+    </select>
+    <button class="tb-btn" id="btn-order" onclick="toggleOrdem()" title="Ordenação">
+      <span>↕</span><span id="btn-order-label">Prioridade</span>
+    </button>
+    {% if not is_monitor %}
+    <a class="tb-add" href="{{ url_for('dvrs.novo_dvr') }}" title="Cadastrar novo DVR">+ DVR</a>
+    {% endif %}
+    <button class="tb-btn" onclick="limparFiltros()" title="Limpar filtros">✕</button>
+  </div>
+</div>
+
+<!-- Chips de status -->
+<div class="chips" id="status-chips">
+  <span class="chips-lbl">Status</span>
+  <button class="chip c-all active" data-f=""><span class="c-dot"></span>Todos<span class="c-ct" id="cnt-total">{{ total }}</span></button>
+  <button class="chip c-online" data-f="ONLINE"><span class="c-dot"></span>Online<span class="c-ct" id="cnt-online">—</span></button>
+  <button class="chip c-ping" data-f="PING ALTO"><span class="c-dot"></span>Ping alto<span class="c-ct" id="cnt-ping">—</span></button>
+  <button class="chip c-offline" data-f="OFFLINE"><span class="c-dot"></span>Offline<span class="c-ct" id="cnt-offline">—</span></button>
+  <button class="chip c-desconf" data-f="__desconf__"><span class="c-dot"></span>Desconf.<span class="c-ct" id="cnt-desconf">—</span></button>
+  <button class="chip c-errhd" data-f="__erros__"><span class="c-dot"></span>Erro HD/Hora<span class="c-ct" id="cnt-errhd">—</span></button>
+  <button class="chip c-cam" data-f="__cameras__"><span class="c-dot"></span>Câm. apagadas<span class="c-ct" id="cnt-cameras">—</span></button>
+  <button class="chip c-pb" data-f="__pb__" title="Câmeras preto e branco (presas no infravermelho) na última varredura diária"><span class="c-dot"></span>Câm. P/B<span class="c-ct" id="cnt-pb">—</span></button>
+</div>
+
+<!-- Grid -->
+<div class="mon-grid" id="mon-grid">
+  <div class="mon-empty">Carregando dispositivos…</div>
+</div>
+<div style="text-align:center;padding:16px 0;font-size:12px;color:var(--text3);" id="load-anchor"></div>
+
+<!-- Tooltip -->
+<div class="copy-tip" id="copy-tip" style="opacity:0;"></div>
+
+<!-- Portal menu dropdown (3 pontos dos cards) -->
+<div id="dvr-menu-portal" style="position:fixed;z-index:99999;display:none;">
+  <div id="dvr-menu-inner" class="dc-dropdown-inner"></div>
+</div>
+<div id="dvr-submenu-obs" class="dc-submenu" style="display:none;"></div>
+
+<!-- Edit DVR Modal (iframe) -->
+<div id="edit-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center;" onclick="closeEditModal(event)">
+  <div style="background:var(--surface);border-radius:var(--radius2);width:min(740px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden;" onclick="event.stopPropagation()">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--border);flex-shrink:0;">
+      <span style="font-weight:600;font-size:14px;color:var(--text);">✎ Editar DVR</span>
+      <button onclick="closeEditModal()" style="width:28px;height:28px;border-radius:7px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <iframe id="edit-iframe" src="" style="flex:1;border:none;min-height:480px;overflow-y:auto;" loading="lazy"></iframe>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="act-overlay" id="act-overlay" style="display:none;" onclick="closeModal(event)">
+  <div class="act-modal" onclick="event.stopPropagation()">
+    <div class="act-modal-head">
+      <div>
+        <div class="act-modal-title" id="modal-title">Ação</div>
+        <div class="act-modal-sub"   id="modal-sub"></div>
+      </div>
+      <button class="act-modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="act-modal-body"><pre class="act-output" id="modal-output"></pre></div>
+    <div class="act-modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ static_v('js/hls-1.7.4.min.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+/* Escape de HTML para todo dado vindo do banco (nome, codigo, observacao...):
+   antes era interpolado cru em innerHTML -> um operador que editasse o nome do
+   local podia rodar script na sessao de quem abrisse a pagina (XSS armazenado).
+   jsArg: para valores dentro de onclick="f('...')" (string JS dentro de atributo). */
+function esc(v){return String(v==null?"":v).replace(/[&<>"'`]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;"}[c]));}
+function jsArg(v){return esc(JSON.stringify(String(v==null?"":v)));}
+function escObj(o){const r={};for(const k in o){const v=o[k];r[k]=(typeof v==="string")?esc(v):v;}return r;}
+const IS_MONITOR      = {{ "true" if is_monitor else "false" }};
+const STREAM_HABILITADO = {{ "true" if stream_habilitado else "false" }};
+const PRINT_PERMITIDO   = {{ "true" if current_user.is_admin else "false" }};
+const TOTAL      = {{ total }};
+const POLL_MS    = 15000;
+const PAGE_SIZE  = 50;
+
+let offset=0,hasMore=true,loading=false;
+let filterStatus="",filterZona="",filterBusca="",filterCliente="";
+let ordemAtual="prioridade";
+
+const STATUS_PRIO={"ERRO DE HD":0,"ERRO DE DATA/HORA":0,"ERRO DE HD+DATA/HORA":0,"ERRO DE HD+OFFLINE":0,"ERRO DE HD+DESCONFIGURADO":0,"DESCONFIGURADO":1,"OFFLINE":2,"PING ALTO":3,"ONLINE":4,"":5};
+function getPrio(s){return STATUS_PRIO[s]!==undefined?STATUS_PRIO[s]:4;}
+const LABELS={"ONLINE":"Online","PING ALTO":"Ping alto","OFFLINE":"Offline","DESCONFIGURADO":"Desconf.","ERRO DE HD":"Erro HD","ERRO DE DATA/HORA":"Erro Hora","ERRO DE HD+OFFLINE":"HD+Offline","ERRO DE HD+DATA/HORA":"HD+Hora","ERRO DE HD+DESCONFIGURADO":"HD+Desconf."};
+
+/* ── Tema ── */
+function toggleTheme(){
+  const t=document.documentElement.getAttribute("data-theme")==="light"?"dark":"light";
+  document.documentElement.setAttribute("data-theme",t);
+  localStorage.setItem("cftv_theme",t);
+  const icon=document.getElementById("theme-icon-base");
+  const lbl=document.getElementById("theme-label-base");
+  if(icon) icon.textContent=t==="dark"?"☀":"🌙";
+  if(lbl)  lbl.textContent =t==="dark"?"Tema claro":"Tema escuro";
+}
+
+/* ── Fetch ── */
+async function apiFetch(url,opts={}){
+  try{
+    const _h=Object.assign({"X-Hermes-Sessao":"1"},opts.headers||{});   // sessao do painel (sem token no HTML)
+    const _o=Object.assign({},opts,{headers:_h});
+    var r=await fetch(url,_o);
+    if(!r.ok){console.error("[dash] HTTP",r.status,url);return{ok:false,error:"HTTP "+r.status};}
+    var ct=r.headers.get("content-type")||"";
+    if(!ct.includes("application/json")){return{ok:false,error:"nao JSON"};}
+    return await r.json();
+  }catch(e){console.error("[dash] erro:",url,e);return{ok:false,error:String(e)};}
+}
+
+/* ── Tempo offline ── */
+function formatOffline(isoStr){
+  if(!isoStr)return"";
+  const desde=new Date(isoStr.replace(" ","T"));if(isNaN(desde))return"";
+  const seg=Math.floor((Date.now()-desde.getTime())/1000);
+  if(seg<0)return"";if(seg<60)return`${seg}s`;
+  const min=Math.floor(seg/60);if(min<60)return`${min} min`;
+  const h=Math.floor(min/60),rm=min%60;if(h<24)return rm>0?`${h}h ${rm}min`:`${h}h`;
+  const d=Math.floor(h/24),rh=h%24;if(d<30)return rh>0?`${d}d ${rh}h`:`${d}d`;
+  const mes=Math.floor(d/30),rd=d%30;return rd>0?`${mes} ${mes>1?"meses":"mês"} ${rd}d`:`${mes} ${mes>1?"meses":"mês"}`;
+}
+
+/* ── Menus ── */
+function menuItemEditar(id){if(IS_MONITOR)return"";return`<button class="dc-menu-item" onclick="goEdit(${id});closeAllMenus()"><span class="mi">✎</span> Editar dispositivo</button>`;}
+function menuItemDesativar(id){if(IS_MONITOR)return"";return`<div class="dc-menu-sep"></div><button class="dc-menu-item danger" onclick="desativarDVR(${id});closeAllMenus()"><span class="mi">🚫</span> Desativar dispositivo</button>`;}
+async function desativarDVR(id){
+  const card=document.querySelector(`.dvr-card[data-id="${id}"]`);
+  const codigo=card?card.getAttribute("data-codigo"):String(id);
+  if(!confirm("Desativar o DVR "+codigo+"? Ele sera removido do monitoramento."))return;
+  openModal("Desativar dispositivo","DVR "+codigo);
+  const data=await apiFetch(`/api/dashboard/action/${id}/desativar`,{method:"POST"});
+  if(data.ok){setModalOutput("DVR "+codigo+" desativado com sucesso.\nO dispositivo foi removido do monitoramento.");setTimeout(()=>{if(card)card.remove();},1500);}
+  else setModalOutput("ERRO: "+(data.error||"falha desconhecida"));
+}
+
+/* ── renderCard ── */
+
+function renderCard(dd){
+  const raw=dd, d=escObj(dd);   // d: campos texto ja escapados para HTML
+  const nome=raw.nome_local?esc(raw.nome_local.substring(0,18)+(raw.nome_local.length>18?"…":"")):"";
+  const st=d.status||"",badge=LABELS[st]||"",ts=d.verificado_em?d.verificado_em.substring(11,16):"";
+  const tags=[d.cliente?`<span class="dc-tag" style="background:rgba(37,99,235,.15);color:#93c5fd;">${d.cliente}</span>`:"",d.zona?`<span class="dc-tag" style="opacity:.6">${d.zona}</span>`:""].filter(Boolean).join("");
+  const statusOffline=st==="OFFLINE"||st==="PING ALTO"||st==="DESCONFIGURADO"||st.includes("OFFLINE");
+  const statusHdErro=st.includes("ERRO DE HD");
+  let timerHtml="";
+  if(statusOffline&&d.offline_desde){const dur=formatOffline(d.offline_desde),icone=st==="PING ALTO"?"⚠":st==="DESCONFIGURADO"?"⚙":"⏱",label=st==="PING ALTO"?"Sem acesso HTTP":st==="DESCONFIGURADO"?"Desconf.":"Offline";timerHtml=`<div class="dc-offline-timer" id="timer-${d.id}" data-since="${d.offline_desde}"><span class="timer-icon">${icone}</span><span class="timer-val">${label} há ${dur}</span></div>`;}
+  let hdTimerHtml="";
+  if(statusHdErro&&d.hd_erro_desde){const dur=formatOffline(d.hd_erro_desde);hdTimerHtml=`<div class="dc-hd-timer" id="hdtimer-${d.id}" data-since="${d.hd_erro_desde}"><span class="timer-icon">💾</span><span class="timer-val">Erro HD há ${dur}</span></div>`;}
+  const SUB_LABELS={SEM_REDE:"🔴 Sem rede",SEM_ENERGIA:"⚡ Sem energia",TROCA_INFOVIA:"🔵 Troca Infovia",EM_REFORMA:"🔧 Em reforma"};
+  const SUB_CLASSES={SEM_REDE:"sem-rede",SEM_ENERGIA:"sem-energia",TROCA_INFOVIA:"troca-infovia",EM_REFORMA:"em-reforma"};
+  let subEstadoHtml="";
+  if(statusOffline&&d.sub_estado&&SUB_LABELS[d.sub_estado]){subEstadoHtml=`<div class="dc-sub-estado ${SUB_CLASSES[d.sub_estado]}">${SUB_LABELS[d.sub_estado]}</div>`;}
+  const statusAcessivel=st==="ONLINE"||st==="ERRO DE HD"||st==="ERRO DE DATA/HORA"||st==="ERRO DE HD+DATA/HORA";
+  let camerasHtml="";
+  if(statusAcessivel&&d.cameras_sem_sinal>0){const atend=d.cameras_atendimento?" ✓ programado":"";camerasHtml=`<div class="dc-cameras-alerta"><span class="cam-icon">📷</span><span>${d.cameras_sem_sinal} câm. apagada${d.cameras_sem_sinal>1?"s":""} sem sinal${atend}</span></div>`;}
+  const pbHtml=statusAcessivel&&d.cameras_pb>0?`<div class="dc-pb-alerta" title="${pbTitulo(d.pb_canais)}">${pbInner(d.cameras_pb,d.cameras_pb_barra)}</div>`:"";
+  let detHtml="";
+  if(d.detalhe_hd&&d.detalhe_hd!=="ok"&&!d.detalhe_hd.startsWith("ok ("))detHtml+=`<div class="dc-detail ${d.detalhe_hd.includes("erro")||d.detalhe_hd.includes("ERRO")?"err":"warn"}">💾 ${d.detalhe_hd}</div>`;
+  if(d.detalhe_dt&&d.detalhe_dt!=="ok"&&!d.detalhe_dt.startsWith("ok ("))detHtml+=`<div class="dc-detail ${d.detalhe_dt.includes("diferenca")||d.detalhe_dt.includes("ERRO")?"err":"warn"}">🕐 ${d.detalhe_dt}</div>`;
+  if(d.detalhe_grav&&d.detalhe_grav!=="ok"&&!d.detalhe_grav.startsWith("ok"))detHtml+=`<div class="dc-detail ${d.detalhe_grav.includes("pulado")?"":"warn"}">📹 ${d.detalhe_grav}</div>`;
+
+  // linha modelo <-> MARCA: so alterna quando os dois existem
+  const _mod=d.modelo||"",_mar=d.marca||"";
+  const metaHtml=(_mod||_mar)
+    ?`<div class="dc-meta${_mod&&_mar?"":" solo"}" title="${[_mod,_mar].filter(Boolean).join(" — ")}" style="--dcd:-${((d.id*13)%70)/10}s"><span class="m-model">${_mod}</span><span class="m-brand">${_mar}</span></div>`
+    :"";
+  return`<div class="dvr-card" data-id="${d.id}" data-status="${st}" data-codigo="${d.codigo}" data-sub="${d.sub_estado||""}" data-camsinal="${d.cameras_sem_sinal||0}" data-pb="${d.cameras_pb||0}">
+<div class="dc-head"><div class="dc-dot"></div><div class="dc-title" title="${d.codigo}${nome?' — '+d.nome_local:''}">${d.codigo}</div><div class="dc-badge">${badge}</div>
+<div class="dc-menu-wrap"><button class="dc-menu-btn" title="Ações" data-menuid="${d.id}" onclick="openPortalMenu(event,${d.id})">⋮</button></div></div>
+<div class="dc-body">${nome?`<div class="dc-nome" title="${d.nome_local}">${nome}</div>`:""}${timerHtml}${hdTimerHtml}${subEstadoHtml}${camerasHtml}${pbHtml}${metaHtml}${tags?`<div class="dc-tags">${tags}</div>`:""}</div>
+${detHtml}<div class="dc-notify">🔔 <span>Nenhuma notificação restante</span></div>
+<div class="dc-foot"><div class="dc-ip">${d.ip}<span style="opacity:.5">:8080</span></div><div class="dc-acts"><button class="dc-btn" title="Copiar ${d.ip}:8080" onclick="copyIP(${jsArg(raw.ip)},8080,event)">📋</button><button class="dc-btn" title="Verificar agora" id="chk-${d.id}" onclick="checkOne(${d.id})">🔄</button>${STREAM_HABILITADO?`<button class="dc-btn dc-btn-cam" title="Ver câmera ao vivo" ${d.status==='OFFLINE'?'style="opacity:.3;cursor:not-allowed;pointer-events:none;" disabled':''} onclick="openStream(${d.id},${jsArg(raw.codigo)},${parseInt(d.canais_detectados||d.canais)||1},${jsArg(raw.tipo_equipamento||"dvr")},${jsArg(raw.tipo_stream||"")})"><svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M23 7l-7 5 7 5V7z'/><rect x='1' y='5' width='15' height='14' rx='2' ry='2'/></svg></button>`:''}</div></div>
+${ts?`<div class="dc-ts">Verificado: ${ts}</div>`:""}</div>`;
+}
+
+/* ── patchCard ── */
+function patchCard(id,status,verificado_em,detalhe_hd="",detalhe_dt="",offline_desde="",detalhe_grav="",sub_estado="",cameras_sem_sinal=0,cameras_atendimento=false,hd_erro_desde="",pb=null){
+  const card=_card(id);if(!card)return;
+  card.setAttribute("data-status",status||"");
+  card.setAttribute("data-sub",sub_estado||"");
+  card.setAttribute("data-camsinal",cameras_sem_sinal||0);
+  const badge=card.querySelector(".dc-badge");if(badge)badge.textContent=LABELS[status]||"";
+  const ts=verificado_em?verificado_em.substring(11,16):"";
+  let tsEl=card.querySelector(".dc-ts");
+  if(ts){if(!tsEl){tsEl=document.createElement("div");tsEl.className="dc-ts";card.appendChild(tsEl);}tsEl.textContent="Verificado: "+ts;}
+  const body=card.querySelector(".dc-body");let timerEl=card.querySelector(".dc-offline-timer");
+  const statusOffline=status==="OFFLINE"||status==="PING ALTO"||status==="DESCONFIGURADO"||status.includes("OFFLINE");
+  if(statusOffline&&offline_desde){
+    const dur=formatOffline(offline_desde),icone=status==="PING ALTO"?"⚠":status==="DESCONFIGURADO"?"⚙":"⏱",label=status==="PING ALTO"?"Sem acesso HTTP":status==="DESCONFIGURADO"?"Desconf.":"Offline";
+    if(!timerEl){timerEl=document.createElement("div");timerEl.className="dc-offline-timer";timerEl.id=`timer-${id}`;const m=body?.querySelector(".dc-meta");if(m)m.before(timerEl);else if(body)body.prepend(timerEl);}
+    timerEl.setAttribute("data-since",offline_desde);timerEl.innerHTML=`<span class="timer-icon">${icone}</span><span class="timer-val">${label} há ${dur}</span>`;
+  }else{if(timerEl)timerEl.remove();}
+  // hd erro timer
+  const statusHdErro=status.includes("ERRO DE HD");
+  let hdTimerEl=card.querySelector(".dc-hd-timer");
+  if(statusHdErro&&hd_erro_desde){
+    const dur=formatOffline(hd_erro_desde);
+    if(!hdTimerEl){hdTimerEl=document.createElement("div");hdTimerEl.className="dc-hd-timer";hdTimerEl.id=`hdtimer-${id}`;const m=body?.querySelector(".dc-meta");if(m)m.before(hdTimerEl);else if(body)body.prepend(hdTimerEl);}
+    hdTimerEl.setAttribute("data-since",hd_erro_desde);hdTimerEl.innerHTML=`<span class="timer-icon">💾</span><span class="timer-val">Erro HD há ${dur}</span>`;
+  }else{if(hdTimerEl)hdTimerEl.remove();}
+  // sub_estado chip
+  const SUB_LABELS={SEM_REDE:"🔴 Sem rede",SEM_ENERGIA:"⚡ Sem energia",TROCA_INFOVIA:"🔵 Troca Infovia",EM_REFORMA:"🔧 Em reforma"};
+  const SUB_CLASSES={SEM_REDE:"sem-rede",SEM_ENERGIA:"sem-energia",TROCA_INFOVIA:"troca-infovia",EM_REFORMA:"em-reforma"};
+  let subEl=card.querySelector(".dc-sub-estado");
+  if(statusOffline&&sub_estado&&SUB_LABELS[sub_estado]){
+    if(!subEl){subEl=document.createElement("div");const t=body?.querySelector(".dc-offline-timer");if(t)t.after(subEl);else if(body)body.prepend(subEl);}
+    subEl.className=`dc-sub-estado ${SUB_CLASSES[sub_estado]||""}`;subEl.textContent=SUB_LABELS[sub_estado];
+  }else{if(subEl)subEl.remove();}
+  // faixa cameras
+  const statusAcessivel=status==="ONLINE"||status==="ERRO DE HD"||status==="ERRO DE DATA/HORA"||status==="ERRO DE HD+DATA/HORA";
+  let camEl=card.querySelector(".dc-cameras-alerta");
+  if(statusAcessivel&&cameras_sem_sinal>0){
+    const atend=cameras_atendimento?" ✓ programado":"";
+    if(!camEl){camEl=document.createElement("div");camEl.className="dc-cameras-alerta";const m=body?.querySelector(".dc-meta");if(m)m.before(camEl);else if(body)body.prepend(camEl);}
+    camEl.innerHTML=`<span class="cam-icon">📷</span><span>${cameras_sem_sinal} câm. apagada${cameras_sem_sinal>1?"s":""} sem sinal${atend}</span>`;
+  }else{if(camEl)camEl.remove();}
+  // faixa P/B -- pb=null (checar 1 DVR) nao mexe: a varredura P/B e diaria
+  if(pb){
+    card.setAttribute("data-pb",pb.n||0);
+    let pbEl=card.querySelector(".dc-pb-alerta");
+    if(statusAcessivel&&pb.n>0){
+      if(!pbEl){pbEl=document.createElement("div");pbEl.className="dc-pb-alerta";const m=body?.querySelector(".dc-meta");if(m)m.before(pbEl);else if(body)body.appendChild(pbEl);}
+      pbEl.title=pbTituloTxt(pb.canais);pbEl.innerHTML=pbInner(pb.n,pb.nb);
+    }else{if(pbEl)pbEl.remove();}
+  }
+  const notify=card.querySelector(".dc-notify");
+  if(notify){
+    card.querySelectorAll(".dc-detail").forEach(el=>el.remove());
+    if(detalhe_hd&&detalhe_hd!=="ok"&&!detalhe_hd.startsWith("ok ("))notify.insertAdjacentHTML("beforebegin",`<div class="dc-detail ${detalhe_hd.includes("erro")||detalhe_hd.includes("ERRO")?"err":"warn"}">💾 ${esc(detalhe_hd)}</div>`);
+    if(detalhe_dt&&detalhe_dt!=="ok"&&!detalhe_dt.startsWith("ok ("))notify.insertAdjacentHTML("beforebegin",`<div class="dc-detail ${detalhe_dt.includes("diferenca")||detalhe_dt.includes("ERRO")?"err":"warn"}">🕐 ${esc(detalhe_dt)}</div>`);
+    if(detalhe_grav&&detalhe_grav!=="ok"&&!detalhe_grav.startsWith("ok"))notify.insertAdjacentHTML("beforebegin",`<div class="dc-detail ${detalhe_grav.includes("pulado")?"":"warn"}">📹 ${esc(detalhe_grav)}</div>`);
+  }
+}
+
+/* ── Reordenar ── */
+function reordenarGrid(){
+  const grid=document.getElementById("mon-grid"),cards=[...grid.querySelectorAll(".dvr-card[data-id]")];
+  if(cards.length<2)return;
+  cards.sort((a,b)=>{
+    if(ordemAtual==="codigo")return(a.getAttribute("data-codigo")||"").localeCompare(b.getAttribute("data-codigo")||"","pt-BR",{numeric:true,sensitivity:"base"});
+    const pa=getPrio(a.getAttribute("data-status")||""),pb=getPrio(b.getAttribute("data-status")||"");
+    if(pa!==pb)return pa-pb;
+    if(pa===1||pa===2){const ta=a.querySelector(".dc-offline-timer")?.getAttribute("data-since"),tb=b.querySelector(".dc-offline-timer")?.getAttribute("data-since"),va=ta?new Date(ta.replace(" ","T")).getTime():Infinity,vb=tb?new Date(tb.replace(" ","T")).getTime():Infinity;if(va!==vb)return va-vb;}
+    return(a.getAttribute("data-codigo")||"").localeCompare(b.getAttribute("data-codigo")||"","pt-BR",{numeric:true,sensitivity:"base"});
+  });
+  cards.forEach(c=>grid.appendChild(c));
+}
+
+let allDevices=[];
+/* Indice id->card (evita querySelector por DVR a cada poll) e assinatura do
+   ultimo dado aplicado (so mexe no DOM do card que mudou). */
+const _cardIdx=new Map(),_sigs=new Map();
+function _card(id){let c=_cardIdx.get(id);if(c&&c.isConnected)return c;c=document.querySelector(`.dvr-card[data-id="${id}"]`);if(c)_cardIdx.set(id,c);else _cardIdx.delete(id);return c;}
+function _sig(d){return JSON.stringify(d);}
+
+/* ── Carregar ── */
+async function loadMore(forceReload=false){
+  if(loading&&!forceReload)return;if(!hasMore&&!forceReload)return;loading=true;
+  const params=new URLSearchParams({offset,limit:PAGE_SIZE,...(filterZona?{zona:filterZona}:{}),...(filterCliente?{cliente:filterCliente}:{}),...(filterBusca?{q:filterBusca}:{}),...(filterStatus?{status:filterStatus}:{})});
+  const grid=document.getElementById("mon-grid");
+  if(offset===0){grid.innerHTML='<div class="mon-empty" style="font-size:12px;">Carregando…</div>';allDevices=[];_cardIdx.clear();_sigs.clear();}
+  var data=await apiFetch(`/api/dashboard/devices?${params}`);
+  if(offset===0)grid.innerHTML="";
+  if(!data||!data.ok){if(offset===0)grid.innerHTML=`<div class="mon-empty" style="color:#ef4444;">Erro: ${esc((data&&data.error)||"falha")}</div>`;loading=false;return;}
+  if(data.ok&&data.devices.length){
+    let devs=data.devices;
+    if(filterStatus==="__erros__")devs=devs.filter(d=>isErroStatus(d.status||""));
+    else if(filterStatus==="__desconf__")devs=devs.filter(d=>isDesconfStatus(d.status||""));
+    else if(filterStatus==="__sem_check__")devs=devs.filter(d=>!d.status);
+    else if(filterStatus==="__cameras__")devs=devs.filter(d=>(d.cameras_sem_sinal||0)>0);
+    else if(filterStatus==="__pb__")devs=devs.filter(d=>(d.cameras_pb||0)>0);
+    const _ids=new Set(allDevices.map(e=>e.id));
+    devs.forEach(d=>{if(!_ids.has(d.id)){_ids.add(d.id);allDevices.push(d);}});
+    devs.forEach(d=>{if(!_card(d.id))grid.insertAdjacentHTML("beforeend",renderCard(d));});
+    if(ordemAtual==="prioridade")reordenarGrid();
+    offset+=data.devices.length;hasMore=offset<data.total;
+    document.getElementById("load-anchor").textContent=hasMore?`Mostrando ${allDevices.length} de ${data.total} — role para carregar mais`:`${data.total} dispositivos`;
+  }else if(offset===0){grid.innerHTML='<div class="mon-empty">Nenhum dispositivo encontrado.</div>';document.getElementById("load-anchor").textContent="";hasMore=false;}
+  loading=false;
+}
+
+/* ── Poll ── */
+let rotina_em_andamento=false;
+async function pollStatus(){
+  if(document.hidden)return;   /* aba oculta: nao busca nem redesenha */
+  const data=await apiFetch("/api/dashboard/status");if(!data.ok)return;
+  const c=data.contadores||{},tot=TOTAL;
+  const online=c["ONLINE"]||0,ping=c["PING ALTO"]||0,offline=c["OFFLINE"]||0;
+  const errhd=(c["ERRO DE HD"]||0)+(c["ERRO DE DATA/HORA"]||0)+(c["ERRO DE HD+DATA/HORA"]||0);
+  const errhdoff=c["ERRO DE HD+OFFLINE"]||0,desconf=(c["DESCONFIGURADO"]||0)+(c["ERRO DE HD+DESCONFIGURADO"]||0);
+  const alertCnt=errhd+errhdoff+desconf;
+  setText("cnt-total",tot);
+  setText("cnt-online",online);setText("cnt-ping",ping);setText("cnt-offline",offline);
+  setText("cnt-errhd",errhd+errhdoff);setText("cnt-desconf",desconf);
+  _atualizarDonut(online,offline,ping,desconf,errhd+errhdoff);
+  const checked=data.total_monitorados||0,pctCheck=tot>0?Math.round(checked/tot*100):0;
+  const th=data.thread||{},dot=document.getElementById("thread-dot"),btn=document.getElementById("btn-runnow");
+  const estaRodando=!!th.em_andamento;
+  if(estaRodando){
+    const p=th.total>0?Math.round(th.progresso/th.total*100):0;
+    document.getElementById("prog-bar").style.width=p+"%";
+    document.getElementById("prog-pct").textContent=p+"%";
+    dot.classList.add("running");btn.disabled=true;
+    document.getElementById("thread-info").innerHTML=`Verificando… ${th.progresso}/${th.total} (${p}%)`;
+    document.getElementById("thread-next").style.display="none";rotina_em_andamento=true;
+  }
+  else{dot.classList.remove("running");btn.disabled=false;document.getElementById("thread-info").innerHTML=th.ultima_rodada?`Última rodada: <strong>${th.ultima_rodada}</strong>`:"Aguardando primeira rodada…";if(th.proxima_rodada){document.getElementById("thread-next").style.display="";document.getElementById("next-time").textContent=th.proxima_rodada;}if(rotina_em_andamento){rotina_em_andamento=false;await refreshCardStatuses(true);return;}}
+  // Contar DVRs com câmeras apagadas a partir dos cards já renderizados
+  const camCards = document.querySelectorAll('.dvr-card[data-camsinal]');
+  let cntCam = 0;
+  camCards.forEach(c => { if(parseInt(c.getAttribute('data-camsinal')||0) > 0) cntCam++; });
+  setText('cnt-cameras', cntCam);
+  let cntPb = 0;
+  document.querySelectorAll('.dvr-card[data-pb]').forEach(c => { if(parseInt(c.getAttribute('data-pb')||0) > 0) cntPb++; });
+  setText('cnt-pb', cntPb);
+  await refreshCardStatuses(false);
+}
+
+async function refreshCardStatuses(forcarReordenacao=false){
+  const params=new URLSearchParams({offset:0,limit:9999,...(filterZona?{zona:filterZona}:{}),...(filterCliente?{cliente:filterCliente}:{}),...(filterBusca?{q:filterBusca}:{}),...(filterStatus?{status:filterStatus}:{})});
+  const data=await apiFetch(`/api/dashboard/devices?${params}`);if(!data.ok)return;
+  const grid=document.getElementById("mon-grid");let mudouStatus=false;
+  let devs=data.devices;
+  if(filterStatus==="__erros__")devs=devs.filter(d=>isErroStatus(d.status||""));
+  else if(filterStatus==="__desconf__")devs=devs.filter(d=>isDesconfStatus(d.status||""));
+  else if(filterStatus==="__sem_check__")devs=devs.filter(d=>!d.status);
+  else if(filterStatus==="__cameras__")devs=devs.filter(d=>(d.cameras_sem_sinal||0)>0);
+  else if(filterStatus==="__pb__")devs=devs.filter(d=>(d.cameras_pb||0)>0);
+  devs.forEach(d=>{const card=_card(d.id),sg=_sig(d);if(!card){grid.insertAdjacentHTML("beforeend",renderCard(d));_sigs.set(d.id,sg);mudouStatus=true;}else{if(_sigs.get(d.id)===sg)return;_sigs.set(d.id,sg);if((card.getAttribute("data-status")||"")!==(d.status||""))mudouStatus=true;patchCard(d.id,d.status,d.verificado_em,d.detalhe_hd||"",d.detalhe_dt||"",d.offline_desde||"",d.detalhe_grav||"",d.sub_estado||"",d.cameras_sem_sinal||0,d.cameras_atendimento||false,d.hd_erro_desde||"",{n:d.cameras_pb||0,nb:d.cameras_pb_barra||0,canais:d.pb_canais||""});}});
+  allDevices=data.devices;
+  if((forcarReordenacao||mudouStatus)&&ordemAtual==="prioridade")reordenarGrid();
+}
+
+async function checkOne(id){const btn=document.getElementById(`chk-${id}`);if(btn)btn.classList.add("spin");const data=await apiFetch(`/api/dashboard/check/${id}`,{method:"POST"});if(data.ok)patchCard(id,data.status,data.verificado_em,data.detalhe_hd||"",data.detalhe_datetime||"",data.offline_desde||"",data.detalhe_gravacao||"","",0,false,data.hd_erro_desde||"");if(btn)btn.classList.remove("spin");pollStatus();}
+async function runNow(){document.getElementById("btn-runnow").disabled=true;await apiFetch("/api/dashboard/run-now",{method:"POST"});setTimeout(pollStatus,1000);}
+function isErroStatus(s){return["ERRO DE HD","ERRO DE DATA/HORA","ERRO DE HD+OFFLINE","ERRO DE HD+DATA/HORA","ERRO DE HD+DESCONFIGURADO"].includes(s);}
+/* P/B: texto da faixa e dica (canais + acao). n/nb sao numeros vindos da API. */
+function pbInner(n,nb){n=parseInt(n)||0;return`<span class="pb-icon">🌗</span><span>${n} câm. preto e branco${parseInt(nb)>0?' · <span class="pb-barra">barra lateral</span>':""}</span>`;}
+function pbTituloTxt(canais){return`Canais P/B: ${canais||"?"} — reiniciar o DVR e fixar a tecnologia/modo cor na câmera`;}
+function pbTitulo(canais){return esc(pbTituloTxt(canais));}
+function isCamerasStatus(){return filterStatus==="__cameras__";}
+function isDesconfStatus(s){return["DESCONFIGURADO","ERRO DE HD+DESCONFIGURADO"].includes(s);}
+function resetAndLoad(){filterBusca=document.getElementById("f-busca").value.trim();filterStatus=document.getElementById("f-status").value;filterZona=document.getElementById("f-zona").value;filterCliente=document.getElementById("f-cliente").value;loading=false;hasMore=true;offset=0;loadMore(true);}
+function _kpiClick(el,status){
+  const wasActive=el.classList.contains('is-active');
+  document.querySelectorAll('.kpi').forEach(k=>k.classList.remove('is-active'));
+  if(!wasActive){el.classList.add('is-active');}
+  filtrarStatus(wasActive?'':status);
+}
+function filtrarStatus(status){
+  const sel=document.getElementById("f-status");
+  sel.value=sel.value===status?"":status;
+  filterStatus=sel.value;
+  // sync chips
+  document.querySelectorAll('#status-chips .chip').forEach(function(c){
+    c.classList.toggle('active', c.dataset.f===filterStatus);
+  });
+  loading=false;hasMore=true;offset=0;loadMore(true);
+}
+document.getElementById('status-chips').addEventListener('click',function(e){
+  var c=e.target.closest('.chip');if(!c)return;
+  filtrarStatus(c.dataset.f);
+});
+function limparFiltros(){["f-busca","f-status","f-zona","f-cliente"].forEach(id=>document.getElementById(id).value="");filterBusca="";filterStatus="";filterZona="";filterCliente="";
+  document.querySelectorAll('#status-chips .chip').forEach(function(c){c.classList.toggle('active',c.dataset.f==='');});
+  loading=false;hasMore=true;offset=0;loadMore(true);}
+function toggleOrdem(){const btn=document.getElementById("btn-order"),lbl=document.getElementById("btn-order-label");if(ordemAtual==="prioridade"){ordemAtual="codigo";btn.classList.add("active");lbl.textContent="Código ✓";}else{ordemAtual="prioridade";btn.classList.remove("active");lbl.textContent="Prioridade";}reordenarGrid();}
+let searchTimer;
+document.getElementById("f-busca").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(resetAndLoad,380);});
+["f-status","f-zona","f-cliente"].forEach(id=>document.getElementById(id).addEventListener("change",resetAndLoad));
+function copyIP(ip,porta,e){const txt=`${ip}:${porta}`;function showTip(){const tip=document.getElementById("copy-tip");tip.textContent=txt+" copiado!";tip.style.cssText=`left:${e.clientX+10}px;top:${e.clientY-30}px;opacity:1;position:fixed;z-index:9999;background:#1e293b;color:#7dd3fc;border:1px solid #334155;border-radius:6px;padding:4px 10px;font-size:11px;font-family:monospace;pointer-events:none;transition:opacity .3s;`;setTimeout(()=>tip.style.opacity="0",1800);}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(showTip).catch(fb);return;}function fb(){const ta=document.createElement("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0;pointer-events:none;";document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,txt.length);const ok=document.execCommand("copy");document.body.removeChild(ta);if(ok)showTip();else window.prompt("Copie:",txt);}fb();}
+function setText(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function pct(n,t){return t>0?Math.round(n/t*100)+"%":"0%";}
+async function setSubEstado(id,valor){
+  const card=document.querySelector(`.dvr-card[data-id="${id}"]`);
+  const codigo=card?card.getAttribute("data-codigo"):"";
+  const data=await apiFetch(`/api/dashboard/action/${id}/sub_estado`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sub_estado:valor})});
+  if(!data||!data.ok){alert("Erro ao definir sub-estado: "+(data?.error||"falha"));return;}
+  if(card){
+    card.setAttribute("data-sub",valor||"");
+    patchCard(id,card.getAttribute("data-status")||"","",
+      "","","",
+      "",valor,
+      parseInt(card.getAttribute("data-camsinal")||0),false);
+    // Atualizar itens do menu
+    const menu=document.getElementById(`menu-${id}`);
+    if(menu){menu.querySelectorAll(".dc-menu-item.sub-ativo").forEach(b=>b.classList.remove("sub-ativo"));if(valor){menu.querySelectorAll(".dc-menu-item").forEach(b=>{if(b.textContent.trim().includes(valor)||b.getAttribute("onclick")?.includes(`'${valor}'`))b.classList.add("sub-ativo");});}}
+  }
+}
+// ── Portal Menu System ─────────────────────────────────────────────────
+let _portalActiveId=null;
+const _portal=()=>document.getElementById("dvr-menu-portal");
+const _portalInner=()=>document.getElementById("dvr-menu-inner");
+const _subObs=()=>document.getElementById("dvr-submenu-obs");
+
+function openPortalMenu(e,id){
+  e.stopPropagation();
+  if(_portalActiveId===id){closeAllMenus();return;}
+  closeAllMenus();
+  _portalActiveId=id;
+  const card=document.querySelector(`.dvr-card[data-id="${id}"]`);
+  const st=(card?card.getAttribute("data-status"):"")||"";
+  const sub=(card?card.getAttribute("data-sub"):"")||"";
+  const isOffline=st==="OFFLINE"||st==="PING ALTO"||st==="DESCONFIGURADO"||st.includes("OFFLINE");
+  const codigo=card?card.getAttribute("data-codigo"):"";
+  const canEdit=!IS_MONITOR;
+  const pi=_portalInner();
+  pi.innerHTML="";
+  // Helper: cria botao do menu com addEventListener (sem onclick inline)
+  function mkBtn(icon,label,cls,cb){
+    const b=document.createElement("button");
+    b.className="dc-menu-item"+(cls?" "+cls:"");
+    b.innerHTML=`<span class="mi">${icon}</span> ${label}`;
+    b.addEventListener("click",ev=>{ev.stopPropagation();cb(ev);});
+    return b;
+  }
+  function mkSep(){const d=document.createElement("div");d.className="dc-menu-sep";return d;}
+  if(canEdit) pi.appendChild(mkBtn("✏️","Editar","",()=>{goEdit(id);closeAllMenus();}));
+  pi.appendChild(mkBtn("⚡","Checar dispositivo","",()=>{runAction(id,"testar","Diagnóstico completo",codigo);closeAllMenus();}));
+  if(canEdit){   // monitor: so "Checar dispositivo" (o servidor tambem recusa o resto)
+  pi.appendChild(mkSep());
+  pi.appendChild(mkBtn("🕐","Ajustar data e hora","",()=>{runAction(id,"ajustar_datahora","Ajuste data/hora + NTP",codigo);closeAllMenus();}));
+  pi.appendChild(mkBtn("🔁","Reiniciar","",()=>{confirmAction(id,"reiniciar","Reiniciar DVR",codigo,"O DVR ficará offline por ~60s. Continuar?");closeAllMenus();}));
+  pi.appendChild(mkSep());pi.appendChild(mkBtn("🗑","Desativar","danger",()=>{confirmAction(id,"desativar","Desativar DVR",codigo,`Remover ${codigo} do monitoramento?`);closeAllMenus();}));
+  }
+  if(isOffline&&canEdit){
+    pi.appendChild(mkSep());
+    const b=mkBtn("📋",'Classificar offline <span style="margin-left:auto;font-size:10px;opacity:.5">▶</span>',"","");
+    b.innerHTML=`<span class="mi">📋</span> Classificar offline<span style="margin-left:auto;font-size:10px;opacity:.5">▶</span>`;
+    b.addEventListener("mouseenter",ev=>{ev.stopPropagation();openSubObs(b,id,sub);});
+    b.addEventListener("click",ev=>{ev.stopPropagation();openSubObs(b,id,sub);});
+    pi.appendChild(b);
+  }
+  _positionPortal(e.currentTarget);
+}
+
+function _positionPortal(btn){
+  const p=_portal(),pi=_portalInner();
+  p.style.display="block";
+  requestAnimationFrame(()=>{
+    const r=btn.getBoundingClientRect();
+    const pw=pi.offsetWidth||220,ph=pi.offsetHeight||200;
+    let left=r.right-pw; if(left<6)left=r.left;
+    let top=r.bottom+4;  if(top+ph>window.innerHeight-8)top=r.top-ph-4;
+    p.style.left=left+"px"; p.style.top=top+"px";
+  });
+}
+
+function openSubObs(triggerEl,id,subAtual){
+  const SUB=[
+    {v:"SEM_REDE",     icon:"🔴",label:"Sem rede"},
+    {v:"SEM_ENERGIA",  icon:"⚡",label:"Sem energia"},
+    {v:"TROCA_INFOVIA",icon:"🔵",label:"Troca Infovia"},
+    {v:"EM_REFORMA",   icon:"🔧",label:"Em reforma"},
+  ];
+  const sub=_subObs();
+  sub.innerHTML="";
+  const titulo=document.createElement("div");titulo.className="dc-menu-sub-titulo";titulo.textContent="Classificar offline";sub.appendChild(titulo);
+  SUB.forEach(item=>{
+    const b=document.createElement("button");
+    b.className="dc-menu-item"+(subAtual===item.v?" sub-ativo":"");
+    b.innerHTML=`<span class="mi">${item.icon}</span> ${item.label}`;
+    b.addEventListener("click",ev=>{ev.stopPropagation();setSubEstado(id,item.v);closeAllMenus();});
+    sub.appendChild(b);
+  });
+  const sep=document.createElement("div");sep.className="dc-menu-sep";sub.appendChild(sep);
+  const limpar=document.createElement("button");limpar.className="dc-menu-item";limpar.style.color="#64748b";
+  limpar.innerHTML=`<span class="mi">✕</span> Limpar`;
+  limpar.addEventListener("click",ev=>{ev.stopPropagation();setSubEstado(id,"");closeAllMenus();});
+  sub.appendChild(limpar);
+  sub.style.display="flex";
+  // Posicionar ao lado do portal
+  requestAnimationFrame(()=>{
+    const pr=_portal().getBoundingClientRect();
+    const tr=triggerEl.getBoundingClientRect();
+    const sw=sub.offsetWidth||190, sh=sub.offsetHeight||170;
+    let left=pr.right+4; if(left+sw>window.innerWidth-8)left=pr.left-sw-4;
+    let top=tr.top;      if(top+sh>window.innerHeight-8)top=window.innerHeight-sh-8;
+    sub.style.left=left+"px"; sub.style.top=top+"px";
+  });
+}
+
+function closeAllMenus(){
+  const p=_portal(),s=_subObs();
+  if(p)p.style.display="none";
+  if(s)s.style.display="none";
+  _portalActiveId=null;
+}
+document.addEventListener("click",e=>{
+  const p=_portal(),s=_subObs();
+  if(p&&!p.contains(e.target)&&s&&!s.contains(e.target)&&!e.target.closest(".dc-menu-btn"))
+    closeAllMenus();
+});
+document.addEventListener("scroll",closeAllMenus,true);
+window.addEventListener("resize",closeAllMenus);
+function goEdit(id){
+  const ov=document.getElementById("edit-overlay");
+  document.getElementById("edit-iframe").src=`/editar/${id}?modal=1`;
+  ov.style.display="flex";
+}
+function closeEditModal(e){
+  if(e&&e.target!==document.getElementById("edit-overlay"))return;
+  document.getElementById("edit-overlay").style.display="none";
+  document.getElementById("edit-iframe").src="";
+}
+window.addEventListener("message",function(ev){
+  if(!ev.data||typeof ev.data!=="object")return;
+  const t=ev.data.type;
+  if(t==="cancel"){
+    document.getElementById("edit-overlay").style.display="none";
+    document.getElementById("edit-iframe").src="";
+  } else if(t==="saved"){
+    document.getElementById("edit-overlay").style.display="none";
+    document.getElementById("edit-iframe").src="";
+    const msg=ev.data.message||"DVR atualizado.";
+    const toast=document.createElement("div");
+    toast.textContent="✔ "+msg;
+    toast.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#7dd3fc;border:1px solid #334155;border-radius:8px;padding:9px 20px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.5);transition:opacity .3s;";
+    document.body.appendChild(toast);
+    setTimeout(()=>{toast.style.opacity="0";setTimeout(()=>toast.remove(),400);},3000);
+    setTimeout(pollStatus,400);
+  }
+});
+function openModal(title,sub){document.getElementById("modal-title").textContent=title;document.getElementById("modal-sub").textContent=sub;document.getElementById("modal-output").textContent="Aguardando resposta do servidor…";document.getElementById("modal-output").className="act-output loading";document.getElementById("act-overlay").style.display="flex";}
+function closeModal(e){if(e&&e.target!==document.getElementById("act-overlay"))return;document.getElementById("act-overlay").style.display="none";}
+function setModalOutput(text){const el=document.getElementById("modal-output");el.className="act-output";el.innerHTML=text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/(OK\b[^\n]*)/g,'<span class="ok">$1</span>').replace(/(FALHA\b[^\n]*|ERRO\b[^\n]*)/g,'<span class="fail">$1</span>');}
+async function runAction(id,acao,titulo,codigo){openModal(titulo,`DVR ${codigo}`);const data=await apiFetch(`/api/dashboard/action/${id}/${acao}`,{method:"POST"});if(data.ok)setModalOutput(data.output||"Concluído.");else setModalOutput(`ERRO: ${data.error}\n\n${data.output||""}`);setTimeout(()=>checkOne(id),1000);}
+async function confirmAction(id,acao,titulo,codigo,mensagem){if(!confirm(mensagem))return;if(acao==="desativar"){openModal(titulo,`DVR ${codigo}`);const data=await apiFetch(`/api/dashboard/action/${id}/desativar`,{method:"POST"});if(data.ok){setModalOutput(`DVR ${codigo} desativado com sucesso.\nO dispositivo foi removido do monitoramento.`);setTimeout(()=>{const card=document.querySelector(`.dvr-card[data-id="${id}"]`);if(card)card.remove();},1500);}else setModalOutput(`ERRO: ${data.error}`);return;}runAction(id,acao,titulo,codigo);}
+function tickTimers(){
+  document.querySelectorAll(".dc-offline-timer[data-since]").forEach(el=>{const card=el.closest(".dvr-card"),status=card?card.getAttribute("data-status"):"",since=el.getAttribute("data-since");if(!since)return;const dur=formatOffline(since),label=status==="PING ALTO"?"Sem acesso HTTP":status==="DESCONFIGURADO"?"Desconf.":"Offline",icone=status==="PING ALTO"?"⚠":status==="DESCONFIGURADO"?"⚙":"⏱";el.innerHTML=`<span class="timer-icon">${icone}</span><span class="timer-val">${label} há ${dur}</span>`;});
+  document.querySelectorAll(".dc-hd-timer[data-since]").forEach(el=>{const since=el.getAttribute("data-since");if(!since)return;const dur=formatOffline(since);el.innerHTML=`<span class="timer-icon">💾</span><span class="timer-val">Erro HD há ${dur}</span>`;});
+}
+setInterval(tickTimers,15000);tickTimers();
+/* ═══════════════════════════════════════════════════════
+   GRÁFICOS — Chart.js 4.4.1
+   ═══════════════════════════════════════════════════════ */
+const C_ONLINE="#22c55e",C_OFFLINE="#a855f7",C_PING="#eab308",C_DESCONF="#f97316",C_ERRHD="#ef4444",C_OUTROS="#64748b";
+
+/* ── Donut ── */
+let _donutChart=null;
+function _initDonut(){
+  const ctx=document.getElementById("dash-donut");if(!ctx)return;
+  _donutChart=new Chart(ctx,{
+    type:"doughnut",
+    data:{
+      labels:["Online","Offline","Ping Alto","Desconfigurado","Erro HD","Outros"],
+      datasets:[{data:[0,0,0,0,0,0],backgroundColor:[C_ONLINE,C_OFFLINE,C_PING,C_DESCONF,C_ERRHD,C_OUTROS],borderWidth:0,hoverOffset:4}]
+    },
+    options:{
+      cutout:"72%",responsive:false,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){const v=ctx.raw,t=ctx.chart.data.datasets[0].data.reduce((a,b)=>a+b,0);return ` ${ctx.label}: ${v} (${t>0?Math.round(v/t*100):0}%)`;}}}}
+    }
+  });
+}
+
+function _atualizarDonut(online,offline,ping,desconf,errhd){
+  const outros=Math.max(0,TOTAL-(online+offline+ping+desconf+errhd));
+  /* legenda */
+  const tot=TOTAL||1;
+  function _setLg(val,ptId,pvId){setText(val,ptId);setText(Math.round(ptId/tot*100)+"%",pvId);}
+  setText("lg-on",online); setText("lg-onp",Math.round(online/tot*100)+"%");
+  setText("lg-of",offline);setText("lg-ofp",Math.round(offline/tot*100)+"%");
+  setText("lg-pg",ping);   setText("lg-pgp",Math.round(ping/tot*100)+"%");
+  setText("lg-dc",desconf);setText("lg-dcp",Math.round(desconf/tot*100)+"%");
+  setText("lg-hd",errhd);  setText("lg-hdp",Math.round(errhd/tot*100)+"%");
+  /* % central */
+  const pctOn=tot>0?Math.round(online/tot*100):0;
+  setText("donut-pct",pctOn+"%");
+  /* chart.js */
+  if(!_donutChart)return;
+  _donutChart.data.datasets[0].data=[online,offline,ping,desconf,errhd,outros];
+  _donutChart.update("none");
+}
+
+/* ── Área histórico ── */
+let _areaChart=null,_histData=[],_activePeriod=12;
+function _initArea(){
+  const ctx=document.getElementById("dash-area");if(!ctx)return;
+  _areaChart=new Chart(ctx,{
+    type:"line",
+    data:{labels:[],datasets:[
+      {label:"Online",data:[],borderColor:C_ONLINE,backgroundColor:C_ONLINE+"28",fill:true,tension:.35,pointRadius:0,borderWidth:2},
+      {label:"Offline",data:[],borderColor:C_OFFLINE,backgroundColor:C_OFFLINE+"28",fill:true,tension:.35,pointRadius:0,borderWidth:2},
+      {label:"Ping Alto",data:[],borderColor:C_PING,backgroundColor:C_PING+"22",fill:true,tension:.35,pointRadius:0,borderWidth:1.5},
+      {label:"Desconf.",data:[],borderColor:C_DESCONF,backgroundColor:C_DESCONF+"22",fill:true,tension:.35,pointRadius:0,borderWidth:1.5},
+      {label:"Erro HD",data:[],borderColor:C_ERRHD,backgroundColor:C_ERRHD+"22",fill:true,tension:.35,pointRadius:0,borderWidth:1.5}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:false,
+      scales:{
+        x:{grid:{color:"rgba(128,128,128,.1)"},ticks:{color:"#94a3b8",font:{size:9},maxTicksLimit:8,maxRotation:0}},
+        y:{grid:{color:"rgba(128,128,128,.1)"},ticks:{color:"#94a3b8",font:{size:9},precision:0},min:0}
+      },
+      plugins:{legend:{display:false},
+               tooltip:{mode:"index",intersect:false}}
+    }
+  });
+}
+
+async function _carregarHistorico(){
+  const data=await apiFetch("/api/dashboard/action/0/historico");
+  if(!data.ok||!data.snapshots)return;
+  _histData=data.snapshots; /* array [{snapshot_em, online, offline, ping_alto, erro_hd, desconfigurado}, ...] */
+  _renderArea(_activePeriod);
+}
+
+function _renderArea(horas){
+  if(!_areaChart||!_histData.length)return;
+  const agora=Date.now();
+  const corte=new Date(agora-horas*3600*1000);
+  const filt=_histData.filter(r=>new Date(r.snapshot_em)>=corte);
+  const labels=filt.map(r=>{const d=new Date(r.snapshot_em);return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0");});
+  _areaChart.data.labels=labels;
+  _areaChart.data.datasets[0].data=filt.map(r=>r.online||0);
+  _areaChart.data.datasets[1].data=filt.map(r=>r.offline||0);
+  _areaChart.data.datasets[2].data=filt.map(r=>r.ping_alto||0);
+  _areaChart.data.datasets[3].data=filt.map(r=>r.desconfigurado||0);
+  _areaChart.data.datasets[4].data=filt.map(r=>r.erro_hd||0);
+  _areaChart.update();
+}
+
+/* tabs período */
+document.getElementById("period-tabs").addEventListener("click",function(e){
+  const btn=e.target.closest(".period-tab");if(!btn)return;
+  _activePeriod=parseInt(btn.dataset.h)||12;
+  this.querySelectorAll(".period-tab").forEach(b=>b.classList.toggle("active",b===btn));
+  _renderArea(_activePeriod);
+});
+
+/* inicializar */
+_initDonut();
+_initArea();
+_carregarHistorico();
+setInterval(_carregarHistorico,5*60*1000); /* atualiza a cada 5 min */
+
+setInterval(pollStatus,POLL_MS);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)pollStatus();});
+loadMore();pollStatus();
+const _anchor=document.getElementById("load-anchor");
+if(_anchor){new IntersectionObserver(entries=>{if(entries[0].isIntersecting)loadMore();},{rootMargin:"200px"}).observe(_anchor);}
+
+/* ── Stream HLS Mosaico ── */
+let _hlsStreams=[];   // [{sid,hls,canal,pingTimer,video}]
+let _hlsDvrId=null, _hlsCodigo=null, _hlsCanais=0;
+let _hlsAbort=null;  // AbortController para fetches /stream/start em voo
+let _printEmCurso=false;
+let _hlsTipoEq="dvr";   // dvr | speed_dome -- usado so no badge do titulo
+let _hlsPtzOk=false;   // familia ISAPI (hikvision/jfl) -> mostra o overlay PTZ
+const PTZ_FAMILIAS=["hikvision","jfl"];
+/* ── Qualidade por canal (sub = padrao 854x480; main = 1280x720, mais CPU) ──
+   _hlsQual guarda so os canais em main; zera ao abrir outro DVR. Sobrevive a
+   troca de pagina e ao print (o grid e refeito com a mesma escolha). */
+let _hlsQual={};
+const _Q_ICO_SD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10.4 9.5H8a1.3 1.3 0 0 0 0 2.6h1.2a1.3 1.3 0 0 1 0 2.6H6.6"/><path d="M13 9.5v5.2h1.5a2.6 2.6 0 0 0 0-5.2z"/></svg>';
+const _Q_ICO_HD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6.6 9.5v5.2M10.2 9.5v5.2M6.6 12.1h3.6"/><path d="M13 9.5v5.2h1.5a2.6 2.6 0 0 0 0-5.2z"/></svg>';
+const _Q_CONFIRMA_ACIMA=4;   // "Todos -> MAIN" com mais canais que isso pede confirmacao
+function _qualDe(c){return _hlsQual[c]==="main"?"main":"sub";}
+function _qPintar(q,canal){
+  var m=_qualDe(canal)==="main";
+  q.classList.toggle("is-main",m);
+  q.innerHTML=m?_Q_ICO_HD:_Q_ICO_SD;
+  q.title=m?"Canal "+canal+": mainstream HD (1280x720). Clique para voltar ao substream"
+           :"Canal "+canal+": substream SD (854x480). Clique para mainstream";
+  q.setAttribute("aria-label",q.title);
+}
+function _qTodosPintar(){
+  var box=document.getElementById("stream-qual");
+  if(!box)return;
+  var n=_hlsCanais||0, main=0;
+  for(var c=1;c<=n;c++)if(_qualDe(c)==="main")main++;
+  var bloq=_pagTrocando||_printEmCurso||!_hlsDvrId;
+  box.querySelectorAll("button").forEach(function(b){
+    var alvo=b.dataset.q;
+    b.classList.toggle("on",alvo==="main"?(n>0&&main===n):main===0);
+    b.classList.toggle("misto",alvo==="main"&&main>0&&main<n);
+    b.disabled=bloq;
+  });
+}
+/* ── Paginacao do mosaico ──────────────────────────────────────────────
+   stream_max_conexoes (config) limita as fontes simultaneas no servidor;
+   DVR acima de 16 canais abre em paginas de 16 (1/2 = 1-16, 2/2 = 17-32). */
+const _PAG_TAM=16;
+let _hlsPagina=0, _pagTrocando=false;
+function _pagTotal(){return Math.max(1,Math.ceil((_hlsCanais||1)/_PAG_TAM));}
+function _pagPintar(){
+  _qTodosPintar();
+  var box=document.getElementById("stream-pag");
+  if(!box)return;
+  var tot=_pagTotal();
+  box.style.display=tot>1?"inline-flex":"none";
+  if(tot<=1)return;
+  var ini=_hlsPagina*_PAG_TAM+1, fim=Math.min(_hlsCanais,ini+_PAG_TAM-1);
+  document.getElementById("stream-pag-lbl").textContent=(_hlsPagina+1)+"/"+tot+" · "+ini+"-"+fim;
+  var bloq=_pagTrocando||_printEmCurso;
+  document.getElementById("stream-pag-ant").disabled=bloq||_hlsPagina<=0;
+  document.getElementById("stream-pag-prox").disabled=bloq||_hlsPagina>=tot-1;
+}
+async function _streamIrPagina(p){
+  var tot=_pagTotal();
+  if(p<0||p>=tot||p===_hlsPagina||_pagTrocando||_printEmCurso||!_hlsDvrId)return;
+  _pagTrocando=true;_pagPintar();
+  var d=_hlsDvrId,c=_hlsCodigo,n=_hlsCanais;
+  // NAO aborta os /start em voo: se abortar, o servidor sobe a fonte sem o
+  // cliente saber o sid e ela segura um slot ate expirar (20s). Soltando o
+  // controller, a resposta chega, ve _hlsAbort diferente e da /stop na hora.
+  _hlsAbort=null;
+  await _hlsCleanup();
+  _hlsDvrId=d;_hlsCodigo=c;_hlsCanais=n;_hlsPagina=p;
+  _buildGrid(n,d,c);
+  _pagTrocando=false;_pagPintar();
+}
+document.addEventListener("keydown",function(e){
+  if(e.key!=="PageDown"&&e.key!=="PageUp")return;
+  if(!_streamOverlay||_streamOverlay.style.display==="none"||_pagTotal()<=1)return;
+  e.preventDefault();
+  _streamIrPagina(_hlsPagina+(e.key==="PageDown"?1:-1));
+});
+
+/* ── Tela cheia ──────────────────────────────────────────────────────────
+   _fsAlvo guarda o elemento ampliado, seja fullscreen real ou simulado. */
+var _fsAlvo=null, _fsSimulado=false;
+
+const _FS_ABRIR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+const _FS_SAIR ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3a2 2 0 0 0 2-2V3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/></svg>';
+
+function _fsReal(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+function _fsAtual(){return _fsSimulado?_fsAlvo:_fsReal();}
+function _fsPainel(){return document.querySelector(".stream-painel");}
+
+function _fsSimular(el,ligar){
+  if(ligar){el.classList.add("fs-simulado");_fsAlvo=el;_fsSimulado=true;}
+  else{if(_fsAlvo)_fsAlvo.classList.remove("fs-simulado");_fsAlvo=null;_fsSimulado=false;}
+  _fsPintarBotoes();
+}
+function _fsEntrar(el){
+  var pedir=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!pedir){_fsSimular(el,true);return;}
+  var r;
+  try{r=pedir.call(el);}catch(e){_fsSimular(el,true);return;}
+  Promise.resolve(r).then(function(){_fsAlvo=el;_fsSimulado=false;_fsPintarBotoes();})
+                    .catch(function(){_fsSimular(el,true);});
+}
+function _fsSair(){
+  if(_fsSimulado){_fsSimular(null,false);return;}
+  var sair=document.exitFullscreen||document.webkitExitFullscreen;
+  if(_fsReal()&&sair)sair.call(document);
+}
+function _fsAlternar(el){
+  if(!el)return;
+  var atual=_fsAtual();
+  if(atual===el){_fsSair();return;}
+  if(atual){
+    // trocar de alvo: o navegador so aceita um pedido de fullscreen por vez
+    if(_fsSimulado){_fsSimular(null,false);_fsEntrar(el);}
+    else{
+      var uma=function(){document.removeEventListener("fullscreenchange",uma);_fsEntrar(el);};
+      document.addEventListener("fullscreenchange",uma);
+      _fsSair();
+    }
+    return;
+  }
+  _fsEntrar(el);
+}
+function _fsPintarBotoes(){
+  var atual=_fsAtual(), bp=document.getElementById("stream-fs");
+  if(bp){
+    var on=(atual===_fsPainel());
+    bp.classList.toggle("ativo",on);
+    bp.innerHTML=(on?_FS_SAIR:_FS_ABRIR)+"<span>"+(on?"Sair":"Tela cheia")+"</span>";
+    bp.title=on?"Sair da tela cheia (Esc)":"Tela cheia do player (F)";
+  }
+  document.querySelectorAll(".cell-fs").forEach(function(b){
+    var on=(atual===b.parentNode);
+    b.innerHTML=on?_FS_SAIR:_FS_ABRIR;
+    b.title=on?"Sair da tela cheia (Esc)":"Tela cheia deste canal";
+  });
+}
+function _fsResetar(){
+  // o grid vai ser recriado (ex.: apos o print): nao deixar alvo orfao
+  var atual=_fsAtual();
+  if(atual&&atual!==_fsPainel())_fsSair();
+}
+document.addEventListener("fullscreenchange",function(){
+  if(!_fsReal()&&!_fsSimulado)_fsAlvo=null;
+  _fsPintarBotoes();
+});
+document.addEventListener("webkitfullscreenchange",function(){
+  if(!_fsReal()&&!_fsSimulado)_fsAlvo=null;
+  _fsPintarBotoes();
+});
+/* Celula: botao no canto + clique em qualquer lugar amplia.
+   Clique vindo do PTZ NAO dispara tela cheia -- senao cada seta segurada
+   jogaria o canal em tela cheia. */
+function _fsPrepararCelula(cell,canal){
+  var lbl=document.createElement("div");
+  lbl.className="cell-lbl-fs";lbl.textContent="CANAL "+canal;
+  var btn=document.createElement("div");
+  btn.className="cell-fs";btn.innerHTML=_FS_ABRIR;
+  btn.title="Tela cheia deste canal";
+  btn.addEventListener("click",function(e){e.stopPropagation();_fsAlternar(cell);});
+  cell.appendChild(lbl);cell.appendChild(btn);
+  cell.addEventListener("click",function(e){
+    if(e.target.closest&&e.target.closest(".ptz-root,.q-toggle"))return;
+    _fsAlternar(cell);
+  });
+}
+document.addEventListener("keydown",function(e){
+  if(e.key!=="f"&&e.key!=="F")return;
+  if(!_streamOverlay||_streamOverlay.style.display==="none")return;
+  var t=e.target;
+  if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+  e.preventDefault();_fsAlternar(_fsPainel());
+});
+
+/* ── PTZ ─────────────────────────────────────────────────────────────────
+   Uma instancia INDEPENDENTE por celula do mosaico: cada canal fala com o
+   seu proprio /ISAPI/PTZCtrl/channels/<canal>. Nada de id global -- os
+   elementos vivem no closure, senao 16 canais dariam 16 ids repetidos.
+
+   Enquanto o botao esta pressionado, repete um pulso "momentary": a camera
+   para sozinha ao fim de PTZ_DURACAO_MS. Se a aba morrer no meio do
+   movimento, ela nao fica girando -- por isso momentary e nao continuous. */
+const PTZ_REPETE_MS  = 300;
+const PTZ_DURACAO_MS = 700;
+let _ptzInstancias=[];   // todas as celulas com PTZ do mosaico atual
+let _ptzAberta=null;     // instancia com o painel aberto (so uma por vez)
+
+function _ptzPararTudo(){_ptzInstancias.forEach(function(i){i.parar();});}
+function _ptzFecharTudo(){_ptzInstancias.forEach(function(i){i.abrir(false);});_ptzAberta=null;}
+function _ptzResetar(){_ptzPararTudo();_ptzInstancias=[];_ptzAberta=null;}
+
+const _PTZ_LUPA ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>';
+const _PTZ_IRIS ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5 16.6 11"/><path d="M20 15.5 11.2 15.5"/><path d="M15.6 20.2 11 12.7"/><path d="M4 15.5 8.6 7.8"/><path d="M8.4 20.2 12.8 12.7"/><path d="M4.4 8.5 13.2 8.5"/></svg>';
+const _PTZ_FOCO ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="2.5"/><line x1="12" y1="2.2" x2="12" y2="4.8"/><line x1="12" y1="19.2" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="4.8" y2="12"/><line x1="19.2" y1="12" x2="21.8" y2="12"/></svg>';
+const _PTZ_ALVO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6 14 5.4h-4z" fill="currentColor" stroke="none"/><path d="M12 21.4 10 18.6h4z" fill="currentColor" stroke="none"/><path d="M2.6 12 5.4 10v4z" fill="currentColor" stroke="none"/><path d="M21.4 12 18.6 14v-4z" fill="currentColor" stroke="none"/><line x1="12" y1="6.4" x2="12" y2="8.6"/><line x1="12" y1="15.4" x2="12" y2="17.6"/><line x1="6.4" y1="12" x2="8.6" y2="12"/><line x1="15.4" y1="12" x2="17.6" y2="12"/></svg>';
+
+/* Com o PTZ aberto o video daquela celula roda colado no ao vivo: o hls.js
+   fica por padrao ~3 segmentos (3 s) atras, e o efeito do botao demorava a
+   aparecer. Aberto: alvo 1,2 s, acelera ate 1,5x para alcancar e pula para a
+   borda ao abrir. Fechado: volta ao padrao (mais folga contra travadas). */
+function _ptzVideoRapido(root,ligar){
+  var s=_hlsStreams.find(function(x){return x.cell&&x.cell.contains(root);});
+  if(!s||!s.hls)return;
+  try{
+    if(ligar){
+      if(s._latPadrao===undefined)s._latPadrao=s.hls.targetLatency;
+      s.hls.config.maxLiveSyncPlaybackRate=1.5;
+      s.hls.targetLatency=1.2;
+      var borda=s.hls.liveSyncPosition;
+      if(borda&&s.video&&borda-s.video.currentTime>1.5)s.video.currentTime=borda;
+    }else if(s._latPadrao!==undefined){
+      s.hls.config.maxLiveSyncPlaybackRate=1;
+      s.hls.targetLatency=s._latPadrao;
+    }
+  }catch(e){}
+}
+
+/* uma linha da coluna de funcoes: rotulo + botao (+) + botao (-) */
+function _ptzLinhaFunc(rot,attr,icone){
+  return '<div class="ptz-linha"><span class="ptz-rot">'+rot+'</span>'
+       + '<div class="ptz-b" '+attr+'="1" title="'+rot+' mais">'+icone+'<span class="sg">+</span></div>'
+       + '<div class="ptz-b" '+attr+'="-1" title="'+rot+' menos">'+icone+'<span class="sg">−</span></div></div>';
+}
+
+function _ptzOverlay(dvrId,canal,totalCanais){
+  var timer=null, vel=40, aberto=false, lente=null;   // lente = "iris"/"foco" em curso
+
+  var root=document.createElement("div");
+  root.className="ptz-root"+(totalCanais>4?" ptz-compacto":"");
+  root.innerHTML=
+    '<div class="ptz-box ptz-glass oculto">'
+    + '<div class="ptz-topo"><span class="ptz-tag">PTZ CAM '+canal+'</span>'
+    +   '<button class="ptz-fechar" type="button" title="Recolher">&#10005;</button></div>'
+    + '<div class="ptz-corpo">'
+    +   '<div class="ptz-pad">'
+    +     '<div class="ptz-b" data-p="-1" data-t="1"  title="Cima / esquerda">&#8598;</div>'
+    +     '<div class="ptz-b" data-p="0"  data-t="1"  title="Cima">&#8593;</div>'
+    +     '<div class="ptz-b" data-p="1"  data-t="1"  title="Cima / direita">&#8599;</div>'
+    +     '<div class="ptz-b" data-p="-1" data-t="0"  title="Esquerda">&#8592;</div>'
+    +     '<div class="ptz-b ptz-center" title="Solte o botao para parar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/></svg></div>'
+    +     '<div class="ptz-b" data-p="1"  data-t="0"  title="Direita">&#8594;</div>'
+    +     '<div class="ptz-b" data-p="-1" data-t="-1" title="Baixo / esquerda">&#8601;</div>'
+    +     '<div class="ptz-b" data-p="0"  data-t="-1" title="Baixo">&#8595;</div>'
+    +     '<div class="ptz-b" data-p="1"  data-t="-1" title="Baixo / direita">&#8600;</div>'
+    +   '</div>'
+    +   '<div class="ptz-func">'
+    +     _ptzLinhaFunc("ZOOM","data-z",_PTZ_LUPA)
+    +     _ptzLinhaFunc("ÍRIS","data-i",_PTZ_IRIS)
+    +     _ptzLinhaFunc("FOCO","data-fo",_PTZ_FOCO)
+    +   '</div>'
+    + '</div>'
+    + '<div class="ptz-vel"><div class="ptz-vel-top"><span>VELOCIDADE</span><b>40</b></div>'
+    +   '<input type="range" min="10" max="100" step="10" value="40"></div>'
+    + '<div class="ptz-status">pronto</div>'
+    + '</div>'
+    + '<div class="ptz-toggle ptz-glass" title="Controle PTZ - canal '+canal+'" role="button" tabindex="0" aria-label="Abrir controle PTZ do canal '+canal+'">'+_PTZ_ALVO+'</div>';
+
+  var box     = root.querySelector(".ptz-box"),
+      toggle  = root.querySelector(".ptz-toggle"),
+      statusE = root.querySelector(".ptz-status"),
+      velVal  = root.querySelector(".ptz-vel-top b"),
+      range   = root.querySelector(".ptz-vel input");
+
+  function status(txt,cls){statusE.textContent=txt;statusE.className="ptz-status"+(cls?" "+cls:"");}
+
+  /* O DVR leva ~0,7-1,4 s para aceitar cada comando (repassa pelo cabo
+     coaxial e so responde depois): medido no 78-B em 03/12, enquanto um GET
+     simples responde em 35 ms. Por isso:
+       - nunca 2 pulsos em voo: segurar o botao NAO empilha comandos no DVR
+         (empilhados, a camera seguia andando depois de soltar);
+       - o 0 da lente so sai depois que o +/- foi aceito (em paralelo podia
+         chegar antes e a iris ficava abrindo);
+       - o status mostra quanto o DVR levou ("ok 0,9 s"). */
+  var emVoo=null;          // Promise do comando em andamento
+  function postar(url,corpo){
+    var t0=performance.now();
+    var p=fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo)})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d||!d.ok){status("falhou","err");return;}
+        if(!timer&&!lente)status("ok "+((performance.now()-t0)/1000).toFixed(1).replace(".",",")+" s","");
+      })
+      .catch(function(){status("sem resposta","err");});
+    var marca=p.then(function(){if(emVoo===marca)emVoo=null;});
+    emVoo=marca;
+    return p;
+  }
+  /* pan / tilt / zoom: pulso momentary, a camera para sozinha */
+  function enviarPTZ(pan,tilt,zoom){
+    return postar("/stream/ptz/"+dvrId,{canal:canal,pan:pan,tilt:tilt,zoom:zoom,duracao_ms:PTZ_DURACAO_MS});
+  }
+  /* iris / foco: NAO tem momentary -- anda ate receber 0 */
+  function enviarLente(tipo,valor){
+    return postar("/stream/ptz/"+dvrId+"/lente",{canal:canal,tipo:tipo,valor:valor});
+  }
+  function parar(){
+    if(timer){clearInterval(timer);timer=null;}
+    if(lente){                                    // o 0 e' o freio da lente
+      var t=lente;lente=null;
+      (emVoo||Promise.resolve()).then(function(){enviarLente(t,0);});
+    }
+    box.querySelectorAll(".ptz-b.on").forEach(function(b){b.classList.remove("on");});
+    if(!emVoo)status("pronto","");
+  }
+  function mover(el,pan,tilt,zoom){
+    if(timer||lente)return;
+    if(el)el.classList.add("on");
+    status("movendo","mov");
+    var pulso=function(){if(!emVoo)enviarPTZ(pan*vel,tilt*vel,zoom*vel);};
+    pulso();
+    timer=setInterval(pulso,PTZ_REPETE_MS);
+  }
+  function moverLente(el,tipo,sinal){
+    if(timer||lente)return;
+    if(el)el.classList.add("on");
+    status(tipo==="iris"?"íris":"foco","mov");
+    lente=tipo;
+    enviarLente(tipo,sinal*vel);
+  }
+  function abrir(v){
+    if(v&&_ptzAberta&&_ptzAberta!==inst)_ptzAberta.abrir(false);
+    _ptzVideoRapido(root,v);
+    aberto=v;
+    box.classList.toggle("visivel",v);
+    box.classList.toggle("oculto",!v);
+    toggle.classList.toggle("aberto",v);
+    toggle.title=(v?"Recolher controle PTZ - canal ":"Controle PTZ - canal ")+canal;
+    if(!v){parar();if(_ptzAberta===inst)_ptzAberta=null;}
+    else _ptzAberta=inst;
+  }
+
+  var inst={canal:canal,parar:parar,abrir:abrir,mover:mover,
+            estaAberta:function(){return aberto;}};
+
+  toggle.addEventListener("click",function(){abrir(!aberto);});
+  root.querySelector(".ptz-fechar").addEventListener("click",function(){abrir(false);});
+  box.querySelectorAll(".ptz-b").forEach(function(b){
+    if(b.classList.contains("ptz-center"))return;
+    var d=b.dataset;
+    b.addEventListener("pointerdown",function(e){
+      e.preventDefault();
+      if(d.i!==undefined)       moverLente(b,"iris",parseInt(d.i));
+      else if(d.fo!==undefined) moverLente(b,"foco",parseInt(d.fo));
+      else                      mover(b,parseInt(d.p||0),parseInt(d.t||0),parseInt(d.z||0));
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(ev){b.addEventListener(ev,parar);});
+  });
+  range.addEventListener("input",function(){vel=parseInt(this.value);velVal.textContent=vel;});
+
+  _ptzInstancias.push(inst);
+  return root;
+}
+
+/* Teclado: age sobre o canal com o painel aberto. */
+const _PTZ_TECLAS={ArrowUp:[0,1,0],ArrowDown:[0,-1,0],ArrowLeft:[-1,0,0],ArrowRight:[1,0,0],
+                   "+":[0,0,1],"=":[0,0,1],"-":[0,0,-1]};
+document.addEventListener("keydown",function(e){
+  if(!_ptzAberta)return;
+  var k=_PTZ_TECLAS[e.key];
+  if(!k||e.repeat)return;
+  e.preventDefault();_ptzAberta.mover(null,k[0],k[1],k[2]);
+});
+document.addEventListener("keyup",function(e){if(_ptzAberta&&_PTZ_TECLAS[e.key])_ptzAberta.parar();});
+window.addEventListener("blur",function(){_ptzPararTudo();});
+/* iris/foco andam ate receber 0: garantir o freio se a aba sair de vista */
+document.addEventListener("visibilitychange",function(){if(document.hidden)_ptzPararTudo();});
+
+function _stopStream(s){
+  if(s.pingTimer)clearInterval(s.pingTimer);
+  if(s.hls){try{s.hls.destroy();}catch(e){}}
+  if(s.video){s.video.pause();s.video.src="";}
+  // Retorna promise para que _hlsCleanup possa aguardar confirmação do servidor
+  return s.sid
+    ? fetch("/stream/stop/"+s.sid,{method:"POST"}).catch(()=>{})
+    : Promise.resolve();
+}
+
+async function _hlsCleanup(){
+  // Aborta fetches /stream/start que ainda não resolveram
+  if(_hlsAbort){_hlsAbort.abort();_hlsAbort=null;}
+  const lista=_hlsStreams.splice(0);   // drena o array atomicamente
+  _hlsDvrId=null;
+  _hlsCodigo=null;
+  // Aguarda todos os /stream/stop antes de retornar — evita que novos /start
+  // cheguem ao servidor antes dos stops serem processados (causa de sessões > canais)
+  await Promise.all(lista.map(_stopStream));
+}
+
+function _cols(n){return n<=1?1:n<=4?2:n<=9?3:4;}
+
+function _buildGrid(n,dvrId,codigo){
+  const grid=document.getElementById("stream-grid");
+  _ptzResetar();          // o grid vai ser recriado: mata timers e instancias antigas
+  _fsResetar();           // e nao deixa uma celula ampliada virar alvo orfao
+  grid.innerHTML="";
+  const ini=_hlsPagina*_PAG_TAM+1, fim=Math.min(n,ini+_PAG_TAM-1), qtd=fim-ini+1;
+  const c=_cols(qtd);
+  grid.style.gridTemplateColumns=`repeat(${c},1fr)`;
+  const ctrl=new AbortController();
+  _hlsAbort=ctrl;
+  for(let i=ini;i<=fim;i++){
+    // célula do mosaico — sem gap, label como overlay absoluto
+    const cell=document.createElement("div");
+    cell.className="stream-cell";
+
+    const video=document.createElement("video");
+    video.autoplay=true;video.muted=true;video.controls=false;video.playsInline=true;
+    video.className="stream-video";
+
+    // spinner de loading (some quando o vídeo iniciar)
+    const loader=document.createElement("div");
+    loader.style.cssText="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0a0f1a;";
+    loader.innerHTML='<div style="width:22px;height:22px;border:2px solid #1e3a5f;border-top-color:#60a5fa;border-radius:50%;animation:spin .7s linear infinite;"></div>'
+                    +'<span style="color:#475569;font-size:10px;font-family:var(--mono);">Canal '+i+'</span>';
+
+    cell.appendChild(video);cell.appendChild(loader);
+    cell.dataset.canal=i;cell._vid=video;cell._load=loader;
+    // Hikvision/JFL: overlay PTZ em TODOS os canais -- cada celula controla o
+    // seu. Em camera fixa serve para ajustar lente; em dome analogica no canal,
+    // o DVR repassa o movimento por UTC/RS-485.
+    if(_hlsPtzOk)cell.appendChild(_ptzOverlay(dvrId,i,qtd));
+    // qualidade deste canal -- fica a esquerda da seta PTZ (ou no lugar dela)
+    const q=document.createElement("div");
+    q.className="q-toggle ptz-glass"+(_hlsPtzOk?" q-com-ptz":"")+(qtd>4?" q-compacto":"");
+    q.setAttribute("role","button");q.tabIndex=0;
+    _qPintar(q,i);
+    q.addEventListener("click",function(e){e.stopPropagation();_canalTrocarQual(cell);});
+    q.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();_canalTrocarQual(cell);}});
+    cell._q=q;cell.appendChild(q);
+    _fsPrepararCelula(cell,i);   // clique amplia este canal
+    grid.appendChild(cell);
+    _canalIniciar(cell,dvrId,ctrl);
+  }
+  _qTodosPintar();
+}
+
+/* Sobe o HLS de UMA celula na qualidade escolhida. cell._gen invalida respostas
+   antigas: se o canal trocou de qualidade (ou o grid foi refeito) enquanto o
+   /start estava em voo, a resposta velha so da /stop no sid dela. */
+function _canalIniciar(cell,dvrId,ctrl){
+  var canal=+cell.dataset.canal, vid=cell._vid, load=cell._load, qual=_qualDe(canal);
+  var gen=cell._gen=(cell._gen||0)+1;
+  function vivo(){return _hlsAbort===ctrl&&cell._gen===gen;}
+  load.style.display="flex";
+  load.innerHTML='<div style="width:22px;height:22px;border:2px solid #1e3a5f;border-top-color:#60a5fa;border-radius:50%;animation:spin .7s linear infinite;"></div>'
+                +'<span style="color:#475569;font-size:10px;font-family:var(--mono);">Canal '+canal+(qual==="main"?' · main':'')+'</span>';
+  // 429 limite_conexoes / 503 iniciando: slot ainda nao liberado -> tenta de novo
+  function _start(tent){
+    return fetch("/stream/start/"+dvrId+"?canal="+canal+(qual==="main"?"&stream=main":""),{method:"POST",signal:ctrl.signal})
+      .then(function(r){return r.json();})
+      .then(function(r){
+        if(!r.ok&&(r.error==="limite_conexoes"||r.error==="iniciando")&&tent<5&&vivo()){
+          return new Promise(function(ok){setTimeout(ok,1500);}).then(function(){return _start(tent+1);});
+        }
+        return r;
+      });
+  }
+  return _start(0)
+    .then(function(r){
+      if(!vivo()){
+        if(r&&r.sid)fetch("/stream/stop/"+r.sid,{method:"POST"}).catch(()=>{});
+        return;
+      }
+      if(!r.ok||!r.sid){
+        load.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+                      +'<span style="color:#f87171;font-size:10px;font-family:var(--mono);">Indisponível'+(qual==="main"?' (main)':'')+'</span>';
+        return;
+      }
+      var hls=new Hls({lowLatencyMode:true,backBufferLength:0,maxBufferLength:4});
+      hls.loadSource(r.playlist);
+      hls.attachMedia(vid);
+      // esconde loader assim que o vídeo começa a tocar
+      vid.addEventListener("playing",function(){if(cell._gen===gen)load.style.display="none";},{once:true});
+      var ping=setInterval(function(){
+        fetch("/stream/ping/"+r.sid,{method:"POST"})
+          .then(function(res){return res.json();})
+          .then(function(d){if(!d.ok)clearInterval(ping);})
+          .catch(function(){});
+      },10000);
+      _hlsStreams.push({sid:r.sid,hls:hls,canal:canal,video:vid,pingTimer:ping,cell:cell});
+    }).catch(function(e){
+      if(e.name!=="AbortError"&&cell._gen===gen){
+        load.innerHTML='<span style="color:#f87171;font-size:10px;font-family:var(--mono);">Erro</span>';
+      }
+    });
+}
+
+/* Troca SUB <-> MAIN de um canal: para o HLS dele (libera o slot no servidor)
+   e sobe de novo na outra qualidade. Os outros canais nao sao tocados. */
+async function _canalTrocarQual(cell){
+  if(_printEmCurso||_pagTrocando||!_hlsDvrId||!_hlsAbort)return;
+  var q=cell._q;
+  if(q.classList.contains("carregando"))return;
+  var canal=+cell.dataset.canal, ctrl=_hlsAbort, dvrId=_hlsDvrId;
+  if(_qualDe(canal)==="main")delete _hlsQual[canal]; else _hlsQual[canal]="main";
+  _qPintar(q,canal);_qTodosPintar();
+  q.classList.add("carregando");
+  cell._gen=(cell._gen||0)+1;   // descarta /start em voo deste canal
+  var velhos=_hlsStreams.filter(function(s){return s.cell===cell;});
+  _hlsStreams=_hlsStreams.filter(function(s){return s.cell!==cell;});
+  try{
+    await Promise.all(velhos.map(_stopStream));
+    if(_hlsAbort===ctrl)await _canalIniciar(cell,dvrId,ctrl);
+  }finally{q.classList.remove("carregando");}
+}
+
+/* "Todos": aplica a qualidade a todos os canais do DVR (todas as paginas) e
+   refaz o grid, igual a troca de pagina. MAIN em muitos canais pesa na CPU do
+   servidor (um ffmpeg 1280x720 por canal) -> pede confirmacao. */
+async function _qualTodos(qual){
+  if(_printEmCurso||_pagTrocando||!_hlsDvrId)return;
+  var n=_hlsCanais, ini=_hlsPagina*_PAG_TAM+1, qtd=Math.min(n,ini+_PAG_TAM-1)-ini+1;
+  var muda=false;
+  for(var c=1;c<=n;c++)if(_qualDe(c)!==qual){muda=true;break;}
+  if(!muda)return;
+  if(qual==="main"&&qtd>_Q_CONFIRMA_ACIMA&&
+     !confirm("Abrir "+qtd+" canais em mainstream (1280x720)?\n\nCada canal usa um ffmpeg mais pesado no servidor."))return;
+  _hlsQual={};
+  if(qual==="main")for(var k=1;k<=n;k++)_hlsQual[k]="main";
+  _pagTrocando=true;_pagPintar();
+  var d=_hlsDvrId,cod=_hlsCodigo;
+  _hlsAbort=null;   // mesmo motivo da paginacao: nao abortar /start em voo
+  await _hlsCleanup();
+  _hlsDvrId=d;_hlsCodigo=cod;_hlsCanais=n;
+  _buildGrid(n,d,cod);
+  _pagTrocando=false;_pagPintar();
+}
+
+/* ── Print nativo para o histórico ──
+   O HLS é substream transcodificado em 854x480; um print tirado dele nasceria
+   nessa resolução. O endpoint /stream/print lê o mainstream direto no servidor,
+   sem escala, e grava um arquivo por canal em print_antigo.
+   O HLS é encerrado antes (limite de streams simultâneos do gravador) e o grid
+   é reconstruído ao terminar. */
+const _PRINT_ICON='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+const _PRINT_SPIN='<span style="width:12px;height:12px;border:2px solid rgba(96,165,250,.3);border-top-color:#60a5fa;border-radius:50%;display:inline-block;animation:spin .7s linear infinite;"></span>';
+const _PRINT_OK='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+const _PRINT_ERR='<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+const _PRINT_BASE="border-radius:6px;font-size:11px;padding:4px 9px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1;transition:background .15s;";
+const _PRINT_CSS_IDLE=_PRINT_BASE+"background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.35);color:#60a5fa;";
+const _PRINT_CSS_BUSY=_PRINT_BASE+"background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);color:#60a5fa;opacity:.75;cursor:wait;";
+const _PRINT_CSS_OK  =_PRINT_BASE+"background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.35);color:#34d399;cursor:default;";
+const _PRINT_CSS_WARN=_PRINT_BASE+"background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35);color:#fbbf24;cursor:default;";
+const _PRINT_CSS_ERR =_PRINT_BASE+"background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35);color:#f87171;cursor:default;";
+
+function _printEstado(css,html,titulo){
+  var b=document.getElementById("stream-print");
+  if(!b)return;
+  b.style.cssText=css;
+  b.innerHTML=html;
+  b.title=titulo;
+  b.setAttribute("aria-label",titulo);
+}
+
+async function salvarPrintHistorico(){
+  if(_printEmCurso)return;
+  var dvrId=_hlsDvrId, codigo=_hlsCodigo, canais=_hlsCanais;
+  if(!dvrId)return;
+  _printEmCurso=true;_pagPintar();
+  _printEstado(_PRINT_CSS_BUSY,_PRINT_SPIN+"Capturando "+canais+" canal(is)","Captura em andamento");
+  /* Pausa o HLS para liberar os slots de stream do gravador */
+  await _hlsCleanup();
+  try{
+    var r=await fetch("/stream/print/"+dvrId,{method:"POST"});
+    var d=await r.json();
+    var n=(d.salvos||[]).length, tot=d.total_canais||canais;
+    if(d.ok&&n>=tot){
+      _printEstado(_PRINT_CSS_OK,_PRINT_OK+"Mosaico salvo","Mosaico de "+n+" canais salvo no histórico");
+    }else if(d.ok&&n>0){
+      _printEstado(_PRINT_CSS_WARN,_PRINT_ERR+"Mosaico "+n+"/"+tot,
+        "Mosaico salvo, mas "+(tot-n)+" canal(is) não responderam");
+    }else{
+      var m=d.error==="sem_permissao"?"Sem permissão":d.error==="nenhum_canal"?"Nenhum canal":"Falhou";
+      _printEstado(_PRINT_CSS_ERR,_PRINT_ERR+m,"Não foi possível salvar o print");
+    }
+  }catch(e){
+    _printEstado(_PRINT_CSS_ERR,_PRINT_ERR+"Erro","Falha de rede ao salvar o print");
+  }
+  _printEmCurso=false;_pagPintar();
+  /* Religa o grid ao vivo e devolve o botão ao estado normal após 4s */
+  if(_streamOverlay&&_streamOverlay.style.display!=="none"){
+    _hlsDvrId=dvrId;_hlsCodigo=codigo;_hlsCanais=canais;
+    _buildGrid(canais,dvrId,codigo);
+  }
+  setTimeout(function(){
+    if(!_printEmCurso)_printEstado(_PRINT_CSS_IDLE,_PRINT_ICON,"Salvar print de todos os canais no histórico");
+  },4000);
+}
+
+var _streamOverlay=null;
+async function openStream(dvrId,codigo,canais,tipoEq,tipoStream){
+  await _hlsCleanup();
+  _hlsDvrId=dvrId;_hlsCodigo=codigo;_hlsCanais=canais;
+  _hlsPagina=0;_pagTrocando=false;
+  _hlsQual={};            // DVR novo sempre abre em substream
+  _hlsTipoEq=(tipoEq||"dvr").toLowerCase();
+  _hlsPtzOk=PTZ_FAMILIAS.indexOf((tipoStream||"").toLowerCase())>=0;
+  if(!_streamOverlay){
+    _streamOverlay=document.createElement("div");
+    // backdrop semitransparente centraliza o painel modal
+    _streamOverlay.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.80);z-index:9000;display:flex;align-items:center;justify-content:center;";
+    // painel — 70% da largura/altura da viewport
+    var panel=document.createElement("div");
+    panel.className="stream-painel";
+    // barra de titulo + fechar
+    var bar=document.createElement("div");
+    bar.id="stream-bar";
+    bar.style.cssText="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#0a0f1a;flex-shrink:0;border-bottom:1px solid rgba(255,255,255,.06);";
+    var title=document.createElement("span");
+    title.id="stream-title";
+    title.style.cssText="font-size:12px;font-weight:700;color:#94a3b8;font-family:var(--mono);letter-spacing:.04em;";
+    // grupo de acoes a direita da barra
+    var acts=document.createElement("div");
+    acts.style.cssText="display:flex;align-items:center;gap:8px;";
+    // qualidade de todos os canais (cada canal tambem troca sozinho no icone da celula)
+    var qt=document.createElement("div");
+    qt.id="stream-qual";qt.className="q-todos";qt.title="Qualidade de todos os canais";
+    qt.innerHTML='<span class="rot">TODOS</span>'
+                +'<button type="button" data-q="sub" title="Todos os canais em substream (854x480)">SUB</button>'
+                +'<button type="button" data-q="main" title="Todos os canais em mainstream (1280x720)">MAIN</button>';
+    qt.querySelectorAll("button").forEach(function(b){b.onclick=function(){_qualTodos(b.dataset.q);};});
+    acts.appendChild(qt);
+    // paginacao 16 em 16 (so aparece em DVR > 16 canais)
+    var pag=document.createElement("div");
+    pag.id="stream-pag";pag.className="stream-pag";pag.style.display="none";
+    pag.innerHTML='<button type="button" id="stream-pag-ant" class="stream-pag-btn" title="Canais anteriores (PageUp)" aria-label="Canais anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>'
+                 +'<span id="stream-pag-lbl" class="stream-pag-lbl"></span>'
+                 +'<button type="button" id="stream-pag-prox" class="stream-pag-btn" title="Próximos canais (PageDown)" aria-label="Próximos canais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>';
+    pag.querySelector("#stream-pag-ant").onclick=function(){_streamIrPagina(_hlsPagina-1);};
+    pag.querySelector("#stream-pag-prox").onclick=function(){_streamIrPagina(_hlsPagina+1);};
+    acts.appendChild(pag);
+    // tela cheia do player inteiro
+    var bfs=document.createElement("button");
+    bfs.id="stream-fs";bfs.type="button";bfs.className="stream-fs-btn";
+    bfs.setAttribute("aria-label","Tela cheia do player");
+    bfs.onclick=function(){_fsAlternar(_fsPainel());};
+    acts.appendChild(bfs);
+    // botao de print — so admin; captura mainstream nativo para o historico
+    if(PRINT_PERMITIDO){
+      var bprint=document.createElement("button");
+      bprint.id="stream-print";
+      bprint.type="button";
+      bprint.title="Salvar print de todos os canais no histórico";
+      bprint.setAttribute("aria-label","Salvar print de todos os canais no histórico");
+      bprint.onclick=salvarPrintHistorico;
+      bprint.style.cssText=_PRINT_CSS_IDLE;
+      bprint.innerHTML=_PRINT_ICON;
+      acts.appendChild(bprint);
+    }
+    var btn=document.createElement("button");
+    btn.textContent="✕ Fechar";
+    btn.onclick=closeStream;
+    btn.style.cssText="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#94a3b8;font-size:11px;padding:4px 10px;cursor:pointer;transition:background .15s;";
+    btn.onmouseenter=function(){this.style.background="rgba(255,255,255,.14)";};
+    btn.onmouseleave=function(){this.style.background="rgba(255,255,255,.07)";};
+    acts.appendChild(btn);
+    bar.appendChild(title);bar.appendChild(acts);
+    // area do grid
+    var wrap=document.createElement("div");
+    wrap.id="stream-wrap";
+    wrap.className="stream-wrap";
+    // grid filho — _buildGrid usa getElementById("stream-grid")
+    var sg=document.createElement("div");
+    sg.id="stream-grid";
+    sg.className="stream-grid";
+    wrap.appendChild(sg);
+    panel.appendChild(bar);panel.appendChild(wrap);
+    _streamOverlay.appendChild(panel);
+    document.body.appendChild(_streamOverlay);
+  }
+  var t=document.getElementById("stream-title");
+  if(t){
+    t.textContent=codigo;
+    if(_hlsTipoEq==="speed_dome"){
+      var bd=document.createElement("span");
+      bd.className="stream-badge-ptz";bd.textContent="PTZ";
+      t.appendChild(bd);
+    }
+  }
+  _printEmCurso=false;
+  _printEstado(_PRINT_CSS_IDLE,_PRINT_ICON,"Salvar print de todos os canais no histórico");
+  _streamOverlay.style.display="flex";
+  _fsPintarBotoes();
+  _pagPintar();
+  _buildGrid(canais,dvrId,codigo);
+}
+async function closeStream(){
+  _fsSair();              // nao deixar o browser em tela cheia num modal escondido
+  _ptzResetar();
+  await _hlsCleanup();
+  if(_streamOverlay)_streamOverlay.style.display="none";
+}
+window.addEventListener("beforeunload",function(){
+  _hlsStreams.forEach(function(s){
+    if(s.sid)navigator.sendBeacon("/stream/stop/"+s.sid);
+  });
+});
+</script>
+{% endblock %}
+</body>
+</html>

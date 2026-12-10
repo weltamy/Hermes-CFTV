@@ -1,0 +1,97 @@
+{
+ "codigo": "482",
+ "funcao": "verificar_datetime",
+ "agora": "2026-10-29T08:16:08.228450",
+ "dvr_raw": {
+  "codigo_original": "482",
+  "ip": "10.99.10.132",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DS-7204HGHI-K1/CVBS",
+  "canais": 4,
+  "tipo_stream": "hikvision",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:15:51",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "hikvision",
+  "modelo_detectado": "DS-7204HGHI-K1/CVBS",
+  "canais_detectados": 4,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 482",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 401,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:16:08 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "138",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=99",
+    "WWW-Authenticate": "Digest realm=\"5e7117c5e109da8b9329fd8a\", domain=\"::\", qop=\"auth\", nonce=\"d4a6d358af141197b3a122591da66aa6:1793261768448\", opaque=\"\", algorithm=\"MD5\", stale=\"FALSE\""
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+Cjx1c2VyQ2hlY2s+CjxzdGF0dXNWYWx1ZT40MDE8L3N0YXR1c1ZhbHVlPgo8c3RhdHVzU3RyaW5nPlVuYXV0aG9yaXplZDwvc3RhdHVzU3RyaW5nPgo8L3VzZXJDaGVjaz4K",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:16:08 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "685",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=97"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxEZXZpY2VJbmZvIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8ZGV2aWNlTmFtZT5VTklEQURFIC0gNDgyPC9kZXZpY2VOYW1lPgo8ZGV2aWNlSUQ+NjMyNDI3MjMtOTNmZC1hZWM3LTI3ZjktYTY1OGY0ZDlmNmEyPC9kZXZpY2VJRD4KPG1vZGVsPkRTLTcyMDRIR0hJLUsxL0NWQlM8L21vZGVsPgo8c2VyaWFsTnVtYmVyPkRTLTcyMDRIR0hJLUsxL0NWQlMwNDIwMjEwNTA1Q0NXUkYwMTI2NzQ0M1dDVlU8L3NlcmlhbE51bWJlcj4KPG1hY0FkZHJlc3M+MDA6MDA6NWU6MDA6NTM6MDY8L21hY0FkZHJlc3M+CjxmaXJtd2FyZVZlcnNpb24+VjQuMzAuMjAxPC9maXJtd2FyZVZlcnNpb24+CjxmaXJtd2FyZVJlbGVhc2VkRGF0ZT5idWlsZCAyMDA4MTU8L2Zpcm13YXJlUmVsZWFzZWREYXRlPgo8ZW5jb2RlclZlcnNpb24+VjUuMDwvZW5jb2RlclZlcnNpb24+CjxlbmNvZGVyUmVsZWFzZWREYXRlPmJ1aWxkIDIwMDcyMTwvZW5jb2RlclJlbGVhc2VkRGF0ZT4KPGRldmljZVR5cGU+SVBDPC9kZXZpY2VUeXBlPgo8dGVsZWNvbnRyb2xJRD4yNTU8L3RlbGVjb250cm9sSUQ+CjxoYXJkd2FyZVZlcnNpb24+MHhlOTcwMDwvaGFyZHdhcmVWZXJzaW9uPgo8L0RldmljZUluZm8+Cg==",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/time",
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:16:08 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "225",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=96"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxUaW1lIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8dGltZU1vZGU+TlRQPC90aW1lTW9kZT4KPGxvY2FsVGltZT4yMDI2LTEwLTI5VDA4OjE2OjA4LTA0OjAwPC9sb2NhbFRpbWU+Cjx0aW1lWm9uZT5DU1QrNDowMDowMDwvdGltZVpvbmU+CjwvVGltZT4K",
+   "encoding": "UTF-8"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.10.132",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  VERIFICACAO DATA/HORA  |  482  |  10.99.10.132\n──────────────────────────────────────────────────────────────\n  Modelo  : DS-7204HGHI-K1/CVBS\n  Tipo    : hikvision\n  Horario local: 2026-10-29 08:16:08\n  Auth OK ('sen*****')\n\n  Horario DVR   : 2026-10-29 08:16:08\n  Horario local : 2026-10-29 08:16:08\n  Diferenca     : 0s\n  Status        : OK  Relogio sincronizado (diff=0s)\n  Timezone      : CST+4:00:00\n\n",
+ "retorno": "None"
+}

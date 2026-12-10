@@ -1,0 +1,107 @@
+{% extends 'relatorios/base_rel.html' %}
+{% block page_title %}Câmeras Inoperantes{% endblock %}
+{% block page_path %}Relatórios / Câmeras{% endblock %}
+{% block export_btn %}<a href="/relatorios/exportar/cameras" class="btn btn-ghost btn-sm" style="gap:4px;">📥 Excel</a>{% endblock %}
+
+{% block rel_content %}
+<!-- KPIs -->
+<div class="kpi-row">
+  <div class="kpi c-red"><div class="kpi-num">{{ rows_cam|length }}</div><div class="kpi-lbl">DVRs com falha</div></div>
+  <div class="kpi c-red"><div class="kpi-num">{{ rows_cam|sum(attribute='cameras_sem_sinal') }}</div><div class="kpi-lbl">Câmeras inoperantes</div></div>
+  <div class="kpi c-warn"><div class="kpi-num">{{ zona_cam|length }}</div><div class="kpi-lbl">Zonas afetadas</div></div>
+  <div class="kpi c-blue"><div class="kpi-num">{{ historico|length }}</div><div class="kpi-lbl">Ocorrências 72h</div></div>
+</div>
+
+<!-- Cameras inoperantes atuais -->
+<div class="rel-card">
+  <div class="rel-card-head">📷 Câmeras inoperantes agora
+    <span class="rel-card-sub">ordenado por prioridade</span>
+  </div>
+  {% if rows_cam %}
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead><tr><th>Código</th><th>Local</th><th>Zona</th><th>Status DVR</th><th>Canais</th><th>Sem sinal</th><th>% OK</th><th>Desconfigur.</th><th>Verificado</th></tr></thead>
+      <tbody>
+        {% for r in rows_cam %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td>{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td>
+            {% if r.status == 'ONLINE' %}<span class="sb sb-online">ONLINE</span>
+            {% elif r.status == 'ERRO DE HD' %}<span class="sb sb-erro">ERRO HD</span>
+            {% else %}<span class="sb sb-warn">{{ r.status }}</span>{% endif %}
+          </td>
+          <td>{{ r.canais_total }}</td>
+          <td style="color:var(--danger);font-weight:700">{{ r.cameras_sem_sinal }}</td>
+          <td>
+            <span class="bar-wrap"><span class="bar-fill {% if r.pct_ok < 50 %}danger{% elif r.pct_ok < 80 %}warn{% endif %}"
+              style="width:{{ r.pct_ok }}%"></span></span>
+            <span style="margin-left:5px;font-size:11px">{{ r.pct_ok }}%</span>
+          </td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--warn)">
+            {{ r.canais_desconfig or '—' }}</td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">
+            {{ (r.verificado_em or '')[:16] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rel-empty">✅ Nenhuma câmera inoperante detectada.</div>
+  {% endif %}
+</div>
+
+<!-- Resumo por zona -->
+{% if zona_cam %}
+<div class="rel-card">
+  <div class="rel-card-head">📊 Resumo por zona</div>
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead><tr><th>Zona</th><th>DVRs com falha</th><th>Total câmeras inoperantes</th></tr></thead>
+      <tbody>
+        {% for z in zona_cam %}
+        <tr>
+          <td><span class="zona-tag">{{ z.zona }}</span></td>
+          <td style="font-weight:600">{{ z.dvrs_com_falha }}</td>
+          <td style="color:var(--danger);font-weight:700">{{ z.total_cameras_falha }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Historico 72h -->
+<div class="rel-card">
+  <div class="rel-card-head">🕐 Ocorrências fechadas — últimas 72h</div>
+  {% if historico %}
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead><tr><th>Código</th><th>Local</th><th>Zona</th><th>Canal</th><th>Início</th><th>Duração</th><th>Atendimento</th></tr></thead>
+      <tbody>
+        {% for h in historico %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ h.codigo }}</td>
+          <td>{{ h.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ h.zona or '—' }}</span></td>
+          <td style="font-family:var(--mono)">{{ h.canal if h.canal else '—' }}</td>
+          <td style="font-family:var(--mono);font-size:11px">{{ (h.dt_inicio or '')[:16] }}</td>
+          <td style="font-weight:600">{{ '%.1f'|format(h.duracao_horas or 0) }}h</td>
+          <td>
+            {% if h.status_atend == 'concluido' %}<span class="sb sb-conc">✓ Concluído</span>
+            {% elif h.status_atend == 'programado' %}<span class="sb sb-prog">Programado</span>
+            {% else %}<span class="sb sb-pend">Pendente</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rel-empty">Nenhuma ocorrência fechada nas últimas 72h.</div>
+  {% endif %}
+</div>
+{% endblock %}

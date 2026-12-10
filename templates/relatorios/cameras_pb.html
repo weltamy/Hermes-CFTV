@@ -1,0 +1,336 @@
+{% extends 'relatorios/base_rel.html' %}
+{% block page_title %}Câmeras P/B{% endblock %}
+{% block page_path %}Relatórios / Câmeras e Gravação / Câmeras P/B{% endblock %}
+
+{% block rel_content %}
+{# Pagina exclusiva das cameras preto e branco (app/pb_auto.py). Um card por canal;
+   marcar interno/externo grava na hora (relatorios.pb_ambiente), sem recarregar. #}
+<style>
+.pbp-crumb{font-size:12px;color:var(--text3);margin-bottom:6px}.pbp-crumb a{color:var(--accent);text-decoration:none}
+.pbp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.pbp-head h2{font-size:20px;margin:0}.pbp-sub{color:var(--text2);font-size:12px;margin-top:3px}
+.pbp-btn{border:1px solid var(--border2);background:var(--surface);color:var(--text);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:12px;font-family:inherit}
+.pbp-btn.p{border-color:var(--purple-md);color:var(--purple)}.pbp-btn.p:hover{background:var(--purple-lt)}
+.pbp-btn[disabled]{opacity:.6;cursor:default}
+.pbp-st{font-size:11px;color:var(--text2);margin-right:6px;white-space:nowrap}
+.pbp-pbar{display:inline-block;width:90px;height:6px;background:var(--surface2);border-radius:3px;vertical-align:middle;margin-left:6px;overflow:hidden}
+.pbp-pbar i{display:block;height:100%;width:0;background:var(--purple)}
+.pbp-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+.pbp-tab{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text);box-shadow:var(--shadow)}
+.pbp-tab .n{font-size:22px;font-weight:700}.pbp-tab .l{font-size:11px;color:var(--text2)}.pbp-tab .d{font-size:10px;color:var(--text3);margin-top:2px}
+.pbp-tab.on{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple-md)}
+.pbp-tab.rev .n{color:var(--warn)}.pbp-tab.bar .n{color:var(--danger)}.pbp-tab.int .n{color:var(--success)}.pbp-tab.man .n{color:var(--purple)}
+.pbp-tools{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.pbp-tools input[type=text]{border:1px solid var(--border2);border-radius:6px;padding:6px 10px;width:220px;font-family:inherit;background:var(--surface);color:var(--text)}
+.pbp-tools select{border:1px solid var(--border2);border-radius:6px;padding:5px 8px;font-family:inherit;background:var(--surface);color:var(--text)}
+.pbp-tools .sp{flex:1}.pbp-hint{font-size:11px;color:var(--text3)}
+.pbp-kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--surface)}
+.pbp-seg{display:inline-flex;border:1px solid var(--border2);border-radius:6px;overflow:hidden}
+.pbp-seg button{border:0;background:var(--surface);color:var(--text);padding:5px 10px;cursor:pointer;font-family:inherit;font-size:12px}
+.pbp-seg button.on{background:var(--purple-lt);color:var(--purple);font-weight:600}
+.pbp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w,250px),1fr));gap:12px}
+.pbp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden;box-shadow:var(--shadow);position:relative;transition:opacity .25s,transform .25s}
+.pbp-card.sel{outline:2px solid var(--purple)}
+.pbp-card.saindo{opacity:0;transform:scale(.96)}
+.pbp-img{position:relative;aspect-ratio:16/10;background:#222;cursor:zoom-in}
+.pbp-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pbp-tag{position:absolute;top:6px;left:6px;background:rgba(17,24,39,.78);color:#fff;font-family:var(--mono);font-size:12px;font-weight:700;padding:2px 7px;border-radius:5px}
+.pbp-bdg{position:absolute;top:6px;right:6px;display:flex;gap:4px}
+.pbp-bdg span{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;color:#fff}
+.pbp-b-barra{background:var(--danger)}.pbp-b-novo{background:var(--purple)}.pbp-b-dias{background:rgba(17,24,39,.7)}
+.pbp-ck{position:absolute;bottom:6px;left:6px;width:18px;height:18px;accent-color:var(--purple);opacity:0;cursor:pointer}
+.pbp-card:hover .pbp-ck,.pbp-card.sel .pbp-ck,.selmode .pbp-ck{opacity:1}
+.pbp-info{padding:8px 10px 10px}
+.pbp-loc{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbp-zona{font-size:10px;color:var(--text3)}
+.pbp-ia{margin:8px 0;font-size:10px;color:var(--text2)}
+.pbp-trk{position:relative;height:6px;border-radius:3px;margin:3px 0}
+.pbp-crt{position:absolute;top:-3px;width:2px;height:12px;background:var(--text2)}
+.pbp-dot{position:absolute;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--text);border:2px solid var(--surface);margin-left:-6px;box-shadow:0 0 0 1px var(--text2)}
+.pbp-ext{display:flex;justify-content:space-between;color:var(--text3)}
+.pbp-est{font-size:11px;margin-bottom:6px}
+.pbp-est b.c{color:var(--danger)}.pbp-est b.i{color:var(--success)}
+.pbp-acts{display:flex;gap:4px}
+.pbp-acts button{flex:1;border:1px solid var(--border2);background:var(--surface);color:var(--text);border-radius:6px;padding:5px 0;cursor:pointer;font-size:12px;font-family:inherit}
+.pbp-acts button.on-i{background:var(--success-lt);border-color:var(--success);color:var(--success);font-weight:600}
+.pbp-acts button.on-e{background:var(--danger-lt);border-color:var(--danger);color:var(--danger);font-weight:600}
+.pbp-acts button[disabled]{opacity:.4;cursor:not-allowed}
+.pbp-vazio{grid-column:1/-1;text-align:center;color:var(--text3);padding:40px}
+.pbp-bulk{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(140px);background:#111827;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s;z-index:40}
+.pbp-bulk.on{transform:translateX(-50%)}
+.pbp-bulk button{border:0;border-radius:6px;padding:6px 12px;cursor:pointer;font-family:inherit;font-size:12px}
+.pbp-toast{position:fixed;right:18px;bottom:18px;background:#111827;color:#fff;border-radius:10px;padding:10px 14px;display:none;gap:12px;align-items:center;z-index:60}
+.pbp-toast a{color:#c4b5fd;cursor:pointer;font-weight:600}
+.pbp-toast.erro{background:var(--danger)}
+#pbp-rev{display:none;position:fixed;inset:0;background:rgba(10,12,16,.92);z-index:50;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+#pbp-rev img{max-width:80vw;max-height:68vh;border-radius:10px}
+#pbp-rev .top{font-size:14px}#pbp-rev .top b{font-family:var(--mono);font-size:18px}
+#pbp-rev .pbp-acts{width:460px}#pbp-rev .pbp-acts button{padding:10px 0;font-size:14px;background:#1f2937;color:#fff;border-color:#374151}
+#pbp-rev .pbp-acts button.on-i{background:#14532d;border-color:#22c55e;color:#bbf7d0}
+#pbp-rev .pbp-acts button.on-e{background:#7f1d1d;border-color:#f87171;color:#fecaca}
+#pbp-rev .nav{position:absolute;top:50%;font-size:40px;cursor:pointer;opacity:.6;user-select:none}#pbp-rev .nav:hover{opacity:1}
+#pbp-rev .x{position:absolute;top:14px;right:22px;font-size:26px;cursor:pointer}
+#pbp-rev .k{font-size:11px;color:#9ca3af}#pbp-rev .pbp-kbd{background:#1f2937;color:#e5e7eb;border-color:#374151}
+#pbp-rev .pbp-est{color:#e5e7eb}
+@media (max-width:900px){.pbp-tabs{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<div class="pbp-crumb"><a href="{{ url_for('relatorios.cameras_gravacao') }}">← Câmeras e Gravação</a></div>
+<div class="pbp-head">
+  <div><h2>🌗 Câmeras preto e branco</h2>
+    <div class="pbp-sub">
+      {% if pb_ultima %}Última varredura {{ pb_ultima[8:10] }}/{{ pb_ultima[5:7] }} {{ pb_ultima[11:16] }}{% else %}Nenhuma varredura ainda{% endif %}
+      · diária às {{ '%02d'|format(pb_hora) }}h · interno = sala fechada/escura, IR ligado é normal e não conta</div></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span class="pbp-st" id="pbp-st" style="display:none"></span>
+    <button type="button" class="pbp-btn" id="pbp-revbtn">▶ Modo revisão</button>
+    {% if pb_canais %}
+      {% if pb_na_janela %}
+      <button type="button" class="pbp-btn p" id="pbp-rechk"
+        title="Captura de novo só os canais P/B que contam (não os internos). Use depois de corrigir a câmera.">🔄 Rechecar só os P/B ({{ pb_canais }})</button>
+      {% else %}
+      <button type="button" class="pbp-btn p" disabled title="À noite o IR é normal: a checagem só roda entre 8h e 16h">🔄 Rechecar · só 8h-16h</button>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="pbp-tabs">
+  <button type="button" class="pbp-tab rev on" data-t="revisar"><div class="n" id="pbp-n-revisar"></div><div class="l">A revisar</div><div class="d">contam, sem barra e sem correção manual</div></button>
+  <button type="button" class="pbp-tab bar" data-t="barra"><div class="n" id="pbp-n-barra"></div><div class="l">Com barra lateral</div><div class="d">sempre contam — reiniciar / TVI</div></button>
+  <button type="button" class="pbp-tab" data-t="conta"><div class="n" id="pbp-n-conta"></div><div class="l">Contam como defeito</div><div class="d">o que aparece no Monitoramento</div></button>
+  <button type="button" class="pbp-tab int" data-t="interno"><div class="n" id="pbp-n-interno"></div><div class="l">Internos (fora da conta)</div><div class="d">automático + correções manuais</div></button>
+  <button type="button" class="pbp-tab man" data-t="manual"><div class="n" id="pbp-n-manual"></div><div class="l">Corrigidos à mão</div><div class="d">valem nas próximas varreduras</div></button>
+</div>
+
+<div class="pbp-tools">
+  <input type="text" id="pbp-busca" placeholder="Código, local ou zona…">
+  <select id="pbp-ord"><option value="ia">Ordenar: mais provável interno primeiro</option><option value="cod">Código</option><option value="antigo">P/B há mais tempo</option></select>
+  <span class="pbp-seg" id="pbp-tam"><button type="button" data-w="190">P</button><button type="button" data-w="250" class="on">M</button><button type="button" data-w="360">G</button></span>
+  <span class="sp"></span>
+  <span class="pbp-hint">Mouse sobre o card + <span class="pbp-kbd">I</span> interno · <span class="pbp-kbd">E</span> externo · <span class="pbp-kbd">A</span> auto · clique na imagem para revisar em tela cheia</span>
+</div>
+
+<div class="pbp-grid" id="pbp-grid"></div>
+
+<div class="pbp-bulk" id="pbp-bulk"><span id="pbp-bulk-n"></span>
+  <button type="button" style="background:#16a34a;color:#fff" data-lote="interno">🏠 Marcar interno</button>
+  <button type="button" style="background:#dc2626;color:#fff" data-lote="externo">🌳 Marcar externo</button>
+  <button type="button" data-lote="auto">↺ Voltar ao automático</button>
+  <button type="button" style="background:transparent;color:#9ca3af" data-lote="">cancelar</button></div>
+<div class="pbp-toast" id="pbp-toast"><span id="pbp-toast-t"></span><a id="pbp-desfazer">Desfazer</a></div>
+
+<div id="pbp-rev"><span class="x" data-rev="x">✕</span>
+  <span class="nav" style="left:30px" data-rev="-1">‹</span><span class="nav" style="right:30px" data-rev="1">›</span>
+  <div class="top" id="pbp-rev-top"></div><img id="pbp-rev-img" alt="">
+  <div class="pbp-est" id="pbp-rev-est"></div>
+  <div class="pbp-acts" id="pbp-rev-acts"></div>
+  <div class="k"><span class="pbp-kbd">I</span> interno · <span class="pbp-kbd">E</span> externo · <span class="pbp-kbd">A</span> auto · <span class="pbp-kbd">←</span><span class="pbp-kbd">→</span> navegar · <span class="pbp-kbd">Esc</span> sair — ao marcar, avança sozinho</div>
+</div>
+
+<script>
+(function(){
+  var DADOS = {{ canais|tojson }}, CORTE = {{ corte|tojson }};
+  var URL_AMB = '/relatorios/pb_ambiente/', URL_IMG = '/relatorios/pb_img/';
+  var aba = 'revisar', q = '', ord = 'ia', sel = new Set(), hover = null, ultimo = null, revLista = [], revI = 0;
+  var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  DADOS.forEach(function(d){
+    d.k = d.dvr + '_' + d.canal;
+    d.img = URL_IMG + d.dvr + '/' + d.canal;
+    var p = (d.desde || '').split('-');
+    d.dias = p.length === 3 ? Math.max(0, Math.round((hoje - new Date(+p[0], p[1] - 1, +p[2])) / 864e5)) : 0;
+  });
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function $(id){ return document.getElementById(id); }
+  /* mesma regra de pb_auto.sql_ignorado: manual > barra > nota */
+  function autoInt(d){ return d.nota !== null && d.nota <= CORTE; }
+  function conta(d){ if (d.manual === 'interno') return false; if (d.manual === 'externo' || d.barra) return true; return !autoInt(d); }
+  function naAba(d, t){
+    if (t === 'barra') return d.barra && conta(d);
+    if (t === 'conta') return conta(d);
+    if (t === 'interno') return !conta(d);
+    if (t === 'manual') return !!d.manual;
+    return conta(d) && !d.barra && !d.manual;
+  }
+  function podeInterno(d){ return !(d.barra && d.manual !== 'interno'); }
+  function contar(){ ['revisar','barra','conta','interno','manual'].forEach(function(t){
+    $('pbp-n-' + t).textContent = DADOS.filter(function(d){ return naAba(d, t); }).length; }); }
+  function lista(){
+    var l = DADOS.filter(function(d){ return naAba(d, aba) && (!q || (d.codigo + ' ' + d.local + ' ' + d.zona).toLowerCase().indexOf(q) >= 0); });
+    l.sort(ord === 'cod' ? function(a, b){ return String(a.codigo).localeCompare(String(b.codigo), undefined, {numeric: true}) || a.canal - b.canal; }
+         : ord === 'antigo' ? function(a, b){ return b.dias - a.dias; }
+         : function(a, b){ return (a.nota === null ? 9 : a.nota) - (b.nota === null ? 9 : b.nota); });
+    return l;
+  }
+  function estadoTxt(d){
+    var por = d.manual ? 'manual' : (d.barra ? 'barra lateral' : (d.nota === null ? 'sem avaliação automática' : 'automático'));
+    return (conta(d) ? '<b class="c">Conta como defeito</b>' : '<b class="i">Interno — fora da conta</b>') + ' <span style="opacity:.6">· ' + por + '</span>';
+  }
+  function botoes(d){
+    var i = !conta(d);
+    return '<button type="button" data-a="interno" class="' + (i ? 'on-i' : '') + '"' + (podeInterno(d) ? '' : ' disabled title="Canal com barra lateral sempre conta"') + '>🏠 Interno</button>' +
+           '<button type="button" data-a="externo" class="' + (i ? '' : 'on-e') + '">🌳 Externo</button>' +
+           '<button type="button" data-a="auto"' + (d.manual ? '' : ' disabled title="Já está no automático"') + '>↺ Auto</button>';
+  }
+  function iaBar(d){
+    if (d.nota === null) return '<div class="pbp-ia">Automático: sem avaliação</div>';
+    var c = CORTE * 100, m = Math.min(100, c + 21);
+    return '<div class="pbp-ia">Automático: parece <b>' + (autoInt(d) ? 'interno' : 'externo') + '</b> (' + Math.round(d.nota * 100) + '%)' +
+      '<div class="pbp-trk" style="background:linear-gradient(90deg,#bbf7d0 0,#bbf7d0 ' + c + '%,#fde68a ' + c + '%,#fde68a ' + m + '%,var(--border) ' + m + '%)">' +
+      '<span class="pbp-crt" style="left:' + c + '%"></span><span class="pbp-dot" style="left:' + (d.nota * 100) + '%"></span></div>' +
+      '<div class="pbp-ext"><span>interno</span><span>dúvida</span><span>externo</span></div></div>';
+  }
+  function render(){
+    contar();
+    var g = $('pbp-grid'), l = lista();
+    g.innerHTML = l.length ? '' : '<div class="pbp-vazio">✅ Nada nesta aba.</div>';
+    l.forEach(function(d){
+      var c = document.createElement('div');
+      c.className = 'pbp-card' + (sel.has(d.k) ? ' sel' : ''); c.dataset.k = d.k;
+      c.innerHTML = '<div class="pbp-img"><img loading="lazy" src="' + d.img + '" alt="" onerror="this.style.visibility=\'hidden\'">' +
+        '<span class="pbp-tag">' + esc(d.codigo) + ' · c' + d.canal + '</span><span class="pbp-bdg">' +
+        (d.barra ? '<span class="pbp-b-barra">▌ barra</span>' : '') +
+        (d.dias === 0 ? '<span class="pbp-b-novo">novo</span>' : '<span class="pbp-b-dias" title="P/B desde ' + esc(d.desde) + '">' + d.dias + 'd</span>') +
+        '</span><input type="checkbox" class="pbp-ck"' + (sel.has(d.k) ? ' checked' : '') + '></div>' +
+        '<div class="pbp-info"><div class="pbp-loc" title="' + esc(d.local) + '">' + (esc(d.local) || '—') + '</div><div class="pbp-zona">' + esc(d.zona) + '</div>' +
+        iaBar(d) + '<div class="pbp-est">' + estadoTxt(d) + '</div><div class="pbp-acts">' + botoes(d) + '</div></div>';
+      c.querySelector('.pbp-img').addEventListener('click', function(ev){ if (!ev.target.classList.contains('pbp-ck')) abrirRev(d.k); });
+      c.querySelector('.pbp-ck').addEventListener('change', function(){
+        if (this.checked) sel.add(d.k); else sel.delete(d.k);
+        c.classList.toggle('sel', this.checked); bulk(); });
+      c.querySelectorAll('.pbp-acts button').forEach(function(b){ b.addEventListener('click', function(){ marcar([d], b.dataset.a); }); });
+      c.addEventListener('mouseenter', function(){ hover = d; });
+      c.addEventListener('mouseleave', function(){ hover = null; });
+      g.appendChild(c);
+    });
+    g.classList.toggle('selmode', sel.size > 0);
+  }
+  function gravar(d, valor){
+    return fetch(URL_AMB + d.dvr + '/' + d.canal, {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ambiente: valor || 'auto'})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (!j.ok) throw new Error(j.error || 'falha'); });
+  }
+  /* grava; se der erro volta o estado anterior. Atualiza a tela na hora. */
+  function marcar(ds, a, semRender){
+    ds = ds.filter(function(d){ return a !== 'interno' || podeInterno(d); });
+    if (!ds.length) return;
+    var novo = a === 'auto' ? '' : a, antes = ds.map(function(d){ return {d: d, manual: d.manual}; });
+    ds.forEach(function(d){ d.manual = novo; });
+    ultimo = antes;
+    var saem = ds.filter(function(d){ return !naAba(d, aba); });
+    saem.forEach(function(d){ var c = document.querySelector('.pbp-card[data-k="' + d.k + '"]'); if (c) c.classList.add('saindo'); });
+    if (!semRender) setTimeout(render, saem.length ? 250 : 0);
+    toast((ds.length === 1 ? ds[0].codigo + ' c' + ds[0].canal : ds.length + ' canal(is)') + ' → ' + (novo || 'automático'), true);
+    Promise.all(ds.map(function(d){ return gravar(d, novo); })).catch(function(e){
+      antes.forEach(function(u){ u.d.manual = u.manual; }); ultimo = null;
+      render(); if (revLista.length) revMostrar();
+      toast('Não gravou: ' + e.message, false, true);
+    });
+  }
+  function desfazer(){
+    if (!ultimo) return;
+    var u = ultimo; ultimo = null; $('pbp-toast').style.display = 'none';
+    u.forEach(function(x){ x.d.manual = x.manual; });
+    render(); if (revLista.length) revMostrar();
+    Promise.all(u.map(function(x){ return gravar(x.d, x.manual); })).catch(function(e){ toast('Desfazer falhou: ' + e.message, false, true); });
+  }
+  function toast(t, comDesfazer, erro){
+    var e = $('pbp-toast'); $('pbp-toast-t').textContent = t;
+    $('pbp-desfazer').style.display = comDesfazer ? '' : 'none';
+    e.classList.toggle('erro', !!erro); e.style.display = 'flex';
+    clearTimeout(e._t); e._t = setTimeout(function(){ e.style.display = 'none'; }, 6000);
+  }
+  function bulk(){
+    $('pbp-bulk-n').textContent = sel.size + ' selecionado(s)';
+    $('pbp-bulk').classList.toggle('on', sel.size > 0);
+    $('pbp-grid').classList.toggle('selmode', sel.size > 0);
+  }
+  /* modo revisao */
+  function abrirRev(k){
+    revLista = lista(); if (!revLista.length) return;
+    revI = k ? Math.max(0, revLista.findIndex(function(d){ return d.k === k; })) : 0;
+    $('pbp-rev').style.display = 'flex'; revMostrar();
+  }
+  function fecharRev(){ $('pbp-rev').style.display = 'none'; revLista = []; render(); }
+  function revPasso(n){ revI = Math.min(revLista.length - 1, Math.max(0, revI + n)); revMostrar(); }
+  function revMostrar(){
+    var d = revLista[revI];
+    $('pbp-rev-top').innerHTML = '<b>' + esc(d.codigo) + ' · c' + d.canal + '</b> — ' + esc(d.local) +
+      ' <span style="color:#9ca3af">· ' + (revI + 1) + ' de ' + revLista.length + (d.barra ? ' · <span style="color:#f87171">▌ barra</span>' : '') + '</span>';
+    $('pbp-rev-img').src = d.img;
+    $('pbp-rev-est').innerHTML = estadoTxt(d);
+    var a = $('pbp-rev-acts'); a.innerHTML = botoes(d);
+    a.querySelectorAll('button').forEach(function(b){ b.addEventListener('click', function(){ revMarcar(b.dataset.a); }); });
+  }
+  function revMarcar(a){
+    var d = revLista[revI];
+    if (a === 'interno' && !podeInterno(d)) return;
+    if (a === 'auto' && !d.manual) return;
+    marcar([d], a, true);
+    if (revI < revLista.length - 1) revI++;
+    revMostrar();
+  }
+  document.querySelectorAll('#pbp-rev [data-rev]').forEach(function(e){
+    e.addEventListener('click', function(){ var v = e.dataset.rev; if (v === 'x') fecharRev(); else revPasso(+v); });
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+    var t = ev.target.tagName; if (t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') return;
+    var k = ev.key.toLowerCase(), m = {i: 'interno', e: 'externo', a: 'auto'}[k];
+    if ($('pbp-rev').style.display === 'flex'){
+      if (m) revMarcar(m); else if (k === 'arrowright') revPasso(1); else if (k === 'arrowleft') revPasso(-1); else if (k === 'escape') fecharRev();
+      return;
+    }
+    if (m && hover && !(m === 'auto' && !hover.manual)) marcar([hover], m);
+  });
+  $('pbp-revbtn').addEventListener('click', function(){ abrirRev(); });
+  $('pbp-desfazer').addEventListener('click', desfazer);
+  document.querySelectorAll('#pbp-bulk [data-lote]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var a = b.dataset.lote, ds = DADOS.filter(function(d){ return sel.has(d.k); });
+      sel.clear(); bulk();
+      if (a) marcar(ds, a); else render();
+    });
+  });
+  document.querySelectorAll('.pbp-tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('.pbp-tab').forEach(function(x){ x.classList.remove('on'); });
+      t.classList.add('on'); aba = t.dataset.t; render();
+    });
+  });
+  $('pbp-busca').addEventListener('input', function(){ q = this.value.toLowerCase(); render(); });
+  $('pbp-ord').addEventListener('change', function(){ ord = this.value; render(); });
+  document.querySelectorAll('#pbp-tam button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#pbp-tam button').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); $('pbp-grid').style.setProperty('--w', b.dataset.w + 'px');
+    });
+  });
+  /* Rechecar so os P/B (mesma logica do card em Cameras e Gravacao) */
+  var btn = $('pbp-rechk'), st = $('pbp-st');
+  function acompanhar(){
+    fetch('/relatorios/pb_status').then(function(r){ return r.json(); }).then(function(d){
+      if (d.em_andamento){
+        var pct = d.total ? Math.round(100 * d.progresso / d.total) : 0;
+        st.style.display = ''; st.innerHTML = (d.tipo === 'so_pb' ? 'Rechecando… ' : 'Varredura diária… ') + d.progresso + '/' + d.total +
+          ' DVRs<span class="pbp-pbar"><i style="width:' + pct + '%"></i></span>';
+        if (btn) btn.disabled = true;
+        setTimeout(acompanhar, 3000);
+      } else if (st.style.display === ''){
+        st.textContent = 'Concluído — recarregando…'; setTimeout(function(){ location.reload(); }, 1200);
+      }
+    }).catch(function(){});
+  }
+  if (btn) btn.addEventListener('click', function(){
+    btn.disabled = true;
+    fetch('/relatorios/pb_rechecar', {method: 'POST'}).then(function(r){ return r.json(); }).then(function(j){
+      if (!j.ok){ alert(j.error || 'Falha'); btn.disabled = false; return; }
+      st.style.display = ''; st.textContent = 'Iniciando…'; setTimeout(acompanhar, 1500);
+    }).catch(function(){ alert('Falha de rede'); btn.disabled = false; });
+  });
+  acompanhar();
+  render();
+})();
+</script>
+{% endblock %}

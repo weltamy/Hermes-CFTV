@@ -1,0 +1,352 @@
+{% extends 'base_modal.html' if modal else 'base.html' %}
+
+{% block page_title %}{{ 'Editar DVR' if dvr else 'Novo DVR' }}{% endblock %}
+{% block page_path %}Sistema / DVRs / {{ 'Editar' if dvr else 'Novo' }}{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">{{ 'Editar DVR' if dvr else 'Novo DVR' }}</div>
+      {% if dvr %}<span class="tag">{{ dvr.codigo }}</span>{% endif %}
+    </div>
+
+    <div class="card-body">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_url or request.args.get('next', url_for('dvrs.index')) }}">
+        {% if modal %}<input type="hidden" name="modal" value="1">{% endif %}
+
+        <!-- Identificação -->
+        <div class="section-label">Identificação</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Código <span class="text-danger">*</span></label>
+            <input type="text" name="codigo" class="form-control"
+                   value="{{ dvr.codigo if dvr else '' }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select name="ativo" class="form-control">
+              <option value="1" {% if not dvr or dvr.ativo %}selected{% endif %}>● Ativo</option>
+              <option value="0" {% if dvr and not dvr.ativo %}selected{% endif %}>○ Inativo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Número de série</label>
+          <input type="text" name="numero_serie" class="form-control"
+                 value="{{ dvr.numero_serie if dvr else '' }}"
+                 placeholder="Ex: DS7204HGHI12345678"
+                 maxlength="255" style="width:100%;">
+          <div class="form-hint">Preenchido automaticamente via <code>dvr_tools.verificar_serial()</code></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Cliente / Órgão</label>
+          <select name="cliente_id" class="form-control">
+            <option value="">-- Não informado --</option>
+            {% for c in clientes %}
+              <option value="{{ c.id }}"
+                {% if dvr and dvr['cliente_id'] == c.id %}selected{% endif %}>
+                {{ c.nome }}
+              </option>
+            {% endfor %}
+          </select>
+          <div class="form-hint">
+            Gerencie a lista em
+            <a href="{{ url_for('dvrs.clientes_lista') }}" target="_blank"
+               style="color:var(--accent);">Sistema / Clientes</a>.
+          </div>
+        </div>
+
+        <!-- Local -->
+        <hr class="divider">
+        <div class="section-label">Local</div>
+
+        <div class="form-group">
+          <label class="form-label">Nome do local</label>
+          <input type="text" name="nome_local" class="form-control"
+                 value="{{ dvr.nome_local if dvr else '' }}"
+                 placeholder="Ex: USF Dom Milton">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Zona</label>
+            <input type="text" name="zona" class="form-control"
+                   value="{{ dvr.zona if dvr else '' }}" placeholder="Ex: NORTE">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bairro</label>
+            <input type="text" name="bairro" class="form-control"
+                   value="{{ dvr.bairro if dvr else '' }}" placeholder="Ex: FLORES">
+          </div>
+        </div>
+
+        <!-- Rede -->
+        <hr class="divider">
+        <div class="section-label">Rede</div>
+
+        <div class="form-row">
+          <div class="form-group" style="flex:2;">
+            <label class="form-label">IP <span class="text-danger">*</span></label>
+            <input type="text" name="ip" class="form-control"
+                   value="{{ dvr.ip if dvr else '' }}" placeholder="10.99.18.100" required>
+          </div>
+          <div class="form-group" style="flex:2;">
+            <label class="form-label">Gateway IPv4</label>
+            <input type="text" name="gateway" class="form-control"
+                   value="{{ (dvr.gateway or '') if dvr else '' }}" placeholder="10.99.18.254"
+                   title="Lido do equipamento pelo serial_auto (1x/dia) e atualizado quando muda">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label class="form-label">Porta HTTP</label>
+            <input type="number" name="http_port" class="form-control"
+                   value="{{ (dvr.http_port or 8080) if dvr else 8080 }}"
+                   min="1" max="65535" placeholder="8080"
+                   title="Porta web/ISAPI do equipamento. Padrao Hermes: 8080">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label class="form-label">Porta RTSP</label>
+            <input type="number" name="rtsp_port" class="form-control"
+                   value="{{ dvr.rtsp_port if dvr else 554 }}">
+          </div>
+        </div>
+
+        <!-- Hardware -->
+        <hr class="divider">
+        <div class="section-label">Hardware</div>
+
+        <div class="form-row">
+          <div class="form-group" style="flex:2;">
+            <label class="form-label">Modelo</label>
+            <input type="text" name="modelo" class="form-control"
+                   value="{{ dvr.modelo if dvr else '' }}" placeholder="Ex: DS-7204HQHI">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label class="form-label">Canais</label>
+            <input type="number" name="canais" class="form-control"
+                   value="{{ dvr.canais if dvr else 4 }}" min="1" max="64">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tipo de stream</label>
+            <select name="tipo_stream" class="form-control">
+              {% for item in ['hikvision', 'intelbras', 'jfl', 'inpex'] %}
+              <option value="{{ item }}"
+                {% if (dvr.tipo_stream if dvr else 'hikvision') == item %}selected{% endif %}>
+                {{ item }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipo de equipamento</label>
+            <select name="tipo_equipamento" class="form-control">
+              {% for val, rot in [('dvr', 'DVR / NVR (com HD)'),
+                                  ('speed_dome', 'Speed dome IP (sem HD, com PTZ)')] %}
+              <option value="{{ val }}"
+                {% if (dvr.tipo_equipamento if dvr and dvr.tipo_equipamento else 'dvr') == val %}selected{% endif %}>
+                {{ rot }}
+              </option>
+              {% endfor %}
+            </select>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px;">
+              Speed dome: pula verificacao de HD/gravacao e habilita PTZ no player.
+            </div>
+          </div>
+        </div>
+
+        <!-- Credenciais -->
+        <hr class="divider">
+        <div class="section-label">Credenciais</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Usuário login</label>
+            <input type="text" name="usuario_login" class="form-control"
+                   value="{{ dvr.usuario_login if dvr else '' }}" placeholder="admin">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Senha principal</label>
+            <div class="pw-wrap">
+              <input type="password" name="senha_principal" id="f-senha-principal"
+                     class="form-control" autocomplete="new-password"
+                     value="{{ dvr.senha_principal if dvr else '' }}"
+                     placeholder="deixe vazio para não alterar">
+              <button type="button" class="pw-eye" onclick="togglePw('f-senha-principal',this)"
+                      title="Mostrar/ocultar senha">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            Senhas fallback
+            <span class="text-muted" style="font-size:10px;font-weight:400;margin-left:4px;">
+              (uma por linha)
+            </span>
+          </label>
+          <div class="pw-wrap pw-wrap-ta">
+            <textarea name="senhas_fallback" id="f-senhas-fallback"
+                      class="form-control pw-textarea" rows="3"
+                      style="-webkit-text-security:disc;text-security:disc;"
+                      placeholder="senha1&#10;senha2">{{ dvr.senhas_fallback if dvr else '' }}</textarea>
+            <button type="button" class="pw-eye pw-eye-ta"
+                    onclick="togglePwTa('f-senhas-fallback',this)"
+                    title="Mostrar/ocultar senhas fallback">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                   stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Aprendizado automático (somente leitura) -->
+        {% if dvr and (dvr.tipo_stream_detectado or dvr.modelo_detectado or dvr.ultima_senha_valida or dvr.numero_serie) %}
+        <hr class="divider">
+        <div class="section-label">Aprendizado automático</div>
+        <div class="learn-grid">
+          {% if dvr.ultima_senha_valida %}
+          <div class="learn-item">
+            <div class="learn-item-label">Última senha válida</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <code id="f-usv" class="text-success" style="font-size:12px;letter-spacing:.06em;">
+                ••••••••
+              </code>
+              <button type="button" class="pw-eye pw-eye-sm"
+                      data-val="{{ dvr.ultima_senha_valida }}"
+                      onclick="toggleUltimaS(this)" title="Revelar senha">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          {% endif %}
+          {% if dvr.tipo_stream_detectado %}
+          <div class="learn-item">
+            <div class="learn-item-label">Stream detectado</div>
+            <code class="text-accent" style="font-size:12px;">{{ dvr.tipo_stream_detectado }}</code>
+          </div>
+          {% endif %}
+          {% if dvr.modelo_detectado %}
+          <div class="learn-item">
+            <div class="learn-item-label">Modelo detectado</div>
+            <code style="font-size:12px;">{{ dvr.modelo_detectado }}</code>
+          </div>
+          {% endif %}
+          {% if dvr.canais_detectados %}
+          <div class="learn-item">
+            <div class="learn-item-label">Canais detectados</div>
+            <code style="font-size:12px;">{{ dvr.canais_detectados }}</code>
+          </div>
+          {% endif %}
+          {% if dvr.numero_serie %}
+          <div class="learn-item">
+            <div class="learn-item-label">Número de série</div>
+            <code style="font-size:12px;">{{ dvr.numero_serie }}</code>
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Ações -->
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:16px;">
+          {% if modal %}
+          <button type="button" class="btn btn-ghost"
+                  onclick="window.parent.postMessage({type:'cancel'},'*')">Cancelar</button>
+          {% else %}
+          <a href="{{ next_url or request.args.get('next', url_for('dvrs.index')) }}"
+             class="btn btn-ghost">Cancelar</a>
+          {% endif %}
+          <button type="submit" class="btn btn-primary">
+            {{ 'Salvar alterações' if dvr else 'Cadastrar DVR' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ── pw-wrap ── */
+.pw-wrap{position:relative;display:flex;align-items:center;}
+.pw-wrap .form-control{padding-right:38px;flex:1;}
+.pw-wrap-ta{align-items:flex-start;}
+.pw-textarea{padding-right:38px;resize:vertical;}
+.pw-eye{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:26px;height:26px;border:none;background:transparent;
+  color:var(--text3,#9ca3af);cursor:pointer;display:flex;align-items:center;
+  justify-content:center;border-radius:5px;padding:3px;transition:color .12s;
+  flex-shrink:0;
+}
+.pw-eye:hover{color:var(--text2,#6b7280);}
+.pw-eye svg{width:16px;height:16px;display:block;}
+.pw-eye-ta{top:10px;transform:none;}
+.pw-eye-sm{
+  position:static;transform:none;width:22px;height:22px;
+  border:1px solid var(--border,#e5e7eb);background:var(--surface,#fff);
+  border-radius:5px;padding:2px;color:var(--text3,#9ca3af);
+}
+.pw-eye-sm svg{width:13px;height:13px;}
+</style>
+<script>
+function togglePw(id, btn) {
+  var el = document.getElementById(id);
+  var showing = el.type === 'text';
+  el.type = showing ? 'password' : 'text';
+  btn.style.color = showing ? '' : 'var(--accent,#2563eb)';
+  btn.title = showing ? 'Mostrar senha' : 'Ocultar senha';
+}
+function togglePwTa(id, btn) {
+  var el = document.getElementById(id);
+  var hidden = el.style.webkitTextSecurity === 'disc' || el.style.webkitTextSecurity === '';
+  /* fallback: -webkit-text-security não é suportado em todos os browsers,
+     então alternamos entre um campo oculto e visível via classe */
+  if (hidden) {
+    el.style.webkitTextSecurity = 'none';
+    el.style.textSecurity = 'none';
+    btn.style.color = 'var(--accent,#2563eb)';
+    btn.title = 'Ocultar senhas';
+  } else {
+    el.style.webkitTextSecurity = 'disc';
+    el.style.textSecurity = 'disc';
+    btn.style.color = '';
+    btn.title = 'Mostrar senhas';
+  }
+}
+function toggleUltimaS(btn) {
+  var code = document.getElementById('f-usv');
+  var val  = btn.getAttribute('data-val') || '';
+  var showing = btn.getAttribute('data-showing') === '1';
+  if (showing) {
+    code.textContent = '••••••••';
+    btn.removeAttribute('data-showing');
+    btn.style.color = '';
+    btn.title = 'Revelar senha';
+  } else {
+    code.textContent = val || '(vazia)';
+    btn.setAttribute('data-showing', '1');
+    btn.style.color = 'var(--accent,#2563eb)';
+    btn.title = 'Ocultar senha';
+  }
+}
+</script>
+{% endblock %}

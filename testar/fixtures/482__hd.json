@@ -1,0 +1,97 @@
+{
+ "codigo": "482",
+ "funcao": "verificar_hd",
+ "agora": "2026-10-29T08:16:08.045144",
+ "dvr_raw": {
+  "codigo_original": "482",
+  "ip": "10.99.10.132",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DS-7204HGHI-K1/CVBS",
+  "canais": 4,
+  "tipo_stream": "hikvision",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:15:51",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "hikvision",
+  "modelo_detectado": "DS-7204HGHI-K1/CVBS",
+  "canais_detectados": 4,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 482",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 401,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:16:08 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "138",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=99",
+    "WWW-Authenticate": "Digest realm=\"5e7117c5e109da8b9329fd8a\", domain=\"::\", qop=\"auth\", nonce=\"86290f0d267b6652f21c104297d5eebb:1793261768257\", opaque=\"\", algorithm=\"MD5\", stale=\"FALSE\""
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+Cjx1c2VyQ2hlY2s+CjxzdGF0dXNWYWx1ZT40MDE8L3N0YXR1c1ZhbHVlPgo8c3RhdHVzU3RyaW5nPlVuYXV0aG9yaXplZDwvc3RhdHVzU3RyaW5nPgo8L3VzZXJDaGVjaz4K",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:16:08 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "685",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=97"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxEZXZpY2VJbmZvIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8ZGV2aWNlTmFtZT5VTklEQURFIC0gNDgyPC9kZXZpY2VOYW1lPgo8ZGV2aWNlSUQ+NjMyNDI3MjMtOTNmZC1hZWM3LTI3ZjktYTY1OGY0ZDlmNmEyPC9kZXZpY2VJRD4KPG1vZGVsPkRTLTcyMDRIR0hJLUsxL0NWQlM8L21vZGVsPgo8c2VyaWFsTnVtYmVyPkRTLTcyMDRIR0hJLUsxL0NWQlMwNDIwMjEwNTA1Q0NXUkYwMTI2NzQ0M1dDVlU8L3NlcmlhbE51bWJlcj4KPG1hY0FkZHJlc3M+MDA6MDA6NWU6MDA6NTM6MDY8L21hY0FkZHJlc3M+CjxmaXJtd2FyZVZlcnNpb24+VjQuMzAuMjAxPC9maXJtd2FyZVZlcnNpb24+CjxmaXJtd2FyZVJlbGVhc2VkRGF0ZT5idWlsZCAyMDA4MTU8L2Zpcm13YXJlUmVsZWFzZWREYXRlPgo8ZW5jb2RlclZlcnNpb24+VjUuMDwvZW5jb2RlclZlcnNpb24+CjxlbmNvZGVyUmVsZWFzZWREYXRlPmJ1aWxkIDIwMDcyMTwvZW5jb2RlclJlbGVhc2VkRGF0ZT4KPGRldmljZVR5cGU+SVBDPC9kZXZpY2VUeXBlPgo8dGVsZWNvbnRyb2xJRD4yNTU8L3RlbGVjb250cm9sSUQ+CjxoYXJkd2FyZVZlcnNpb24+MHhlOTcwMDwvaGFyZHdhcmVWZXJzaW9uPgo8L0RldmljZUluZm8+Cg==",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/ContentMgmt/Storage",
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:16:08 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "445",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=96"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxzdG9yYWdlIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8aGRkTGlzdD4KPGhkZCB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGlkPjE8L2lkPgo8aGRkTmFtZT5oZGQxPC9oZGROYW1lPgo8aGRkUGF0aD48L2hkZFBhdGg+CjxoZGRUeXBlPlNBVEE8L2hkZFR5cGU+CjxzdGF0dXM+b2s8L3N0YXR1cz4KPGNhcGFjaXR5Pjk1Mzg2OTwvY2FwYWNpdHk+CjxmcmVlU3BhY2U+MDwvZnJlZVNwYWNlPgo8cHJvcGVydHk+Ulc8L3Byb3BlcnR5Pgo8L2hkZD4KPC9oZGRMaXN0Pgo8bmFzTGlzdD4KPC9uYXNMaXN0Pgo8d29ya01vZGU+cXVvdGE8L3dvcmtNb2RlPgo8L3N0b3JhZ2U+Cg==",
+   "encoding": "UTF-8"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.10.132",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  VERIFICACAO DE HD  |  482  |  10.99.10.132\n──────────────────────────────────────────────────────────────\n  Modelo     : DS-7204HGHI-K1/CVBS\n  Tipo       : hikvision\n  Canais     : 4\n  Usuario    : tecnico\n  Porta HTTP : 8080\n  Status JSON: validado  |  Ult sucesso: 2026-10-29 08:15:51\n\n[1/3] Ping HTTP -> 10.99.10.132:8080\n  OK  Porta 8080 acessivel\n\n[2/3] Autenticando (2 senha(s)) — Tipo: hikvision\n\n  Testando usuario='tecnico'  senha='sen*****'\n  [Digest] 200  OK  Autenticado via Digest\n\n[3/3] Lendo HDs via ISAPI...\n  ISAPI Storage  → HTTP 200\n\n  [OK ] hdd1  <<< HD CHEIO\n         Tipo  : SATA  |  Prop : RW\n         Status: ok\n         Cap   : 931.5 GB  (953869 MB raw)\n         Livre : 0.0 GB  (0 MB raw)\n         Uso   : 100.0%\n         ATENCAO: sem espaco — DVR em modo sobrescrita circular\n\n  Senha valida: 'sen*****'\n\n",
+ "retorno": "None"
+}

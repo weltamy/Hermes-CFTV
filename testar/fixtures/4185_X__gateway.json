@@ -1,0 +1,72 @@
+{
+ "codigo": "4185 - X",
+ "funcao": "verificar_gateway",
+ "agora": "2026-10-29T08:31:31.523779",
+ "dvr_raw": {
+  "codigo_original": "4185 - X",
+  "ip": "10.99.6.19",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "IPX-NVR3008DP",
+  "canais": 8,
+  "tipo_stream": "inpex",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "admin",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:29:13",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "inpex",
+  "modelo_detectado": "IPX-NVR3008DP",
+  "canais_detectados": 8,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 4185 - X",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha2",
+  "senha3"
+ ],
+ "trocas": [
+  {
+   "req": "POST /onvif/device_service",
+   "status": 200,
+   "headers": {
+    "Server": "gSOAP/2.7",
+    "Content-Type": "application/soap+xml; charset=utf-8",
+    "Content-Length": "2990",
+    "Connection": "close"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPFNPQVAtRU5WOkVudmVsb3BlIHhtbG5zOlNPQVAtRU5WPSJodHRwOi8vd3d3LnczLm9yZy8yMDAzLzA1L3NvYXAtZW52ZWxvcGUiIHhtbG5zOlNPQVAtRU5DPSJodHRwOi8vd3d3LnczLm9yZy8yMDAzLzA1L3NvYXAtZW5jb2RpbmciIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiIHhtbG5zOnhzZD0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEiIHhtbG5zOnRucz0iaHR0cDovL3RlbXB1cmkub3JnL3Rucy54c2QiIHhtbG5zOnRuczE9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL3RvcGljcyIgeG1sbnM6YzE0bj0iaHR0cDovL3d3dy53My5vcmcvMjAwMS8xMC94bWwtZXhjLWMxNG4jIiB4bWxuczp3c3U9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL3dzcy8yMDA0LzAxL29hc2lzLTIwMDQwMS13c3Mtd3NzZWN1cml0eS11dGlsaXR5LTEuMC54c2QiIHhtbG5zOmRzPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwLzA5L3htbGRzaWcjIiB4bWxuczp3c3NlPSJodHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy93c3MvMjAwNC8wMS9vYXNpcy0yMDA0MDEtd3NzLXdzc2VjdXJpdHktc2VjZXh0LTEuMC54c2QiIHhtbG5zOndzYT0iaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNC8wOC9hZGRyZXNzaW5nIiB4bWxuczp3c2E1PSJodHRwOi8vd3d3LnczLm9yZy8yMDA1LzA4L2FkZHJlc3NpbmciIHhtbG5zOnhtaW1lNT0iaHR0cDovL3RlbXB1cmkub3JnL3htaW1lNS54c2QiIHhtbG5zOnhvcD0iaHR0cDovL3d3dy53My5vcmcvMjAwNC8wOC94b3AvaW5jbHVkZSIgeG1sbnM6dHBsdD0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvcGx1cy9zY2hlbWEiIHhtbG5zOnR0PSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9zY2hlbWEiIHhtbG5zOndzdG9wPSJodHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy93c24vdC0xIiB4bWxuczp3c3Jmcj0iaHR0cDovL2RvY3Mub2FzaXMtb3Blbi5vcmcvd3NyZi9yLTIiIHhtbG5zOndzcmZiZj0iaHR0cDovL2RvY3Mub2FzaXMtb3Blbi5vcmcvd3NyZi9iZi0yIiB4bWxuczp0YW5hZT0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMjAvYW5hbHl0aWNzL3dzZGwvQW5hbHl0aWNzRW5naW5lQmluZGluZyIgeG1sbnM6dGFucmU9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjIwL2FuYWx5dGljcy93c2RsL1J1bGVFbmdpbmVCaW5kaW5nIiB4bWxuczp0YW49Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjIwL2FuYWx5dGljcy93c2RsIiB4bWxuczp0ZHM9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL2RldmljZS93c2RsIiB4bWxuczp0ZXMtY3BwYj0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvZXZlbnRzL3dzZGwvQ3JlYXRlUHVsbFBvaW50QmluZGluZyIgeG1sbnM6dGVzLWU9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL2V2ZW50cy93c2RsL0V2ZW50QmluZGluZyIgeG1sbnM6dGVzLW5jPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9ldmVudHMvd3NkbC9Ob3RpZmljYXRpb25Db25zdW1lckJpbmRpbmciIHhtbG5zOnRlcy1ucD0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvZXZlbnRzL3dzZGwvTm90aWZpY2F0aW9uUHJvZHVjZXJCaW5kaW5nIiB4bWxuczp0ZXMtcHBiPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9ldmVudHMvd3NkbC9QdWxsUG9pbnRCaW5kaW5nIiB4bWxuczp0ZXMtcHBzPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9ldmVudHMvd3NkbC9QdWxsUG9pbnRTdWJzY3JpcHRpb25CaW5kaW5nIiB4bWxuczp0ZXY9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL2V2ZW50cy93c2RsIiB4bWxuczp0ZXMtcHNtYj0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvZXZlbnRzL3dzZGwvUGF1c2FibGVTdWJzY3JpcHRpb25NYW5hZ2VyQmluZGluZyIgeG1sbnM6d3NudD0iaHR0cDovL2RvY3Mub2FzaXMtb3Blbi5vcmcvd3NuL2ItMiIgeG1sbnM6dGVzLXNtPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9ldmVudHMvd3NkbC9TdWJzY3JpcHRpb25NYW5hZ2VyQmluZGluZyIgeG1sbnM6dGltZz0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMjAvaW1hZ2luZy93c2RsIiB4bWxuczp0bWQ9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL2RldmljZUlPL3dzZGwiIHhtbG5zOnRwbD0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvcGx1cy93c2RsIiB4bWxuczp0cHR6PSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIyMC9wdHovd3NkbCIgeG1sbnM6dHJjPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9yZWNvcmRpbmcvd3NkbCIgeG1sbnM6dHJwPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9yZXBsYXkvd3NkbCIgeG1sbnM6dHJ0PSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9tZWRpYS93c2RsIiB4bWxuczp0cnY9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL3JlY2VpdmVyL3dzZGwiIHhtbG5zOnRzZT0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvc2VhcmNoL3dzZGwiIHhtbG5zOnRlcj0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvZXJyb3IiPjxTT0FQLUVOVjpIZWFkZXI+PC9TT0FQLUVOVjpIZWFkZXI+PFNPQVAtRU5WOkJvZHk+PHRkczpHZXREZXZpY2VJbmZvcm1hdGlvblJlc3BvbnNlPjx0ZHM6TWFudWZhY3R1cmVyPk5PTkU8L3RkczpNYW51ZmFjdHVyZXI+PHRkczpNb2RlbD5JUFgtTlZSMzAwOERQPC90ZHM6TW9kZWw+PHRkczpGaXJtd2FyZVZlcnNpb24+TlZSLUIzODAxLjE5LjE1LjIwMDUyMjwvdGRzOkZpcm13YXJlVmVyc2lvbj48dGRzOlNlcmlhbE51bWJlcj4yMTAyMzVVMDYzMzIyOTAwMDA1MTwvdGRzOlNlcmlhbE51bWJlcj48dGRzOkhhcmR3YXJlSWQ+MTwvdGRzOkhhcmR3YXJlSWQ+PC90ZHM6R2V0RGV2aWNlSW5mb3JtYXRpb25SZXNwb25zZT48L1NPQVAtRU5WOkJvZHk+PC9TT0FQLUVOVjpFbnZlbG9wZT4=",
+   "encoding": "utf-8"
+  },
+  {
+   "req": "POST /onvif/device_service",
+   "status": 200,
+   "headers": {
+    "Server": "gSOAP/2.7",
+    "Content-Type": "application/soap+xml; charset=utf-8",
+    "Content-Length": "2850",
+    "Connection": "close"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPFNPQVAtRU5WOkVudmVsb3BlIHhtbG5zOlNPQVAtRU5WPSJodHRwOi8vd3d3LnczLm9yZy8yMDAzLzA1L3NvYXAtZW52ZWxvcGUiIHhtbG5zOlNPQVAtRU5DPSJodHRwOi8vd3d3LnczLm9yZy8yMDAzLzA1L3NvYXAtZW5jb2RpbmciIHhtbG5zOnhzaT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEtaW5zdGFuY2UiIHhtbG5zOnhzZD0iaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEiIHhtbG5zOnRucz0iaHR0cDovL3RlbXB1cmkub3JnL3Rucy54c2QiIHhtbG5zOnRuczE9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL3RvcGljcyIgeG1sbnM6YzE0bj0iaHR0cDovL3d3dy53My5vcmcvMjAwMS8xMC94bWwtZXhjLWMxNG4jIiB4bWxuczp3c3U9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL3dzcy8yMDA0LzAxL29hc2lzLTIwMDQwMS13c3Mtd3NzZWN1cml0eS11dGlsaXR5LTEuMC54c2QiIHhtbG5zOmRzPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwLzA5L3htbGRzaWcjIiB4bWxuczp3c3NlPSJodHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy93c3MvMjAwNC8wMS9vYXNpcy0yMDA0MDEtd3NzLXdzc2VjdXJpdHktc2VjZXh0LTEuMC54c2QiIHhtbG5zOndzYT0iaHR0cDovL3NjaGVtYXMueG1sc29hcC5vcmcvd3MvMjAwNC8wOC9hZGRyZXNzaW5nIiB4bWxuczp3c2E1PSJodHRwOi8vd3d3LnczLm9yZy8yMDA1LzA4L2FkZHJlc3NpbmciIHhtbG5zOnhtaW1lNT0iaHR0cDovL3RlbXB1cmkub3JnL3htaW1lNS54c2QiIHhtbG5zOnhvcD0iaHR0cDovL3d3dy53My5vcmcvMjAwNC8wOC94b3AvaW5jbHVkZSIgeG1sbnM6dHBsdD0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvcGx1cy9zY2hlbWEiIHhtbG5zOnR0PSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9zY2hlbWEiIHhtbG5zOndzdG9wPSJodHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy93c24vdC0xIiB4bWxuczp3c3Jmcj0iaHR0cDovL2RvY3Mub2FzaXMtb3Blbi5vcmcvd3NyZi9yLTIiIHhtbG5zOndzcmZiZj0iaHR0cDovL2RvY3Mub2FzaXMtb3Blbi5vcmcvd3NyZi9iZi0yIiB4bWxuczp0YW5hZT0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMjAvYW5hbHl0aWNzL3dzZGwvQW5hbHl0aWNzRW5naW5lQmluZGluZyIgeG1sbnM6dGFucmU9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjIwL2FuYWx5dGljcy93c2RsL1J1bGVFbmdpbmVCaW5kaW5nIiB4bWxuczp0YW49Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjIwL2FuYWx5dGljcy93c2RsIiB4bWxuczp0ZHM9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL2RldmljZS93c2RsIiB4bWxuczp0ZXMtY3BwYj0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvZXZlbnRzL3dzZGwvQ3JlYXRlUHVsbFBvaW50QmluZGluZyIgeG1sbnM6dGVzLWU9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL2V2ZW50cy93c2RsL0V2ZW50QmluZGluZyIgeG1sbnM6dGVzLW5jPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9ldmVudHMvd3NkbC9Ob3RpZmljYXRpb25Db25zdW1lckJpbmRpbmciIHhtbG5zOnRlcy1ucD0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvZXZlbnRzL3dzZGwvTm90aWZpY2F0aW9uUHJvZHVjZXJCaW5kaW5nIiB4bWxuczp0ZXMtcHBiPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9ldmVudHMvd3NkbC9QdWxsUG9pbnRCaW5kaW5nIiB4bWxuczp0ZXMtcHBzPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9ldmVudHMvd3NkbC9QdWxsUG9pbnRTdWJzY3JpcHRpb25CaW5kaW5nIiB4bWxuczp0ZXY9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL2V2ZW50cy93c2RsIiB4bWxuczp0ZXMtcHNtYj0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvZXZlbnRzL3dzZGwvUGF1c2FibGVTdWJzY3JpcHRpb25NYW5hZ2VyQmluZGluZyIgeG1sbnM6d3NudD0iaHR0cDovL2RvY3Mub2FzaXMtb3Blbi5vcmcvd3NuL2ItMiIgeG1sbnM6dGVzLXNtPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9ldmVudHMvd3NkbC9TdWJzY3JpcHRpb25NYW5hZ2VyQmluZGluZyIgeG1sbnM6dGltZz0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMjAvaW1hZ2luZy93c2RsIiB4bWxuczp0bWQ9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL2RldmljZUlPL3dzZGwiIHhtbG5zOnRwbD0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvcGx1cy93c2RsIiB4bWxuczp0cHR6PSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIyMC9wdHovd3NkbCIgeG1sbnM6dHJjPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9yZWNvcmRpbmcvd3NkbCIgeG1sbnM6dHJwPSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9yZXBsYXkvd3NkbCIgeG1sbnM6dHJ0PSJodHRwOi8vd3d3Lm9udmlmLm9yZy92ZXIxMC9tZWRpYS93c2RsIiB4bWxuczp0cnY9Imh0dHA6Ly93d3cub252aWYub3JnL3ZlcjEwL3JlY2VpdmVyL3dzZGwiIHhtbG5zOnRzZT0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvc2VhcmNoL3dzZGwiIHhtbG5zOnRlcj0iaHR0cDovL3d3dy5vbnZpZi5vcmcvdmVyMTAvZXJyb3IiPjxTT0FQLUVOVjpIZWFkZXI+PC9TT0FQLUVOVjpIZWFkZXI+PFNPQVAtRU5WOkJvZHk+PHRkczpHZXROZXR3b3JrRGVmYXVsdEdhdGV3YXlSZXNwb25zZT48dGRzOk5ldHdvcmtHYXRld2F5Pjx0dDpJUHY0QWRkcmVzcz4xMC45OS42LjI1NDwvdHQ6SVB2NEFkZHJlc3M+PC90ZHM6TmV0d29ya0dhdGV3YXk+PC90ZHM6R2V0TmV0d29ya0RlZmF1bHRHYXRld2F5UmVzcG9uc2U+PC9TT0FQLUVOVjpCb2R5PjwvU09BUC1FTlY6RW52ZWxvcGU+",
+   "encoding": "utf-8"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.6.19",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  GATEWAY IPv4  |  4185 - X  |  10.99.6.19\n──────────────────────────────────────────────────────────────\n  Tipo       : inpex\n  Porta HTTP : 8080\n\n  Gateway   : 10.99.6.254\n  IP        : 10.99.6.19\n  Mascara   : N/D\n  DNS 1     : N/D\n  DNS 2     : N/D\n  Modo      : N/D\n  MAC       : N/D\n  Interface : N/D\n  Fonte     : ONVIF\n\n",
+ "retorno": "{'interface': '', 'ip': '10.99.6.19', 'mascara': '', 'gateway': '10.99.6.254', 'dns1': '', 'dns2': '', 'modo': '', 'mac': '', 'fonte': 'ONVIF', 'codigo': '4185 - X', 'ip_cadastro': '10.99.6.19', 'tipo': 'inpex', 'porta': 8080, 'status': 'OK', 'erro': '', 'alerta': ''}"
+}

@@ -1,0 +1,55 @@
+# ============================================================
+#  Hermes — requirements.txt
+#  Python: 3.13+
+#
+#  Instalar:
+#    pip install -r requirements.txt
+# ============================================================
+
+# ── Servidor Web ─────────────────────────────────────────────
+flask>=3.0.0
+waitress>=3.0.0
+
+# ── Extensões Flask ──────────────────────────────────────────
+flask-wtf>=1.2.0          # CSRF Protection
+flask-login>=0.6.3        # Autenticação / sessões
+flask-limiter>=3.5.0      # Rate limiting
+
+# ── HTTP / Requests ──────────────────────────────────────────
+requests>=2.32.0
+
+# ── Imagens (mosaico RTSP) ───────────────────────────────────
+pillow>=10.0.0
+
+# ── Camera P/B: ambiente interno x externo (ambiente_pb.py) ──
+# opcional: sem eles todo canal P/B conta. Modelo CLIP em instance/modelos/clip
+onnxruntime>=1.20.0
+tokenizers>=0.20.0
+numpy>=2.0.0
+
+# ── Bot Telegram ─────────────────────────────────────────────
+python-telegram-bot>=20.0  # API v20+ (ApplicationBuilder)
+
+# ── Segurança ────────────────────────────────────────────────
+bcrypt>=4.0.0              # Hash de senhas do painel
+cryptography>=42.0.0       # Criptografia Fernet para senhas de DVRs
+
+# ── Fuso horário ─────────────────────────────────────────────
+pytz>=2024.1
+
+# ── Variáveis de ambiente ────────────────────────────────────
+python-dotenv>=1.0.0       # Carrega o .env automaticamente
+
+# ── Dependência indireta (já instalada com flask) ────────────
+# werkzeug>=3.0.0          # instalado automaticamente com flask
+
+# ── Consumo dos servicos (pagina /logs/consumo, coleta no Hermes-Worker) ──
+psutil>=7.0.0
+
+# ── Relatorios Excel (exportacao) ────────────────────────────
+openpyxl>=3.1.0
+pandas>=2.2.0
+
+# ── Opcionais ────────────────────────────────────────────────
+# pycryptodome>=3.20.0     # ativar_dvr.py / ativar_crypto.py / importar config cifrada
+# gspread>=6.0.0           # agente_planilha_offline.py com Google Sheets

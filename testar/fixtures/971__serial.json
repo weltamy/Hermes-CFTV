@@ -1,0 +1,97 @@
+{
+ "codigo": "971",
+ "funcao": "verificar_serial",
+ "agora": "2026-10-29T08:31:27.260241",
+ "dvr_raw": {
+  "codigo_original": "971",
+  "ip": "10.99.16.188",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DHD-2216N",
+  "canais": 16,
+  "tipo_stream": "jfl",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:28:54",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "jfl",
+  "modelo_detectado": "DHD-2216N",
+  "canais_detectados": "",
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 971",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 401,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:31:26 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "138",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=99",
+    "WWW-Authenticate": "Digest realm=\"303a4ec0439d239cbad72094\", domain=\"::\", qop=\"auth\", nonce=\"3ec959ea71961be22f99cba7d9cb6f6d665a90385988b416a56e26fe31eb81b5::86c9123f:303a4ec0439d239cbad72094:1793262686783\", opaque=\"\", algorithm=\"MD5\", stale=\"FALSE\""
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+Cjx1c2VyQ2hlY2s+CjxzdGF0dXNWYWx1ZT40MDE8L3N0YXR1c1ZhbHVlPgo8c3RhdHVzU3RyaW5nPlVuYXV0aG9yaXplZDwvc3RhdHVzU3RyaW5nPgo8L3VzZXJDaGVjaz4K",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:31:26 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "713",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=97"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxEZXZpY2VJbmZvIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuc3RkLWNnaS5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGRldmljZU5hbWU+VU5JREFERSAtIDk3MTwvZGV2aWNlTmFtZT4KPGRldmljZUlEPjgxNDczZTc5LTY5MjUtMTM4MS1hNDQ0LTEzNjBkNGYzZGI1NzwvZGV2aWNlSUQ+Cjxtb2RlbD5ESEQtMjIxNk48L21vZGVsPgo8c2VyaWFsTnVtYmVyPkRIRC0yMjE2TjE2MjAyMjA5MjJDQ1dSSzA2MzYzMzg4V0NWVTwvc2VyaWFsTnVtYmVyPgo8bWFjQWRkcmVzcz4wMDowMDo1ZTowMDo1MzowOTwvbWFjQWRkcmVzcz4KPGZpcm13YXJlVmVyc2lvbj5WNC4zMC4zMDA8L2Zpcm13YXJlVmVyc2lvbj4KPGZpcm13YXJlUmVsZWFzZWREYXRlPmJ1aWxkIDIyMDUxMDwvZmlybXdhcmVSZWxlYXNlZERhdGU+CjxlbmNvZGVyVmVyc2lvbj5WNS4wPC9lbmNvZGVyVmVyc2lvbj4KPGVuY29kZXJSZWxlYXNlZERhdGU+YnVpbGQgMjIwNTEwPC9lbmNvZGVyUmVsZWFzZWREYXRlPgo8ZGV2aWNlVHlwZT5JUEM8L2RldmljZVR5cGU+Cjx0ZWxlY29udHJvbElEPjI1NTwvdGVsZWNvbnRyb2xJRD4KPGhhcmR3YXJlVmVyc2lvbj4weGMwZWMxMjA8L2hhcmR3YXJlVmVyc2lvbj4KPGN1c3RvbWl6ZWRJbmZvPkRaUDIwMjEwOTAyMDM5PC9jdXN0b21pemVkSW5mbz4KPC9EZXZpY2VJbmZvPgo=",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 08:31:26 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "713",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=96"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxEZXZpY2VJbmZvIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuc3RkLWNnaS5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGRldmljZU5hbWU+VU5JREFERSAtIDk3MTwvZGV2aWNlTmFtZT4KPGRldmljZUlEPjgxNDczZTc5LTY5MjUtMTM4MS1hNDQ0LTEzNjBkNGYzZGI1NzwvZGV2aWNlSUQ+Cjxtb2RlbD5ESEQtMjIxNk48L21vZGVsPgo8c2VyaWFsTnVtYmVyPkRIRC0yMjE2TjE2MjAyMjA5MjJDQ1dSSzA2MzYzMzg4V0NWVTwvc2VyaWFsTnVtYmVyPgo8bWFjQWRkcmVzcz4wMDowMDo1ZTowMDo1MzowOTwvbWFjQWRkcmVzcz4KPGZpcm13YXJlVmVyc2lvbj5WNC4zMC4zMDA8L2Zpcm13YXJlVmVyc2lvbj4KPGZpcm13YXJlUmVsZWFzZWREYXRlPmJ1aWxkIDIyMDUxMDwvZmlybXdhcmVSZWxlYXNlZERhdGU+CjxlbmNvZGVyVmVyc2lvbj5WNS4wPC9lbmNvZGVyVmVyc2lvbj4KPGVuY29kZXJSZWxlYXNlZERhdGU+YnVpbGQgMjIwNTEwPC9lbmNvZGVyUmVsZWFzZWREYXRlPgo8ZGV2aWNlVHlwZT5JUEM8L2RldmljZVR5cGU+Cjx0ZWxlY29udHJvbElEPjI1NTwvdGVsZWNvbnRyb2xJRD4KPGhhcmR3YXJlVmVyc2lvbj4weGMwZWMxMjA8L2hhcmR3YXJlVmVyc2lvbj4KPGN1c3RvbWl6ZWRJbmZvPkRaUDIwMjEwOTAyMDM5PC9jdXN0b21pemVkSW5mbz4KPC9EZXZpY2VJbmZvPgo=",
+   "encoding": "UTF-8"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.16.188",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  INFORMACOES DO EQUIPAMENTO  |  971  |  10.99.16.188\n──────────────────────────────────────────────────────────────\n  Modelo JSON: DHD-2216N\n  Tipo       : jfl\n  Porta HTTP : 8080\n  Auth OK ('sen*****')\n\n  Nome     : UNIDADE - 971\n  Modelo   : DHD-2216N\n  Serial   : DHD-2216N1620220922CCWRK06363388WCVU\n  MAC      : 00:00:5e:00:53:09\n  Firmware : V4.30.300\n  Build    : build 220510\n\n",
+ "retorno": "None"
+}

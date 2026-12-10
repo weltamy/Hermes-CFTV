@@ -1,0 +1,844 @@
+{% extends "base.html" %}
+
+{% block page_title %}Configurar DVR{% endblock %}
+{% block page_path %}ferramentas / configurar dvr{% endblock %}
+
+{% block content %}
+<style>
+  /* ── toggle de modo ── */
+  .mode-toggle {
+    display: inline-flex; border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .mode-btn {
+    padding: 7px 20px; background: var(--surface); border: none;
+    cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text2);
+    transition: background .12s, color .12s;
+  }
+  .mode-btn + .mode-btn { border-left: 1px solid var(--border); }
+  .mode-btn.active { background: var(--accent); color: #fff; }
+  .mode-btn:hover:not(.active) { background: var(--bg); }
+
+  /* ── formulário de entrada ── */
+  .cfg-top { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-top: 14px; }
+  .cfg-field { display: flex; flex-direction: column; gap: 4px; }
+  .cfg-field label {
+    font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--text3);
+  }
+  .cfg-field select { width: auto; }
+  .senha-wrap { display: flex; gap: 4px; align-items: center; }
+
+  /* ── card dvr ── */
+  .dvr-info-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius2); padding: 18px 22px;
+    margin-bottom: 20px; box-shadow: var(--shadow); display: none;
+  }
+  .dvr-info-card.show { display: block; }
+  .dvr-info-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .dvr-info-title {
+    font-family: var(--display); font-style: italic;
+    font-size: 17px; font-weight: 700; color: var(--text);
+  }
+  .dvr-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; }
+  .dvr-status-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dvr-status-dot.online  { background: var(--success); box-shadow: 0 0 0 3px rgba(22,163,74,.15); }
+  .dvr-status-dot.offline { background: var(--danger);  box-shadow: 0 0 0 3px rgba(220,38,38,.15); }
+  .dvr-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 10px 24px; margin-bottom: 12px;
+  }
+  .dvr-meta-item label {
+    display: block; font-size: 10.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text3); margin-bottom: 3px;
+  }
+  .dvr-meta-item span {
+    font-family: var(--mono); font-size: 13px; color: var(--text); word-break: break-all;
+  }
+  .dvr-section {
+    border-top: 1px solid var(--border);
+    padding-top: 10px; margin-top: 10px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .dvr-section-label {
+    font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .06em; color: var(--text3); flex-shrink: 0;
+  }
+
+  /* badges */
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 600; vertical-align: middle; }
+  .badge-ok     { background: var(--success-lt); color: var(--success); }
+  .badge-warn   { background: var(--warn-lt);    color: var(--warn); }
+  .badge-danger { background: var(--danger-lt);  color: var(--danger); }
+  .badge-gray   { background: var(--bg);         color: var(--text3); }
+  .badge-blue   { background: var(--accent-lt);  color: var(--accent); }
+
+  /* ── aviso destrutivo ── */
+  .danger-bar {
+    display: none; background: var(--danger-lt); border: 1px solid #fecaca;
+    border-radius: var(--radius); padding: 13px 16px; margin-bottom: 16px;
+    font-size: 13px; color: #7f1d1d; gap: 12px; align-items: flex-start;
+  }
+  .danger-bar.show { display: flex; }
+  .danger-bar-body { flex: 1; line-height: 1.6; }
+  .danger-bar-btns { display: flex; gap: 8px; flex-shrink: 0; }
+
+  /* ── ações ── */
+  .acoes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px; margin-bottom: 22px;
+  }
+  .acao-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius2); padding: 14px 16px; cursor: pointer;
+    text-align: left; transition: background .12s, border-color .12s;
+    box-shadow: var(--shadow);
+  }
+  .acao-card:hover:not(:disabled) { background: var(--bg); border-color: var(--border2); }
+  .acao-card:disabled { opacity: .4; cursor: not-allowed; }
+  .acao-card.danger:hover:not(:disabled) { border-color: #fca5a5; }
+  .acao-card-icon  { font-size: 22px; margin-bottom: 8px; }
+  .acao-card-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .acao-card-desc  { font-size: 12px; color: var(--text3); line-height: 1.45; }
+  .acao-tag {
+    display: none; margin-top: 7px; font-size: 11px;
+    font-family: var(--mono); padding: 2px 7px; border-radius: 5px;
+  }
+  .acao-tag.show          { display: inline-block; }
+  .acao-tag.arq           { color: var(--accent); background: var(--accent-lt); }
+  .acao-tag.sem-arq       { color: var(--danger); background: var(--danger-lt); display: none; }
+  .acao-tag.sem-arq.show  { display: block; }
+  .acao-tag.sem-banco     { color: var(--warn); background: var(--warn-lt); display: none; }
+  .acao-tag.sem-banco.show{ display: block; }
+
+  /* ── modal de log ── */
+  .log-modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.45); z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .log-modal-overlay.show { display: flex; }
+
+  .log-modal {
+    background: var(--surface); border-radius: var(--radius2);
+    box-shadow: 0 8px 40px rgba(0,0,0,.22);
+    width: min(720px, 96vw); display: flex; flex-direction: column;
+    max-height: 88vh; overflow: hidden;
+  }
+  .log-modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    background: var(--surface2); flex-shrink: 0;
+  }
+  .log-modal-title { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: var(--text); }
+  .log-modal-actions { display: flex; gap: 8px; align-items: center; }
+
+  .log-spinner {
+    width: 15px; height: 15px; border-radius: 50%;
+    border: 2px solid var(--border2); border-top-color: var(--accent);
+    animation: spin .7s linear infinite; display: none; flex-shrink: 0;
+  }
+  .log-spinner.show { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .log-progress { height: 3px; background: var(--border); flex-shrink: 0; }
+  .log-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width .4s ease; }
+
+  .log-body {
+    padding: 16px 20px; font-family: var(--mono); font-size: 12.5px;
+    line-height: 1.9; flex: 1; overflow-y: auto; color: var(--text2);
+    min-height: 200px;
+  }
+  .log-line       { display: block; }
+  .log-line.ok    { color: var(--success); }
+  .log-line.err   { color: var(--danger);  }
+  .log-line.warn  { color: var(--warn);    }
+  .log-line.step  { color: var(--accent); font-weight: 600; }
+  .log-line.dim   { color: var(--text3);  }
+
+  .log-modal-footer {
+    padding: 12px 20px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px;
+    background: var(--surface2); flex-shrink: 0;
+  }
+
+  /* ── layout flex com painel lateral ── */
+  .cfg-layout { display: flex; gap: 20px; align-items: flex-start; }
+  .cfg-main   { flex: 1; min-width: 0; }
+  .cfg-side   { width: 272px; flex-shrink: 0; position: sticky; top: 16px; }
+
+  .cfg-side-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg, 10px);
+    overflow: hidden;
+  }
+  .cfg-side-header {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cfg-side-badge {
+    background: var(--danger);
+    color: #fff;
+    border-radius: 20px;
+    padding: 1px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+  .cfg-side-empty {
+    padding: 22px 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.6;
+  }
+  .sug-item {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background .1s;
+  }
+  .sug-item:last-child { border-bottom: none; }
+  .sug-item:hover { background: var(--bg); }
+  .sug-item-code {
+    font-size: 11.5px; font-weight: 700;
+    color: var(--accent); font-family: var(--mono);
+  }
+  .sug-item-name {
+    font-size: 12px; color: var(--text); margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sug-item-zone { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  .cfg-hint-bar {
+    display: none;
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: var(--radius);
+    padding: 9px 13px;
+    font-size: 12.5px;
+    color: var(--accent);
+    margin-bottom: 14px;
+    align-items: center;
+    gap: 10px;
+  }
+  .cfg-hint-bar.show { display: flex; }
+
+  @media (max-width: 900px) {
+    .cfg-layout { flex-direction: column; }
+    .cfg-side   { width: 100%; position: static; }
+  }
+</style>
+
+{# hint bar — aparece ao selecionar sugestão, fora do flex para não deslocar o painel #}
+<div class="cfg-hint-bar" id="cfg-hint-bar">
+  <span>💡</span>
+  <span id="cfg-hint-txt"></span>
+</div>
+
+<div class="cfg-layout">
+<div class="cfg-main">
+
+{# ── PAINEL DE ENTRADA ── #}
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-body">
+
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="mode-btn-ip"     onclick="setMode('ip')">📡 IP direto</button>
+      <button class="mode-btn"        id="mode-btn-codigo" onclick="setMode('codigo')">🔍 Por código</button>
+    </div>
+
+    {# ── painel IP direto ── #}
+    <div id="panel-ip" class="cfg-top">
+      <div class="cfg-field">
+        <label>IP do DVR</label>
+        <input id="inp-ip" type="text" class="form-control"
+               placeholder="ex: 10.99.18.100" style="max-width:190px;"
+               onkeydown="if(event.key==='Enter') carregarIp()">
+      </div>
+      <div class="cfg-field">
+        <label>Porta HTTP</label>
+        <select id="sel-porta-ip" class="form-control">
+          <option value="8080">8080</option>
+          <option value="80">80</option>
+        </select>
+      </div>
+      <div class="cfg-field">
+        <label>Senha admin</label>
+        <div class="senha-wrap">
+          <input id="input-senha" type="password" class="form-control"
+                 placeholder="Senha do admin" style="max-width:210px;"
+                 onkeydown="if(event.key==='Enter') carregarIp()">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-senha"
+                  onclick="toggleSenha()" title="Mostrar/ocultar senha"
+                  style="padding:6px 9px; font-size:15px;">👁</button>
+        </div>
+      </div>
+      <div class="cfg-field" style="align-self:flex-end;">
+        <button class="btn btn-primary" id="btn-carregar" onclick="carregarIp()" style="white-space:nowrap;">
+          ▶ Carregar
+        </button>
+      </div>
+      <span id="ip-erro" style="font-size:12.5px;color:var(--danger);align-self:flex-end;display:none;"></span>
+    </div>
+
+    {# ── painel código ── #}
+    <div id="panel-codigo" class="cfg-top" style="display:none;">
+      <div class="cfg-field">
+        <label>Código do DVR</label>
+        <input id="inp-codigo" type="text" class="form-control"
+               placeholder="ex: 14" style="max-width:190px;"
+               onkeydown="if(event.key==='Enter') buscarCodigo()">
+      </div>
+      <div class="cfg-field">
+        <label>Porta HTTP</label>
+        <select id="sel-porta-cod" class="form-control">
+          <option value="8080">8080</option>
+          <option value="80">80</option>
+        </select>
+      </div>
+      <div class="cfg-field" style="align-self:flex-end;">
+        <button class="btn btn-primary" id="btn-buscar-cod" onclick="buscarCodigo()" style="white-space:nowrap;">
+          🔍 Buscar
+        </button>
+      </div>
+      <div class="cfg-field" style="align-self:flex-end;">
+        <button class="btn btn-ghost btn-sm" id="btn-limpar-cod"
+                onclick="limparCodigo()" style="display:none; color:var(--text3);">
+          ✕ Limpar
+        </button>
+      </div>
+      <span id="cod-erro" style="font-size:12.5px;color:var(--danger);align-self:flex-end;display:none;"></span>
+    </div>
+
+  </div>
+</div>
+
+{# ── CARD DVR ── #}
+<div class="dvr-info-card" id="dvr-card">
+  <div class="dvr-info-header">
+    <div class="dvr-info-title" id="dvr-titulo">—</div>
+    <div class="dvr-status">
+      <span class="dvr-status-dot offline" id="dvr-status-dot"></span>
+      <span id="dvr-status-txt">—</span>
+    </div>
+  </div>
+  <div class="dvr-meta-grid">
+    <div class="dvr-meta-item"><label>Modelo</label><span id="m-modelo">—</span></div>
+    <div class="dvr-meta-item"><label>Número de série</label><span id="m-serie">—</span></div>
+    <div class="dvr-meta-item"><label>Firmware</label><span id="m-firmware">—</span></div>
+    <div class="dvr-meta-item"><label>IP / Porta</label><span id="m-ip">—</span></div>
+    <div class="dvr-meta-item"><label>Canais</label><span id="m-canais">—</span></div>
+  </div>
+  {# linha extra: só aparece no modo código (dados do banco) #}
+  <div class="dvr-section" id="dvr-row-banco" style="display:none; flex-wrap:wrap; gap:16px;">
+    <span class="dvr-section-label">Senha</span>
+    <span id="m-senha" style="font-family:var(--mono);font-size:12.5px;color:var(--text2);"></span>
+    <span class="dvr-section-label" style="margin-left:8px;">HD</span>
+    <span id="m-hd-status"></span>
+    <span id="m-hd-uso" style="font-family:var(--mono);font-size:12px;color:var(--text3);"></span>
+    <span class="dvr-section-label" style="margin-left:8px;">Gravação</span>
+    <span id="m-grav"></span>
+    <span class="dvr-section-label" style="margin-left:8px;">Data/Hora</span>
+    <span id="m-datetime"></span>
+  </div>
+  {# erro de leitura ISAPI (modo IP direto sem senha ou DVR inacessível) #}
+  <div id="dvr-info-erro" style="display:none; margin-top:8px; font-size:12px; color:var(--warn);"></div>
+</div>
+
+{# ── AVISO DESTRUTIVO ── #}
+<div class="danger-bar" id="danger-bar">
+  <span style="font-size:20px;flex-shrink:0;">⚠️</span>
+  <div class="danger-bar-body" id="danger-bar-msg">
+    <strong>Operação destrutiva.</strong> Todos os usuários não-admin serão removidos
+    e a senha do admin será alterada para <code>&lt;prefixo&gt;{últimos 3 do serial}</code>.
+    Essa ação não pode ser desfeita.
+  </div>
+  <div class="danger-bar-btns">
+    <button class="btn btn-ghost btn-sm" onclick="cancelarAtualizar()">Cancelar</button>
+    <button class="btn btn-danger btn-sm" onclick="confirmarAtualizar()">Confirmar</button>
+  </div>
+</div>
+
+{# ── AÇÕES (sempre visíveis) ── #}
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+  <p class="section-label" style="margin:0;">Ações</p>
+  <a href="{{ url_for('configurar.usuarios') }}" class="btn btn-ghost btn-sm" style="font-size:12.5px;">
+    👤 Gerenciar usuários
+  </a>
+</div>
+<div class="acoes-grid">
+
+  <button class="acao-card" id="btn-novo" onclick="executar('novo_dvr')" disabled>
+    <div class="acao-card-icon">🖥️</div>
+    <div class="acao-card-title">Cadastrar Usuários</div>
+    <div class="acao-card-desc">DVR de fábrica ou recém-resetado. Autentica com a senha informada e cadastra os usuários padrão.</div>
+  </button>
+
+  <button class="acao-card" id="btn-terc" onclick="executar('terceirizado')" disabled>
+    <div class="acao-card-icon">👥</div>
+    <div class="acao-card-title">Cadastrar para Terceirizado</div>
+    <div class="acao-card-desc">Cadastra apenas os usuários ausentes. Não remove nem altera os existentes.</div>
+  </button>
+
+  <button class="acao-card danger" id="btn-atualizar" onclick="pedirConfirmacao('atualizar')" disabled>
+    <div class="acao-card-icon">🔄</div>
+    <div class="acao-card-title">Atualizar usuários</div>
+    <div class="acao-card-desc">Remove todos os não-admin e recria os 3 padrão com senha baseada no serial.</div>
+    <span class="acao-tag sem-banco" id="tag-sem-banco">Requer busca por código</span>
+  </button>
+
+  <button class="acao-card" id="btn-import" onclick="executar('importar_config')" disabled>
+    <div class="acao-card-icon">📥</div>
+    <div class="acao-card-title">Importar config</div>
+    <div class="acao-card-desc">Detecta o modelo via ISAPI e envia o .bin. Requer firmware V4.80+.</div>
+    <span class="acao-tag arq"     id="tag-arq-config"></span>
+    <span class="acao-tag sem-arq" id="tag-sem-config">Sem .bin para este modelo</span>
+  </button>
+
+  <button class="acao-card danger" id="btn-del-temp" onclick="pedirConfirmacao('deletar_temp')" disabled>
+    <div class="acao-card-icon">🗑️</div>
+    <div class="acao-card-title">Deletar usuário temp</div>
+    <div class="acao-card-desc">Remove somente o usuário <code>temp</code> criado pelo cadastro para terceirizado. Demais usuários são mantidos.</div>
+  </button>
+
+  <button class="acao-card danger" id="btn-del-users" onclick="pedirConfirmacao('deletar_usuarios')" disabled>
+    <div class="acao-card-icon">👥</div>
+    <div class="acao-card-title">Deletar usuários</div>
+    <div class="acao-card-desc">Remove <strong>todos</strong> os usuários exceto o admin (protegido pelo DVR e nunca deletável).</div>
+  </button>
+
+</div>{# end acoes-grid #}
+
+</div>{# end cfg-main #}
+
+{# ── PAINEL DIREITO: Sugestões de intervenção ── #}
+<div class="cfg-side">
+  <div class="cfg-side-card">
+    <div class="cfg-side-header">
+      ⚠️ Sugestões de intervenção
+      {% if desconfigurados %}
+      <span class="cfg-side-badge">{{ desconfigurados|length }}</span>
+      {% endif %}
+    </div>
+    {% if desconfigurados %}
+      {% for d in desconfigurados %}
+      <div class="sug-item" onclick="selecionarSugestao('{{ d.codigo }}', '{{ d.nome_local|e }}', this)">
+        <div class="sug-item-code">#{{ d.codigo }}</div>
+        <div class="sug-item-name">{{ d.nome_local }}</div>
+        <div class="sug-item-zone">{{ d.zona }}{% if d.secretaria %} &bull; {{ d.secretaria }}{% endif %}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="cfg-side-empty">
+        <div style="font-size:26px; margin-bottom:6px;">✅</div>
+        Nenhum DVR desconfigurado<br>no momento.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+</div>{# end cfg-layout #}
+
+
+{# ── MODAL DE LOG ── #}
+<div class="log-modal-overlay" id="log-modal-overlay" onclick="fecharModalFora(event)">
+  <div class="log-modal" id="log-modal">
+
+    <div class="log-modal-header">
+      <div class="log-modal-title">
+        <span class="log-spinner" id="log-spinner"></span>
+        <span id="log-titulo">Log de execução</span>
+      </div>
+      <div class="log-modal-actions">
+        <button class="btn btn-ghost btn-sm" onclick="limparLog()">Limpar</button>
+        <button class="btn btn-ghost btn-sm" onclick="fecharModal()" style="font-size:16px; padding:4px 10px;">✕</button>
+      </div>
+    </div>
+
+    <div class="log-progress"><div class="log-progress-fill" id="log-progress"></div></div>
+    <div class="log-body" id="log-body"></div>
+
+    <div class="log-modal-footer">
+      <button class="btn btn-ghost btn-sm" id="btn-fechar-modal" onclick="fecharModal()">Fechar</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var _dvr      = null;   // dados do banco (modo código)
+var _modo     = 'ip';   // 'ip' | 'codigo'
+var _eventSrc = null;
+
+function t(id) { return document.getElementById(id); }
+function badge(cls, txt) { return '<span class="badge badge-' + cls + '">' + txt + '</span>'; }
+
+// ── Toggle de modo ─────────────────────────────────────────────────────────
+function setMode(modo) {
+  _modo = modo;
+  t('mode-btn-ip').classList.toggle('active',     modo === 'ip');
+  t('mode-btn-codigo').classList.toggle('active', modo === 'codigo');
+  t('panel-ip').style.display     = modo === 'ip'     ? '' : 'none';
+  t('panel-codigo').style.display = modo === 'codigo' ? '' : 'none';
+
+  // ao trocar de modo, limpa estado
+  _dvr = null;
+  t('dvr-card').classList.remove('show');
+  t('dvr-row-banco').style.display = 'none';
+  t('dvr-info-erro').style.display = 'none';
+  t('danger-bar').classList.remove('show');
+  resetBotoes();
+}
+
+function resetBotoes() {
+  t('btn-novo').disabled      = true;
+  t('btn-terc').disabled      = true;
+  t('btn-atualizar').disabled = true;
+  t('btn-import').disabled    = true;
+  t('btn-del-temp').disabled  = true;
+  t('btn-del-users').disabled = true;
+  t('tag-sem-banco').classList.add('show');
+  t('tag-arq-config').classList.remove('show');
+  t('tag-sem-config').classList.remove('show');
+}
+
+// ── Toggle senha ───────────────────────────────────────────────────────────
+function toggleSenha() {
+  var inp = t('input-senha'), btn = t('btn-toggle-senha');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+
+// ── Modo IP: Carregar ──────────────────────────────────────────────────────
+function carregarIp() {
+  var ip    = t('inp-ip').value.trim();
+  var porta = t('sel-porta-ip').value;
+  var senha = t('input-senha').value.trim();
+  var erroEl = t('ip-erro');
+  erroEl.style.display = 'none';
+
+  if (!ip) { erroEl.textContent = 'Informe o IP.'; erroEl.style.display = ''; t('inp-ip').focus(); return; }
+
+  var btn = t('btn-carregar');
+  btn.disabled = true; btn.textContent = 'Carregando…';
+
+  fetch('/configurar/api/info', {
+    method: 'POST', credentials: 'same-origin',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ip: ip, porta: parseInt(porta), senha: senha}),
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d) {
+    btn.disabled = false; btn.textContent = '▶ Carregar';
+    if (!d.ok) { erroEl.textContent = d.erro; erroEl.style.display = ''; return; }
+    mostrarCardIp(d);
+    habilitarBotoesIp(d);
+    adicionarLog('dim', '── Alvo: ' + ip + ':' + porta + (d.online ? ' (online)' : ' (offline)') + ' ──');
+    if (d.erro_info) adicionarLog('warn', '   Info: ' + d.erro_info);
+  })
+  .catch(function(e) {
+    btn.disabled = false; btn.textContent = '▶ Carregar';
+    erroEl.textContent = e.message || 'Erro de rede.'; erroEl.style.display = '';
+  });
+}
+
+function mostrarCardIp(d) {
+  t('dvr-card').classList.add('show');
+  t('dvr-row-banco').style.display = 'none';
+
+  var titulo = d.ip + ':' + d.porta;
+  if (d.modelo) titulo = d.modelo + ' — ' + d.ip;
+  t('dvr-titulo').textContent = titulo;
+
+  t('dvr-status-dot').className = 'dvr-status-dot ' + (d.online ? 'online' : 'offline');
+  t('dvr-status-txt').textContent = d.online ? 'Online' : 'Offline';
+
+  t('m-modelo').textContent = d.modelo  || '—';
+  t('m-serie').textContent  = d.numero_serie || '—';
+  t('m-ip').textContent     = d.ip + ':' + d.porta;
+  t('m-canais').textContent = d.canais != null ? d.canais + ' canais' : '—';
+
+  var fw = d.firmware || '';
+  if (fw) {
+    var m = fw.match(/V(\d+)\.(\d+)/i);
+    var fwOk = m && (parseInt(m[1]) > 4 || (parseInt(m[1]) === 4 && parseInt(m[2]) >= 80));
+    t('m-firmware').innerHTML = badge(fwOk ? 'ok' : 'warn', fw) +
+      (d.build_fw ? ' <span style="font-size:11px;color:var(--text3)">' + d.build_fw + '</span>' : '');
+  } else {
+    t('m-firmware').innerHTML = '<span style="color:var(--text3)">—</span>';
+  }
+
+  if (d.erro_info) {
+    t('dvr-info-erro').textContent = '⚠ ' + d.erro_info;
+    t('dvr-info-erro').style.display = '';
+  } else {
+    t('dvr-info-erro').style.display = 'none';
+  }
+}
+
+function habilitarBotoesIp(d) {
+  t('btn-novo').disabled      = false;
+  t('btn-terc').disabled      = false;
+  t('btn-atualizar').disabled = false;  // aceita IP direto
+  t('btn-import').disabled    = false;
+  t('btn-del-temp').disabled  = false;
+  t('btn-del-users').disabled = false;
+
+  t('tag-sem-banco').classList.remove('show');
+
+  var tagArq = t('tag-arq-config'), tagSem = t('tag-sem-config');
+  if (d.arq_config) {
+    tagArq.textContent = d.arq_config; tagArq.classList.add('show');
+    tagSem.classList.remove('show');
+  } else if (d.modelo) {
+    tagArq.classList.remove('show'); tagSem.classList.add('show');
+  }
+}
+
+// ── Modo código: Buscar ────────────────────────────────────────────────────
+function buscarCodigo() {
+  var q     = t('inp-codigo').value.trim();
+  var porta = t('sel-porta-cod').value;
+  var erroEl = t('cod-erro');
+  erroEl.style.display = 'none';
+  if (!q) { erroEl.textContent = 'Informe o código.'; erroEl.style.display = ''; return; }
+
+  var btn = t('btn-buscar-cod');
+  btn.disabled = true; btn.textContent = 'Buscando…';
+
+  fetch('/configurar/api/buscar?q=' + encodeURIComponent(q) + '&porta=' + porta,
+        {credentials: 'same-origin'})
+  .then(function(r) {
+    if (!r.ok) return r.json().then(function(j){ throw new Error(j.erro || 'HTTP ' + r.status); });
+    return r.json();
+  })
+  .then(function(d) {
+    btn.disabled = false; btn.textContent = '🔍 Buscar';
+    if (!d.ok) { erroEl.textContent = d.erro; erroEl.style.display = ''; return; }
+    _dvr = d;
+    t('btn-limpar-cod').style.display = '';
+    mostrarCardCodigo(d);
+    habilitarBotoesCode(d);
+    adicionarLog('dim', '── DVR ' + d.codigo + ' carregado do banco (' + d.ip + ':' + d.porta + ') ──');
+    if (d.diag_em) adicionarLog('dim', '   Diagnóstico: ' + d.diag_em);
+  })
+  .catch(function(e) {
+    btn.disabled = false; btn.textContent = '🔍 Buscar';
+    erroEl.textContent = e.message || 'Erro.'; erroEl.style.display = '';
+  });
+}
+
+function mostrarCardCodigo(d) {
+  t('dvr-card').classList.add('show');
+  t('dvr-row-banco').style.display = '';
+  t('dvr-info-erro').style.display = 'none';
+
+  t('dvr-titulo').textContent = 'DVR ' + d.codigo + (d.nome_local ? ' — ' + d.nome_local : ' — ' + d.ip);
+  t('dvr-status-dot').className = 'dvr-status-dot ' + (d.online ? 'online' : 'offline');
+  t('dvr-status-txt').textContent = d.online ? 'Online' : 'Offline';
+
+  t('m-modelo').textContent = d.modelo  || '—';
+  t('m-serie').textContent  = d.numero_serie || '—';
+  t('m-ip').textContent     = d.ip + ':' + d.porta;
+  t('m-canais').textContent = d.canais_ativos != null
+    ? d.canais_ativos + ' ativos / ' + (d.canais || '?') + ' total'
+    : (d.canais || '—') + ' canais';
+
+  var fw = d.firmware || '';
+  if (fw) {
+    var m = fw.match(/V(\d+)\.(\d+)/i);
+    var fwOk = m && (parseInt(m[1]) > 4 || (parseInt(m[1]) === 4 && parseInt(m[2]) >= 80));
+    t('m-firmware').innerHTML = badge(fwOk ? 'ok' : 'warn', fw) +
+      (d.build_fw ? ' <span style="font-size:11px;color:var(--text3)">' + d.build_fw + '</span>' : '');
+  } else {
+    t('m-firmware').innerHTML = '<span style="color:var(--text3)">não lido</span>';
+  }
+
+  // linha banco
+  t('m-senha').textContent = d.mon_senha_ok || '—';
+
+  var hdCls = ({ok:'ok',erro:'danger',nok:'danger'})[d.hd_status] || 'gray';
+  t('m-hd-status').innerHTML = d.hd_status ? badge(hdCls, d.hd_status) : badge('gray','—');
+  if (d.hd_uso_pct != null) {
+    var pctCls = d.hd_uso_pct > 90 ? 'danger' : d.hd_uso_pct > 75 ? 'warn' : 'ok';
+    t('m-hd-uso').innerHTML = badge(pctCls, d.hd_uso_pct + '%') +
+      (d.hd_livre_gb != null ? ' <span style="color:var(--text3)">' + d.hd_livre_gb + 'GB livres / ' + d.hd_cap_gb + 'GB</span>' : '');
+  } else { t('m-hd-uso').innerHTML = ''; }
+
+  if (d.mon_grav) {
+    t('m-grav').innerHTML = badge(d.gravando_hoje ? 'ok' : 'warn', d.gravando_hoje ? 'Gravando' : 'Não grava') +
+      ' <span style="font-size:12px;color:var(--text3)">' + d.mon_grav + '</span>';
+  } else {
+    t('m-grav').innerHTML = badge(d.gravando_hoje ? 'ok' : 'warn',
+      d.gravando_hoje === true ? 'Gravando hoje' : d.gravando_hoje === false ? 'Não grava hoje' : '—');
+  }
+
+  var dtCls = ({ok:'ok',erro:'danger',nok:'warn'})[d.data_hora_status] || 'gray';
+  t('m-datetime').innerHTML = d.data_hora_status ? badge(dtCls, d.data_hora_status) : badge('gray','—');
+}
+
+function habilitarBotoesCode(d) {
+  t('btn-novo').disabled      = false;
+  t('btn-terc').disabled      = false;
+  t('btn-atualizar').disabled = false;
+  t('btn-import').disabled    = false;
+  t('btn-del-temp').disabled  = false;
+  t('btn-del-users').disabled = false;
+  t('tag-sem-banco').classList.remove('show');
+
+  var tagArq = t('tag-arq-config'), tagSem = t('tag-sem-config');
+  if (d.arq_config) {
+    tagArq.textContent = d.arq_config; tagArq.classList.add('show');
+    tagSem.classList.remove('show');
+  } else {
+    tagArq.classList.remove('show'); tagSem.classList.add('show');
+  }
+}
+
+function limparCodigo() {
+  _dvr = null;
+  t('dvr-card').classList.remove('show');
+  t('btn-limpar-cod').style.display = 'none';
+  t('inp-codigo').value = '';
+  t('cod-erro').style.display = 'none';
+  resetBotoes();
+}
+
+// ── Confirmação Atualizar ──────────────────────────────────────────────────
+var _pendingAcao = null;
+var _dangerMsgs = {
+  'atualizar':       '<strong>Operação destrutiva.</strong> Remove TODOS os usuários não-admin, recria os 3 padrão e altera a senha do admin para <code>&lt;prefixo&gt;{serial}</code>. Não pode ser desfeita.',
+  'deletar_temp':    '<strong>Remover usuário temp?</strong> O usuário <code>temp</code> será excluído do DVR. Os demais usuários são mantidos.',
+  'deletar_usuarios':'<strong>Operação destrutiva.</strong> Remove TODOS os usuários exceto o admin. Não pode ser desfeita.',
+};
+function pedirConfirmacao(acao) {
+  _pendingAcao = acao;
+  t('danger-bar-msg').innerHTML = _dangerMsgs[acao] || '<strong>Confirmar operação?</strong>';
+  t('danger-bar').classList.add('show');
+}
+function cancelarAtualizar()  { t('danger-bar').classList.remove('show'); _pendingAcao = null; }
+function confirmarAtualizar() {
+  t('danger-bar').classList.remove('show');
+  if (_pendingAcao) { executar(_pendingAcao); _pendingAcao = null; }
+}
+
+// ── Executar ação ──────────────────────────────────────────────────────────
+function executar(acao) {
+  var ip    = _modo === 'ip' ? t('inp-ip').value.trim() : (_dvr ? _dvr.ip : '');
+  var porta = _modo === 'ip' ? parseInt(t('sel-porta-ip').value) : (_dvr ? _dvr.porta : 8080);
+  var senha = t('input-senha').value.trim();
+
+  if (!ip) { alert('Carregue um DVR antes de executar.'); return; }
+
+  if (['novo_dvr','terceirizado','importar_config','deletar_temp','deletar_usuarios'].indexOf(acao) >= 0 && !senha) {
+    alert('Informe a senha do admin.'); t('input-senha').focus(); return;
+  }
+
+  setRunning(true);
+  var payload = {
+    acao:   acao,
+    ip:     ip,
+    porta:  porta,
+    senha:  senha,
+    codigo: _dvr ? _dvr.codigo : '',
+    canais: _dvr ? _dvr.canais : null,
+  };
+
+  fetch('/configurar/api/executar', {
+    method: 'POST', credentials: 'same-origin',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(payload),
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d) {
+    if (!d.ok) { adicionarLog('err', 'Erro: ' + d.erro); setRunning(false); return; }
+    adicionarLog('step', '── ' + acao + ' → ' + ip + ':' + porta + ' ──');
+    iniciarStream(d.job_id);
+  })
+  .catch(function(e) { adicionarLog('err', 'Erro de rede: ' + e); setRunning(false); });
+}
+
+// ── SSE Stream ─────────────────────────────────────────────────────────────
+function iniciarStream(jobId) {
+  if (_eventSrc) _eventSrc.close();
+  _eventSrc = new EventSource('/configurar/api/stream/' + jobId);
+  var linhas = 0;
+  _eventSrc.onmessage = function(e) {
+    var msg = JSON.parse(e.data);
+    if (msg.type === 'log') {
+      adicionarLog(msg.cls, msg.text); linhas++;
+      t('log-progress').style.width = Math.min(100, Math.round(linhas / 40 * 100)) + '%';
+    } else if (msg.type === 'done') {
+      t('log-progress').style.width = '100%'; setRunning(false); _eventSrc.close();
+      adicionarLog(msg.status === 'ok' ? 'ok' : 'err',
+        msg.status === 'ok' ? '── Concluído ──' : '── Concluído com erros ──');
+    } else if (msg.type === 'error') {
+      adicionarLog('err', msg.text); setRunning(false); _eventSrc.close();
+    }
+  };
+  _eventSrc.onerror = function() { setRunning(false); _eventSrc.close(); };
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function adicionarLog(cls, txt) {
+  var body = t('log-body'), el = document.createElement('span');
+  el.className = 'log-line ' + (cls || 'dim');
+  el.textContent = txt;
+  body.appendChild(el); body.appendChild(document.createTextNode('\n'));
+  body.scrollTop = body.scrollHeight;
+}
+function limparLog() {
+  if (_eventSrc) { _eventSrc.close(); _eventSrc = null; }
+  t('log-body').textContent = ''; t('log-progress').style.width = '0%'; setRunning(false);
+}
+function setRunning(on) {
+  t('log-spinner').classList.toggle('show', on);
+  t('log-titulo').textContent = on ? 'Executando…' : 'Log de execução';
+  // desabilita fechar enquanto executa
+  t('btn-fechar-modal').disabled = on;
+  if (on) abrirModal();
+}
+function abrirModal() {
+  t('log-modal-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function fecharModal() {
+  if (t('log-spinner').classList.contains('show')) return; // não fecha durante execução
+  t('log-modal-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+function fecharModalFora(e) {
+  if (e.target === t('log-modal-overlay')) fecharModal();
+}
+
+// ── Sugestões de intervenção ───────────────────────────────────────────────
+function selecionarSugestao(codigo, nome, el) {
+  setMode('codigo');
+  var inp = t('inp-codigo');
+  inp.value = codigo;
+  var bar = t('cfg-hint-bar');
+  t('cfg-hint-txt').textContent = 'DVR #' + codigo + ' — ' + nome + ' selecionado. Informe a senha e clique em Buscar.';
+  bar.classList.add('show');
+  setTimeout(function() { inp.focus(); inp.select(); }, 60);
+  document.querySelectorAll('.sug-item').forEach(function(item) { item.style.background = ''; });
+  if (el) el.style.background = 'color-mix(in srgb, var(--accent) 10%, transparent)';
+}
+</script>
+{% endblock %}

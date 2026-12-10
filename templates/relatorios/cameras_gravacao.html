@@ -1,0 +1,959 @@
+{% extends 'relatorios/base_rel.html' %}
+{% block page_title %}Câmeras e Gravação{% endblock %}
+{% block page_path %}Relatórios / Câmeras e Gravação{% endblock %}
+{% block export_btn %}<a href="/relatorios/exportar/cameras" class="btn btn-ghost btn-sm" style="gap:4px;">📥 Excel</a>{% endblock %}
+
+{% block rel_content %}
+
+{# ── KPIs ───────────────────────────────────────────────────────────────── #}
+<div class="kpi-row">
+  <div class="kpi {% if kpi_dvrs_sem_sinal > 0 %}c-red{% endif %}">
+    <div class="kpi-num">{{ kpi_dvrs_sem_sinal }}</div>
+    <div class="kpi-lbl">DVRs com câmeras sem sinal</div>
+  </div>
+  <div class="kpi {% if kpi_cameras_inop > 0 %}c-red{% endif %}">
+    <div class="kpi-num">{{ kpi_cameras_inop }}</div>
+    <div class="kpi-lbl">Câmeras inoperantes</div>
+  </div>
+  <div class="kpi {% if pb_canais > 0 %}c-purple{% endif %}" title="Câmeras presas no infravermelho na última varredura diária">
+    <div class="kpi-num">{{ pb_canais }}</div>
+    <div class="kpi-lbl">Câmeras P/B (IR travado)</div>
+    {% if pb_int_canais %}<div style="font-size:10px;color:var(--text3)">+ {{ pb_int_canais }} interna(s) ignorada(s)</div>{% endif %}
+  </div>
+  <div class="kpi {% if kpi_grav_comprometida > 0 %}c-warn{% endif %}">
+    <div class="kpi-num">{{ kpi_grav_comprometida }}</div>
+    <div class="kpi-lbl">Gravação comprometida</div>
+  </div>
+  <div class="kpi {% if kpi_zonas_afetadas > 0 %}c-warn{% endif %}">
+    <div class="kpi-num">{{ kpi_zonas_afetadas }}</div>
+    <div class="kpi-lbl">Zonas afetadas</div>
+  </div>
+  <div class="kpi c-blue">
+    <div class="kpi-num">{{ kpi_ocorrencias_72h }}</div>
+    <div class="kpi-lbl">Ocorrências 72h</div>
+  </div>
+</div>
+
+{# ── Ranking cards ──────────────────────────────────────────────────────── #}
+<style>
+  .rank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px;}
+  .rank-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);
+    padding:14px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-shadow:var(--shadow);}
+  .rank-card:hover{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+  .rank-card-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .rank-card-icon{font-size:18px;line-height:1;}
+  .rank-card-lbl{font-size:12px;color:var(--text3);font-weight:500;}
+  .rank-card-num{font-family:var(--display);font-style:italic;font-size:26px;font-weight:700;
+    color:var(--text);line-height:1;margin-bottom:2px;}
+  .rank-card-sub{font-size:11px;color:var(--text3);margin-bottom:10px;}
+  .rank-card-list{border-top:1px solid var(--border);padding-top:8px;}
+  .rank-item{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:11px;}
+  .rank-item-nome{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;}
+  .rank-item-val{font-weight:700;white-space:nowrap;margin-left:8px;}
+  .rank-link{font-size:11px;color:var(--accent);margin-top:8px;display:block;text-align:right;}
+
+  .rank-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;
+    align-items:flex-start;justify-content:center;padding-top:60px;}
+  .rank-modal-overlay.open{display:flex;}
+  .rank-modal{background:var(--surface);border-radius:var(--radius2);border:1px solid var(--border);
+    width:min(900px,95vw);max-height:80vh;display:flex;flex-direction:column;overflow:hidden;
+    box-shadow:0 8px 32px rgba(0,0,0,.18);}
+  .rank-modal-head{display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0;}
+  .rank-modal-title{font-size:14px;font-weight:600;color:var(--text);}
+  .rank-modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);
+    line-height:1;padding:2px 6px;border-radius:6px;}
+  .rank-modal-close:hover{background:var(--surface2);}
+  .rank-modal-body{overflow-y:auto;flex:1;}
+  .rank-modal-foot{padding:10px 18px;border-top:1px solid var(--border);display:flex;
+    align-items:center;justify-content:space-between;flex-shrink:0;}
+  .rank-pag-info{font-size:12px;color:var(--text3);}
+
+  .score-badge{display:inline-block;padding:2px 9px;border-radius:4px;font-weight:700;font-size:12px;}
+  .score-alto{background:#fee2e2;color:#b91c1c;}
+  .score-medio{background:#fef3c7;color:#92400e;}
+  .score-baixo{background:#f1f5f9;color:#475569;}
+
+  /* ── Disponibilidade de gravacoes ── */
+  .gb{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;
+    font-size:11px;font-weight:700;white-space:nowrap;}
+  .gb-conforme {background:#dcfce7;color:#15803d;}
+  .gb-regular  {background:#dbeafe;color:#1d4ed8;}
+  .gb-alerta   {background:#fef3c7;color:#92400e;}
+  .gb-critico  {background:#fee2e2;color:#b91c1c;}
+  .gb-formacao {background:#f5f3ff;color:#6d28d9;}
+  .gb-semdados {background:#f1f5f9;color:#475569;}
+  [data-theme="dark"] .gb-conforme {background:#0d2818;color:#4ade80;}
+  [data-theme="dark"] .gb-regular  {background:#0a1a2d;color:#60a5fa;}
+  [data-theme="dark"] .gb-alerta   {background:#2d2208;color:#fbbf24;}
+  [data-theme="dark"] .gb-critico  {background:#2d0a0a;color:#f87171;}
+  [data-theme="dark"] .gb-formacao {background:#1a0533;color:#c084fc;}
+  [data-theme="dark"] .gb-semdados {background:#1c2230;color:#8b949e;}
+
+  .dias-cel{font-family:var(--display);font-weight:700;font-size:15px;}
+  .dias-proj{font-size:10px;color:var(--text3);font-weight:500;
+    font-family:var(--sans);margin-left:3px;}
+  .faixa-legenda{display:flex;flex-wrap:wrap;gap:14px;padding:10px 18px;font-size:11px;
+    color:var(--text3);border-top:1px solid var(--border);background:var(--surface2);}
+  .faixa-legenda b{color:var(--text2);font-weight:600;}
+  .zgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:14px 18px;}
+  .zbox{border:1px solid var(--border);border-radius:var(--radius);padding:11px 13px;background:var(--surface2);}
+  .zbox-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;}
+  .zbox-nome{font-size:12px;font-weight:600;}
+  .zbox-num{font-family:var(--display);font-weight:700;font-size:17px;}
+  .zbox-sub{font-size:10px;color:var(--text3);margin-top:6px;}
+  .trend-down{color:var(--danger);font-weight:700;}
+  .kpi.c-purple .kpi-num{color:var(--purple);}
+</style>
+
+<div class="rank-grid">
+
+  <div class="rank-card" onclick="abrirRanking('score')">
+    <div class="rank-card-hd"><span class="rank-card-icon">⚠️</span><span class="rank-card-lbl">Maior score de prioridade</span></div>
+    <div class="rank-card-num">{{ rows_int|length }}</div>
+    <div class="rank-card-sub">DVRs com problemas ativos</div>
+    <div class="rank-card-list">
+      {% for r in rows_int[:3] %}
+      <div class="rank-item">
+        <span class="rank-item-nome">{{ loop.index }}. {{ r.nome_local or r.codigo }}</span>
+        <span class="rank-item-val" style="color:var(--danger)">{{ r.score_int }}</span>
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3)">Sem dados ainda</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver ranking completo →</span>
+  </div>
+
+  <div class="rank-card" onclick="abrirRanking('cameras')">
+    <div class="rank-card-hd"><span class="rank-card-icon">📷</span><span class="rank-card-lbl">Mais câmeras inoperantes</span></div>
+    <div class="rank-card-num">{{ kpi_dvrs_sem_sinal }}</div>
+    <div class="rank-card-sub">DVRs com falha ativa</div>
+    <div class="rank-card-list">
+      {% for r in rows_cam[:3] %}
+      <div class="rank-item">
+        <span class="rank-item-nome">{{ loop.index }}. {{ r.nome_local or r.codigo }}</span>
+        <span class="rank-item-val" style="color:var(--danger)">{{ r.cameras_sem_sinal }} cam</span>
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3)">Sem dados ainda</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver ranking completo →</span>
+  </div>
+
+  <div class="rank-card" onclick="abrirRanking('zona')">
+    <div class="rank-card-hd"><span class="rank-card-icon">📍</span><span class="rank-card-lbl">Pior zona (câmeras sem sinal)</span></div>
+    <div class="rank-card-num">{{ kpi_zonas_afetadas }}</div>
+    <div class="rank-card-sub">zonas com falhas ativas</div>
+    <div class="rank-card-list">
+      {% for z in zona_rows[:3] %}
+      <div class="rank-item">
+        <span class="rank-item-nome">{{ loop.index }}. {{ z.zona }}</span>
+        <span class="rank-item-val"
+          style="color:{% if z.pct_ok < 75 %}var(--danger){% elif z.pct_ok < 90 %}var(--warn){% else %}var(--success){% endif %}">
+          {{ z.pct_ok }}% ok
+        </span>
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3)">Sem dados ainda</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver ranking completo →</span>
+  </div>
+
+  <div class="rank-card" onclick="abrirRanking('grav')">
+    <div class="rank-card-hd"><span class="rank-card-icon">📉</span><span class="rank-card-lbl">Menor retenção de gravação</span></div>
+    <div class="rank-card-num" style="color:{% if grav_kpis['CRITICO'] %}var(--danger){% else %}var(--text){% endif %}">
+      {{ grav_kpis['CRITICO'] }}</div>
+    <div class="rank-card-sub">
+      {% if grav_resumo.medidos %}em nível crítico · média {{ grav_resumo.media }} d
+      {% else %}sem medição ainda{% endif %}
+    </div>
+    <div class="rank-card-list">
+      {% for r in rank_grav[:3] %}
+      <div class="rank-item">
+        <span class="rank-item-nome">{{ loop.index }}. {{ r.nome_local or r.codigo }}</span>
+        <span class="rank-item-val"
+          style="color:{% if r.classe == 'CRITICO' %}var(--danger){% elif r.classe == 'ALERTA' %}var(--warn){% else %}var(--text2){% endif %}">
+          {{ r.dias_txt }} d
+        </span>
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3)">Aguardando rodada das 12h</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver ranking completo →</span>
+  </div>
+
+  <div class="rank-card" onclick="abrirRanking('trend')">
+    <div class="rank-card-hd"><span class="rank-card-icon">🔻</span><span class="rank-card-lbl">Maior queda de retenção</span></div>
+    <div class="rank-card-num" style="color:{% if grav_trend %}var(--warn){% else %}var(--text){% endif %}">
+      {{ grav_trend|length }}</div>
+    <div class="rank-card-sub">perdendo retenção (últimos 35 d)</div>
+    <div class="rank-card-list">
+      {% for r in grav_trend[:3] %}
+      <div class="rank-item">
+        <span class="rank-item-nome">{{ loop.index }}. {{ r.nome_local or r.codigo }}</span>
+        <span class="rank-item-val trend-down">{{ r.antes }} → {{ r.agora }} d</span>
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3)">Precisa de histórico (7 d)</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver tendências →</span>
+  </div>
+
+  <div class="rank-card" onclick="abrirRanking('aberto')">
+    <div class="rank-card-hd"><span class="rank-card-icon">🕐</span><span class="rank-card-lbl">Aberta há mais tempo</span></div>
+    <div class="rank-card-num">{{ rank_aberto|length }}</div>
+    <div class="rank-card-sub">ocorrências em aberto</div>
+    <div class="rank-card-list">
+      {% for r in rank_aberto[:3] %}
+      <div class="rank-item">
+        <span class="rank-item-nome">{{ loop.index }}. {{ r.nome_local or r.codigo }}</span>
+        <span class="rank-item-val"
+          style="color:{% if r.dias_aberto >= 7 %}var(--danger){% elif r.dias_aberto >= 3 %}var(--warn){% else %}var(--text2){% endif %}">
+          {{ r.dias_aberto }}d
+        </span>
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3)">Nenhuma em aberto</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver em manutenção →</span>
+  </div>
+
+</div>
+
+{# ── Modal de ranking completo ──────────────────────────────────────────── #}
+<div class="rank-modal-overlay" id="rankModal" onclick="if(event.target===this)fecharRanking()">
+  <div class="rank-modal">
+    <div class="rank-modal-head">
+      <span class="rank-modal-title" id="rankModalTitle">Ranking</span>
+      <button class="rank-modal-close" onclick="fecharRanking()">✕</button>
+    </div>
+    <div class="rank-modal-body">
+      <div class="rel-tbl-wrap" style="max-height:none">
+        <table class="rel" id="rankTable">
+          <thead id="rankThead"></thead>
+          <tbody id="rankTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rank-modal-foot">
+      <span class="rank-pag-info" id="rankPagInfo"></span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-sm" id="rankPrev" onclick="rankPag(-1)">← Anterior</button>
+        <button class="btn btn-ghost btn-sm" id="rankNext" onclick="rankPag(+1)">Próxima →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RANK_DATA = {
+  score: {
+    titulo: "⚠️ Ranking — score de prioridade",
+    cols: ["#","Código","Unidade","Zona","Sem sinal","Desconfig.","Intermit.","Score"],
+    rows: [{% for r in rows_int %}
+      ["{{ loop.index }}","{{ r.codigo }}","{{ r.nome_local|replace('"','') }}","{{ r.zona }}",
+       "{{ r.cameras_sem_sinal }}","{{ r.canais_desconfig_n }}","{{ r.canais_interm_n }}","{{ r.score_int }}"],
+    {% endfor %}]
+  },
+  cameras: {
+    titulo: "📷 Ranking — câmeras inoperantes",
+    cols: ["#","Código","Unidade","Zona","Status","Sem sinal","% ok"],
+    rows: [{% for r in rows_cam %}
+      ["{{ loop.index }}","{{ r.codigo }}","{{ r.nome_local|replace('"','') }}","{{ r.zona }}",
+       "{{ r.status }}","{{ r.cameras_sem_sinal }}","{{ r.pct_ok }}%"],
+    {% endfor %}]
+  },
+  zona: {
+    titulo: "📍 Ranking — piores zonas",
+    cols: ["#","Zona","DVRs com falha","Câmeras sem sinal","% ok"],
+    rows: [{% for z in zona_rows %}
+      ["{{ loop.index }}","{{ z.zona }}","{{ z.dvrs_com_falha|int }}","{{ z.total_sem_sinal|int }}","{{ z.pct_ok }}%"],
+    {% endfor %}]
+  },
+  grav: {
+    titulo: "📉 Ranking — menor retenção de gravação",
+    cols: ["#","Código","Unidade","Zona","Dias","Pior canal","Classe","Gravando desde","Uso HD"],
+    rows: [{% for r in rank_grav %}
+      ["{{ loop.index }}","{{ r.codigo }}","{{ (r.nome_local or '')|replace('"','') }}","{{ r.zona or '—' }}",
+       "{{ r.dias_txt }}{% if r.projetado %} (proj. {{ r.dias_efetivo }}){% endif %}",
+       "{{ r.dias_min if r.dias_min >= 0 else '—' }}","{{ r.classe_lbl }}",
+       "{{ (r.desde or '—')[:16] }}","{{ r.hd_uso }}%"],
+    {% endfor %}]
+  },
+  trend: {
+    titulo: "🔻 Ranking — maior queda de retenção",
+    cols: ["#","Código","Unidade","Zona","Há 35 d","Hoje","Variação","Medido em","Classe"],
+    rows: [{% for r in grav_trend %}
+      ["{{ loop.index }}","{{ r.codigo }}","{{ (r.nome_local or '')|replace('"','') }}","{{ r.zona or '—' }}",
+       "{{ r.antes }} d","{{ r.agora }} d","{{ r.variacao }} d","{{ r.dia_antes }}","{{ r.classe_lbl }}"],
+    {% endfor %}]
+  },
+  aberto: {
+    titulo: "🕐 Ranking — ocorrências mais antigas",
+    cols: ["#","Código","Unidade","Zona","Canal","Aberto há","Início"],
+    rows: [{% for r in rank_aberto %}
+      ["{{ loop.index }}","{{ r.codigo }}","{{ r.nome_local|replace('"','') }}","{{ r.zona or '—' }}",
+       "{{ r.canal or '—' }}","{{ r.dias_aberto }}d ({{ r.horas_aberto }}h)","{{ (r.dt_inicio or '')[:16] }}"],
+    {% endfor %}]
+  }
+};
+
+let _rankPag = 0, _rankAtual = null;
+const PER_PAG = 15;
+
+function abrirRanking(tipo) {
+  if (tipo === 'aberto' && RANK_DATA.aberto.rows.length === 0) {
+    window.location.href = '/relatorios/manutencao';
+    return;
+  }
+  _rankAtual = tipo; _rankPag = 0;
+  const d = RANK_DATA[tipo];
+  document.getElementById('rankModalTitle').textContent = d.titulo;
+  document.getElementById('rankThead').innerHTML =
+    '<tr>' + d.cols.map(c => '<th>' + c + '</th>').join('') + '</tr>';
+  _renderRankPag();
+  document.getElementById('rankModal').classList.add('open');
+}
+
+function fecharRanking() {
+  document.getElementById('rankModal').classList.remove('open');
+}
+
+function _renderRankPag() {
+  const d = RANK_DATA[_rankAtual];
+  const total = d.rows.length;
+  const inicio = _rankPag * PER_PAG;
+  const fim = Math.min(inicio + PER_PAG, total);
+  const paginas = Math.ceil(total / PER_PAG);
+  document.getElementById('rankTbody').innerHTML = d.rows.slice(inicio, fim).map(r =>
+    '<tr>' + r.map((c, ci) => {
+      let s = '';
+      const last = r.length - 1;
+      if (_rankAtual === 'score' && ci === last)
+        s = parseInt(c) >= 6 ? 'font-weight:700;color:var(--danger)' : parseInt(c) >= 3 ? 'font-weight:700;color:var(--warn)' : '';
+      if (_rankAtual === 'cameras' && ci === last - 1)
+        s = 'font-weight:700;color:var(--danger)';
+      if (_rankAtual === 'grav' && ci === 6) {
+        if (c === 'Crítico')     s = 'font-weight:700;color:var(--danger)';
+        else if (c === 'Alerta') s = 'font-weight:700;color:var(--warn)';
+        else if (c === 'Regular')s = 'color:var(--accent)';
+        else if (c === 'Conforme')s = 'color:var(--success)';
+      }
+      if (_rankAtual === 'trend' && ci === 6)
+        s = 'font-weight:700;color:var(--danger)';
+      return '<td style="' + s + '">' + c + '</td>';
+    }).join('') + '</tr>'
+  ).join('');
+  document.getElementById('rankPagInfo').textContent =
+    'Página ' + (_rankPag + 1) + ' de ' + (paginas || 1) + '  (' + total + ' itens)';
+  document.getElementById('rankPrev').disabled = _rankPag === 0;
+  document.getElementById('rankNext').disabled = fim >= total;
+}
+
+function rankPag(delta) {
+  const paginas = Math.ceil(RANK_DATA[_rankAtual].rows.length / PER_PAG);
+  _rankPag = Math.max(0, Math.min(_rankPag + delta, paginas - 1));
+  _renderRankPag();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRanking(); });
+</script>
+
+{# ── Prioridade de atendimento ──────────────────────────────────────────── #}
+{% if rows_int %}
+<div class="rel-card">
+  <div class="rel-card-head">⚠️ Prioridade de atendimento
+    <span class="rel-card-sub">{{ rows_int|length }} DVR(s) — ordenado por score</span>
+  </div>
+  <div style="padding:6px 18px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <input type="text" placeholder="Filtrar código ou zona…" oninput="filtrar(this,'tbl-prio')"
+      style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+             font-size:12px;font-family:var(--sans);color:var(--text);background:var(--surface);width:220px;">
+    <span style="font-size:11px;color:var(--text3)">
+      Score: câmera sem sinal ×3 + desconfig. ×2 + intermitente ×1
+    </span>
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-prio">
+      <thead>
+        <tr>
+          <th>Código</th><th>Local</th><th>Zona</th><th>Status</th>
+          <th style="text-align:center">Sem sinal</th>
+          <th style="text-align:center">Desconfig.</th>
+          <th style="text-align:center">Intermit.</th>
+          <th>Score</th><th>Verificado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows_int %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td>
+            {% if r.status == 'ONLINE' %}<span class="sb sb-online">ONLINE</span>
+            {% elif r.status == 'OFFLINE' %}<span class="sb sb-offline">OFFLINE</span>
+            {% elif r.status == 'PING ALTO' %}<span class="sb sb-ping">PING ALTO</span>
+            {% elif r.status == 'DESCONFIGURADO' %}<span class="sb sb-desconf">DESCONF.</span>
+            {% elif 'ERRO' in r.status %}<span class="sb sb-erro">{{ r.status }}</span>
+            {% else %}<span style="font-size:11px;color:var(--text3)">{{ r.status }}</span>{% endif %}
+          </td>
+          <td style="text-align:center;{% if r.cameras_sem_sinal > 0 %}font-weight:700;color:var(--danger){% endif %}">
+            {{ r.cameras_sem_sinal if r.cameras_sem_sinal else '—' }}
+          </td>
+          <td style="text-align:center;{% if r.canais_desconfig_n > 0 %}color:var(--warn);font-weight:600{% endif %}">
+            {% if r.canais_desconfig_n > 0 %}
+              <span style="font-family:var(--mono);font-size:11px" title="{{ r.canais_desconfig }}">
+                {{ r.canais_desconfig_n }} ch
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td style="text-align:center;{% if r.canais_interm_n > 0 %}color:var(--warn){% endif %}">
+            {% if r.canais_interm_n > 0 %}
+              <span style="font-family:var(--mono);font-size:11px" title="{{ r.canais_intermitentes }}">
+                {{ r.canais_interm_n }} ch
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            <span class="score-badge
+              {% if r.score_int >= 6 %}score-alto{% elif r.score_int >= 3 %}score-medio{% else %}score-baixo{% endif %}">
+              {{ r.score_int }}
+            </span>
+          </td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">
+            {{ (r.verificado_em or '')[:16] }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{# ── Câmeras inoperantes agora — por zona + tabela ─────────────────────── #}
+<div class="rel-card">
+  <div class="rel-card-head">📷 Câmeras inoperantes agora
+    <span class="rel-card-sub">{{ kpi_dvrs_sem_sinal }} DVR(s) · {{ kpi_cameras_inop }} câmera(s)</span>
+  </div>
+
+  {% if zona_rows %}
+  <div style="padding:12px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;
+              border-bottom:1px solid var(--border);">
+    {% for z in zona_rows %}
+    <div>
+      <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:5px;">{{ z.zona }}</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="bar-wrap">
+          <span class="bar-fill {% if z.pct_ok < 75 %}danger{% elif z.pct_ok < 90 %}warn{% endif %}"
+            style="width:{{ z.pct_ok }}%"></span>
+        </span>
+        <span style="font-size:11px;font-weight:600;
+          {% if z.pct_ok < 75 %}color:var(--danger){% elif z.pct_ok < 90 %}color:var(--warn){% else %}color:var(--success){% endif %}">
+          {{ z.pct_ok }}% ok
+        </span>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:2px;">
+        {{ z.dvrs_com_falha }} DVR(s) · {{ z.total_sem_sinal }} câm. sem sinal
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if rows_cam %}
+  <div style="padding:6px 18px 8px;">
+    <input type="text" placeholder="Filtrar código ou zona…" oninput="filtrar(this,'tbl-cam')"
+      style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+             font-size:12px;font-family:var(--sans);color:var(--text);background:var(--surface);width:220px;">
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-cam">
+      <thead>
+        <tr>
+          <th>Código</th><th>Local</th><th>Zona</th><th>Status DVR</th>
+          <th>Canais</th><th style="text-align:center">Sem sinal</th>
+          <th>% ok</th><th>Desconfig.</th><th>Verificado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows_cam %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td>
+            {% if r.status == 'ONLINE' %}<span class="sb sb-online">ONLINE</span>
+            {% elif 'ERRO' in r.status %}<span class="sb sb-erro">{{ r.status }}</span>
+            {% else %}<span class="sb sb-warn">{{ r.status }}</span>{% endif %}
+          </td>
+          <td>{{ r.canais_total }}ch</td>
+          <td style="text-align:center;color:var(--danger);font-weight:700">{{ r.cameras_sem_sinal }}</td>
+          <td>
+            <span class="bar-wrap">
+              <span class="bar-fill {% if r.pct_ok < 50 %}danger{% elif r.pct_ok < 80 %}warn{% endif %}"
+                style="width:{{ r.pct_ok }}%"></span>
+            </span>
+            <span style="margin-left:5px;font-size:11px">{{ r.pct_ok }}%</span>
+          </td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--warn)">
+            {{ r.canais_desconfig or '—' }}
+          </td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">
+            {{ (r.verificado_em or '')[:16] }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rel-empty">✅ Nenhuma câmera inoperante detectada.</div>
+  {% endif %}
+</div>
+
+{# ── Câmeras preto e branco (IR travado) — app/pb_auto.py ─────────────── #}
+<style>
+.pb-chip{border:1px solid var(--border2);background:var(--surface);border-radius:999px;padding:4px 12px;
+  font-size:12px;cursor:pointer;color:var(--text2);font-family:var(--sans);}
+.pb-chip.on{background:var(--purple-lt);border-color:var(--purple-md);color:var(--purple);font-weight:600;}
+.pb-ch{display:inline-block;font-family:var(--mono);font-size:11px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:4px;padding:0 6px;margin:1px;}
+.pb-ch.barra{background:var(--danger-lt);color:var(--danger);border-color:transparent;font-weight:600;}
+.pb-th{width:72px;height:40px;object-fit:cover;border-radius:4px;margin-right:4px;cursor:zoom-in;
+  border:1px solid var(--border);vertical-align:middle;background:var(--surface2);}
+.pb-novo{background:var(--purple);color:#fff;border-radius:4px;font-size:10px;padding:0 5px;margin-left:4px;}
+#pbModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;
+  align-items:center;justify-content:center;cursor:zoom-out;}
+#pbModal img{max-width:85vw;max-height:85vh;border-radius:8px;}
+.pb-chip.int{border-style:dashed;}
+.pb-titulo{color:inherit;text-decoration:none;border-bottom:1px dashed var(--purple-md);}
+.pb-titulo:hover{color:var(--purple);border-bottom-color:var(--purple);}
+.pb-tb{display:inline-block;vertical-align:top;margin-right:6px;text-align:left;}
+.pb-tb .pb-th{display:block;margin-right:0;}
+.amb-btn{margin-top:3px;font-size:10px;border:1px solid var(--border2);background:var(--surface);
+  color:var(--text2);border-radius:5px;padding:0 6px;cursor:pointer;font-family:var(--sans);}
+.amb-btn:hover{border-color:var(--purple-md);color:var(--purple);}
+.amb-nota{font-size:9px;color:var(--text3);white-space:nowrap;}
+.pb-rechk{border:1px solid var(--purple-md);background:var(--surface);color:var(--purple);border-radius:6px;
+  padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:var(--sans);}
+.pb-rechk:hover{background:var(--purple-lt);}
+.pb-rechk[disabled]{opacity:.6;cursor:default;}
+.pb-rechk-st{font-size:11px;color:var(--text2);font-weight:400;white-space:nowrap;margin-right:6px;}
+.pb-rechk-bar{display:inline-block;width:90px;height:6px;background:var(--surface2);border-radius:3px;
+  vertical-align:middle;margin-left:6px;overflow:hidden;}
+.pb-rechk-bar i{display:block;height:100%;width:0;background:var(--purple);}
+</style>
+<div class="rel-card">
+  <div class="rel-card-head"><span><a href="/relatorios/cameras_pb" class="pb-titulo" title="Abrir a página das câmeras P/B (revisar e marcar internos)">🌗 Câmeras preto e branco (IR travado) ↗</a>
+    <span class="rel-card-sub">
+      {% if pb_ultima %}{{ pb_rows|length }} DVR(s) · {{ pb_canais }} canal(is) ·
+        varredura diária às {{ '%02d'|format(pb_hora) }}h · última {{ pb_ultima[8:10] }}/{{ pb_ultima[5:7] }} {{ pb_ultima[11:16] }}{% if pb_int_canais %} · {{ pb_int_canais }} interno(s) fora da conta{% endif %}
+      {% else %}nenhuma varredura ainda — roda diariamente às {{ '%02d'|format(pb_hora) }}h{% endif %}
+    </span></span>
+    {% if pb_canais %}
+    <span><span class="pb-rechk-st" id="pb-rechk-st" style="display:none"></span>
+    {% if pb_na_janela %}
+    <button type="button" class="pb-rechk" id="pb-rechk"
+      title="Captura de novo só os {{ pb_canais }} canais P/B desta lista (não os internos). Use depois de corrigir a câmera.">🔄 Rechecar só os P/B ({{ pb_canais }})</button>
+    {% else %}
+    <button type="button" class="pb-rechk" disabled
+      title="À noite o IR é normal: a checagem só roda entre 8h e 16h">🔄 Rechecar só os P/B · só 8h-16h</button>
+    {% endif %}</span>
+    <script>
+    (function(){
+      var btn = document.getElementById('pb-rechk'), st = document.getElementById('pb-rechk-st');
+      if (!btn) return;
+      var viuRodando = false, texto = btn.textContent;
+      function acompanhar(){
+        fetch('/relatorios/pb_status').then(function(r){ return r.json(); }).then(function(d){
+          if (d.em_andamento) {
+            viuRodando = true;
+            btn.disabled = true; btn.textContent = '🔄 Rechecando…';
+            var pct = d.total ? Math.round(100 * d.progresso / d.total) : 0;
+            st.style.display = '';
+            st.innerHTML = (d.tipo === 'so_pb' ? 'Rechecando… ' : 'Varredura diária… ') + d.progresso + '/' + d.total +
+              ' DVRs<span class="pb-rechk-bar"><i style="width:' + pct + '%"></i></span>';
+            setTimeout(acompanhar, 3000);
+          } else if (viuRodando) {
+            location.reload();
+          } else {
+            btn.disabled = false; btn.textContent = texto; st.style.display = 'none';
+          }
+        }).catch(function(){ setTimeout(acompanhar, 5000); });
+      }
+      btn.addEventListener('click', function(){
+        btn.disabled = true;
+        fetch('/relatorios/pb_rechecar', {method: 'POST'})
+          .then(function(r){ return r.json(); }).then(function(j){
+            if (!j.ok) { alert('Não iniciou: ' + (j.error || '')); btn.disabled = false; return; }
+            btn.textContent = '🔄 Rechecando…';
+            st.style.display = ''; st.textContent = 'Iniciando…';
+            var tentativas = 0;
+            (function esperar(){            // worker leva ate 5 s para pegar o comando
+              fetch('/relatorios/pb_status').then(function(r){ return r.json(); }).then(function(d){
+                if (d.em_andamento) { acompanhar(); }
+                else if (++tentativas > 10) { location.reload(); }   // ja acabou (ou nao pegou): recarrega
+                else { setTimeout(esperar, 2000); }
+              });
+            })();
+          }).catch(function(){ alert('Falha de rede'); btn.disabled = false; });
+      });
+      acompanhar();                         // ja ha varredura rodando? mostra o progresso
+    })();
+    </script>
+    {% endif %}
+  </div>
+  {% if pb_rows or pb_int_rows %}
+  <div style="padding:10px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--border);">
+    <button type="button" class="pb-chip on" data-pbf="todos">Todos ({{ pb_rows|length }})</button>
+    <button type="button" class="pb-chip" data-pbf="barra">Com barra lateral ({{ pb_barra }})</button>
+    <button type="button" class="pb-chip" data-pbf="novos">Novos hoje ({{ pb_novos }})</button>
+    <button type="button" class="pb-chip" data-pbf="velhos">P/B há 3+ dias ({{ pb_velhos }})</button>
+    <button type="button" class="pb-chip int" data-pbf="internos"
+      title="Ambiente fechado com luz apagada: IR ligado é normal, não conta como defeito">🏠 Internos — IR normal ({{ pb_int_canais }})</button>
+    <input type="text" id="pb-busca" placeholder="Filtrar código ou zona…"
+      style="margin-left:auto;padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+             font-size:12px;font-family:var(--sans);color:var(--text);background:var(--surface);width:220px;">
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-pb">
+      <thead>
+        <tr><th>Código</th><th>Local</th><th>Zona</th><th style="text-align:center">Canais P/B</th>
+            <th>Canais</th><th>Imagem (clique)</th><th>P/B desde</th><th>Verificado</th></tr>
+      </thead>
+      <tbody>
+        {% for r in pb_rows + pb_int_rows %}
+        <tr data-barra="{{ 1 if r.barra else 0 }}" data-dias="{{ r.dias }}" data-int="{{ 1 if r.interno else 0 }}"
+            {% if r.interno %}style="display:none"{% endif %}>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td style="text-align:center;color:var(--purple);font-weight:700">{{ r.canais|length }}</td>
+          <td>{% for c in r.canais %}<span class="pb-ch{% if c.barra %} barra{% endif %}"
+                {% if c.barra %}title="faixa preta lateral"{% endif %}>c{{ c.canal }}{% if c.barra %} ▌{% endif %}</span>{% endfor %}</td>
+          <td>{% for c in r.canais %}<div class="pb-tb"><img class="pb-th" loading="lazy" alt="c{{ c.canal }}" title="Canal {{ c.canal }}"
+                src="{{ url_for('relatorios.pb_img', dvr_id=r.dvr_id, canal=c.canal) }}"
+                onerror="this.style.visibility='hidden'">
+              {% if r.interno %}<button type="button" class="amb-btn" data-dvr="{{ r.dvr_id }}" data-canal="{{ c.canal }}"
+                data-amb="externo" title="Volta a contar como P/B com defeito">🌳 É externo</button>
+              {% elif not c.barra %}<button type="button" class="amb-btn" data-dvr="{{ r.dvr_id }}" data-canal="{{ c.canal }}"
+                data-amb="interno" title="Sala fechada com luz apagada: IR normal, sai da conta">🏠 Interno</button>{% endif %}
+              {% if c.manual %}<button type="button" class="amb-btn" data-dvr="{{ r.dvr_id }}" data-canal="{{ c.canal }}"
+                data-amb="auto" title="Desfaz a correção manual">↺ auto</button>{% endif %}
+              <div class="amb-nota">{% if c.manual %}{{ c.manual }} (manual){% elif c.barra %}barra: sempre conta{% elif c.nota is not none %}{{ 'interno' if r.interno else 'externo' }} (auto) · {{ '%.2f'|format(c.nota) }}{% else %}não avaliado{% endif %}</div>
+            </div>{% endfor %}</td>
+          <td style="font-family:var(--mono);font-size:12px">
+            {{ r.pb_desde[8:10] }}/{{ r.pb_desde[5:7] }}{% if r.dias == 0 %}<span class="pb-novo">novo</span>{% endif %}
+            <div style="font-size:10px;color:var(--text3)">{{ r.dias }} dia(s)</div>
+          </td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">
+            {{ r.verificado_em[8:10] }}/{{ r.verificado_em[5:7] }} {{ r.verificado_em[11:16] }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:8px 18px;font-size:11px;color:var(--text3);">
+    <span class="pb-ch barra">c2 ▌</span> = canal com faixa preta lateral (costuma voltar só reiniciando o DVR).
+    Ação sugerida: reiniciar o DVR e fixar a tecnologia/modo cor na câmera.<br>
+    🏠 Interno = ambiente fechado com luz apagada: o IR ligado é normal e o canal não conta (nem no Monitoramento).
+    Classificação automática; o botão corrige e a correção vale nas próximas varreduras. Canal com barra conta sempre.
+  </div>
+  <div id="pbModal"><img id="pbModalImg" alt=""></div>
+  <script>
+  (function(){
+    var modo = 'todos', q = '';
+    function aplicar(){
+      document.querySelectorAll('#tbl-pb tbody tr').forEach(function(tr){
+        var d = parseInt(tr.dataset.dias || '0', 10), interno = tr.dataset.int === '1', ok =
+          modo === 'internos' ? interno : (!interno && (
+          modo === 'todos' || (modo === 'barra' && tr.dataset.barra === '1') ||
+          (modo === 'novos' && d === 0) || (modo === 'velhos' && d >= 3)));
+        if (ok && q && tr.textContent.toLowerCase().indexOf(q) < 0) ok = false;
+        tr.style.display = ok ? '' : 'none';
+      });
+    }
+    document.querySelectorAll('.pb-chip').forEach(function(b){
+      b.addEventListener('click', function(){
+        document.querySelectorAll('.pb-chip').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on'); modo = b.dataset.pbf; aplicar();
+      });
+    });
+    document.getElementById('pb-busca').addEventListener('input', function(){
+      q = this.value.toLowerCase(); aplicar();
+    });
+    var modal = document.getElementById('pbModal'), mimg = document.getElementById('pbModalImg');
+    document.querySelectorAll('#tbl-pb .pb-th').forEach(function(im){
+      im.addEventListener('click', function(){ mimg.src = im.src; modal.style.display = 'flex'; });
+    });
+    modal.addEventListener('click', function(){ modal.style.display = 'none'; });
+    document.querySelectorAll('#tbl-pb .amb-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        b.disabled = true;
+        fetch('{{ url_for("relatorios.pb_ambiente", dvr_id=0, canal=0) }}'.replace(/\/0\/0$/, '/' + b.dataset.dvr + '/' + b.dataset.canal), {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ambiente: b.dataset.amb})
+        }).then(function(r){ return r.json(); }).then(function(j){
+          if (j.ok) { location.reload(); } else { alert('Falha: ' + (j.error || '')); b.disabled = false; }
+        }).catch(function(){ alert('Falha de rede'); b.disabled = false; });
+      });
+    });
+  })();
+  </script>
+  {% else %}
+  <div class="rel-empty">✅ Nenhuma câmera preto e branco na última varredura.</div>
+  {% endif %}
+</div>
+
+{# ── Disponibilidade de gravações ───────────────────────────────────────── #}
+<div class="rel-card">
+  <div class="rel-card-head">
+    <span>💾 Disponibilidade de gravações
+      <span class="rel-card-sub">
+        {% if grav_resumo.medidos %}
+          {{ grav_resumo.medidos }} medido(s) · média {{ grav_resumo.media }} d ·
+          mediana {{ grav_resumo.mediana }} d · {{ grav_resumo.pct_ab30 }}% abaixo de {{ meta_dias }} d
+        {% else %}
+          nenhuma medição ainda — a coleta roda diariamente às 12h
+        {% endif %}
+      </span>
+    </span>
+  </div>
+
+  {# KPIs por classe #}
+  <div class="kpi-row" style="padding:14px 18px;margin-bottom:0;border-bottom:1px solid var(--border);">
+    <div class="kpi {% if grav_kpis['CONFORME'] %}c-green{% endif %}">
+      <div class="kpi-num">{{ grav_kpis['CONFORME'] }}</div>
+      <div class="kpi-lbl">Conforme (&gt; {{ meta_dias }} dias)</div>
+    </div>
+    <div class="kpi {% if grav_kpis['REGULAR'] %}c-blue{% endif %}">
+      <div class="kpi-num">{{ grav_kpis['REGULAR'] }}</div>
+      <div class="kpi-lbl">Regular (20&ndash;30 dias)</div>
+    </div>
+    <div class="kpi {% if grav_kpis['ALERTA'] %}c-warn{% endif %}">
+      <div class="kpi-num">{{ grav_kpis['ALERTA'] }}</div>
+      <div class="kpi-lbl">Alerta (10&ndash;20 dias)</div>
+    </div>
+    <div class="kpi {% if grav_kpis['CRITICO'] %}c-red{% endif %}">
+      <div class="kpi-num">{{ grav_kpis['CRITICO'] }}</div>
+      <div class="kpi-lbl">Crítico (&lt; 10 dias)</div>
+    </div>
+    <div class="kpi {% if grav_kpis['EM_FORMACAO'] %}c-purple{% endif %}">
+      <div class="kpi-num">{{ grav_kpis['EM_FORMACAO'] }}</div>
+      <div class="kpi-lbl">Em formação (HD novo)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">{{ grav_kpis['SEM_DADOS'] + grav_kpis['N/A'] }}</div>
+      <div class="kpi-lbl">Sem dados / N/A</div>
+    </div>
+  </div>
+
+  {% if rank_grav %}
+  <div style="padding:6px 18px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    <input type="text" placeholder="Filtrar código ou zona…" oninput="filtrar(this,'tbl-grav')"
+      style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+             font-size:12px;font-family:var(--sans);color:var(--text);background:var(--surface);width:220px;">
+    <span style="font-size:11px;color:var(--text3)">
+      Ordenado por severidade e depois por dias — quem precisa de atendimento primeiro
+    </span>
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-grav">
+      <thead>
+        <tr>
+          <th>Código</th><th>Local</th><th>Zona</th>
+          <th>Dias</th><th style="text-align:center">Pior canal</th><th>Classe</th>
+          <th>Gravando desde</th><th>HD</th><th>Uso HD</th><th>Medido em</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rank_grav %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td class="dias-cel"
+            style="color:{% if r.classe == 'CRITICO' %}var(--danger)
+                         {%- elif r.classe == 'ALERTA' %}var(--warn)
+                         {%- elif r.classe == 'CONFORME' %}var(--success)
+                         {%- elif r.classe == 'EM_FORMACAO' %}var(--purple)
+                         {%- else %}var(--accent){% endif %}"
+            title="{{ r.motivo }}">
+            {{ r.dias_txt }}
+            {%- if r.projetado %}<span class="dias-proj">proj. {{ r.dias_efetivo }}</span>{% endif %}
+          </td>
+          <td style="text-align:center">
+            {%- if r.dias_min >= 0 and r.dias_min != r.dias -%}
+              <span style="color:var(--warn);font-weight:600">{{ r.dias_min }}</span>
+            {%- elif r.dias_min >= 0 -%}{{ r.dias_min }}
+            {%- else -%}—{%- endif -%}
+          </td>
+          <td><span class="gb {{ r.classe_css }}" title="{{ r.motivo }}">{{ r.classe_lbl }}</span></td>
+          <td style="font-family:var(--mono);font-size:11px">{{ (r.desde or '—')[:16] }}</td>
+          <td style="font-size:11px">{% if r.hd_gb %}{{ '%.0f'|format(r.hd_gb) }} GB{% else %}—{% endif %}</td>
+          <td>
+            <span class="bar-wrap">
+              <span class="bar-fill {% if r.hd_uso >= 95 %}danger{% elif r.hd_uso >= 85 %}warn{% endif %}"
+                style="width:{{ r.hd_uso }}%"></span>
+            </span>
+            <span style="margin-left:5px;font-size:11px">{{ r.hd_uso }}%</span>
+          </td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">
+            {{ (r.verificado_em or '')[:16] }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="faixa-legenda">
+    <span><b>Conforme</b> acima de {{ meta_dias }} dias</span>
+    <span><b>Regular</b> 20 a 30</span>
+    <span><b>Alerta</b> 10 a 20</span>
+    <span><b>Crítico</b> até 10</span>
+    <span><b>Em formação</b> HD trocado/formatado ainda acumulando</span>
+    <span><b>proj.</b> dias projetados para o HD cheio</span>
+    <span><b>90+</b> piso da janela de busca — pode ser maior</span>
+    <span><b>Pior canal</b> menor valor entre os canais que gravam</span>
+  </div>
+  {% else %}
+  <div class="rel-empty">
+    Nenhuma medição de retenção ainda.<br>
+    <span style="font-size:11px">A thread <code>dvr-retencao-auto</code> coleta diariamente às 12h.</span>
+  </div>
+  {% endif %}
+</div>
+
+{# ── Retenção média por zona ────────────────────────────────────────────── #}
+{% if grav_zonas %}
+<div class="rel-card">
+  <div class="rel-card-head">
+    <span>📍 Retenção média por zona
+      <span class="rel-card-sub">barra: {{ meta_dias }} dias = 100% (meta) · apenas equipamentos medidos</span>
+    </span>
+  </div>
+  <div class="zgrid">
+    {% for z in grav_zonas %}
+    <div class="zbox">
+      <div class="zbox-top">
+        <span class="zbox-nome">{{ z.zona }}</span>
+        <span class="zbox-num"
+          style="color:{% if z.media <= 10 %}var(--danger){% elif z.media <= 20 %}var(--warn){% elif z.media <= meta_dias %}var(--accent){% else %}var(--success){% endif %}">
+          {{ z.media }} d
+        </span>
+      </div>
+      <span class="bar-wrap" style="width:100%">
+        <span class="bar-fill {% if z.media <= 10 %}danger{% elif z.media <= 20 %}warn{% endif %}"
+          style="width:{{ z.pct }}%"></span>
+      </span>
+      <div class="zbox-sub">
+        {{ z.n }} medido(s)
+        {%- if z.criticos %} · <span style="color:var(--danger);font-weight:600">{{ z.criticos }} crítico(s)</span>{% endif %}
+        {%- if z.alerta %} · <span style="color:var(--warn)">{{ z.alerta }} alerta</span>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{# ── Queda de retenção ──────────────────────────────────────────────────── #}
+{% if grav_trend %}
+<div class="rel-card">
+  <div class="rel-card-head">
+    <span>🔻 Queda de retenção
+      <span class="rel-card-sub">
+        {{ grav_trend|length }} equipamento(s) · comparação com a medição mais antiga dos últimos 35 dias
+        · queda progressiva costuma anteceder falha de HD
+      </span>
+    </span>
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-trend">
+      <thead>
+        <tr>
+          <th>Código</th><th>Local</th><th>Zona</th>
+          <th>Antes</th><th>Hoje</th><th>Variação</th><th>Medido em</th><th>Classe</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in grav_trend %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td>{{ r.antes }} d</td>
+          <td style="font-weight:600">{{ r.agora }} d</td>
+          <td class="trend-down">{{ r.variacao }} d</td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">{{ r.dia_antes }}</td>
+          <td><span class="gb {{ r.classe_css }}">{{ r.classe_lbl }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{# ── Histórico 72h ──────────────────────────────────────────────────────── #}
+<div class="rel-card">
+  <div class="rel-card-head">🕐 Ocorrências fechadas — últimas 72h
+    <span class="rel-card-sub">{{ historico|length }} registro(s)</span>
+  </div>
+  {% if historico %}
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead>
+        <tr>
+          <th>Código</th><th>Local</th><th>Zona</th>
+          <th>Canal</th><th>Início</th><th>Duração</th><th>Atendimento</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in historico %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ h.codigo }}</td>
+          <td>{{ h.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ h.zona or '—' }}</span></td>
+          <td style="font-family:var(--mono)">{{ h.canal or '—' }}</td>
+          <td style="font-family:var(--mono);font-size:11px">{{ (h.dt_inicio or '')[:16] }}</td>
+          <td style="font-weight:600">{{ '%.1f'|format(h.duracao_horas or 0) }}h</td>
+          <td>
+            {% if h.status_atend == 'concluido' %}<span class="sb sb-conc">✓ Concluído</span>
+            {% elif h.status_atend == 'programado' %}<span class="sb sb-prog">Programado</span>
+            {% else %}<span class="sb sb-pend">Pendente</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rel-empty">Nenhuma ocorrência fechada nas últimas 72h.</div>
+  {% endif %}
+</div>
+
+<script>
+function filtrar(input, tblId) {
+  var q = input.value.toLowerCase();
+  document.getElementById(tblId).querySelectorAll('tbody tr').forEach(function(tr) {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+
+{% endblock %}

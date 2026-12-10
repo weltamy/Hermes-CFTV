@@ -1,0 +1,70 @@
+{
+ "codigo": "4287",
+ "funcao": "monitorar",
+ "agora": "2026-10-29T09:03:05.165716",
+ "dvr_raw": {
+  "codigo_original": "4287",
+  "ip": "10.99.8.231",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DS-7208HGHI-K1/CVBS",
+  "canais": 8,
+  "tipo_stream": "hikvision",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:45:22",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "hikvision",
+  "modelo_detectado": "DS-7208HGHI-K1/CVBS",
+  "canais_detectados": 8,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 4287",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "OFFLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [],
+ "pings": [
+  {
+   "addr": [
+    "10.99.8.231",
+    8080
+   ],
+   "ok": false,
+   "erro": "TimeoutError",
+   "msg": "timed out",
+   "dur": 4.002
+  },
+  {
+   "addr": [
+    "10.99.8.231",
+    80
+   ],
+   "ok": false,
+   "erro": "TimeoutError",
+   "msg": "timed out",
+   "dur": 4.003
+  },
+  {
+   "addr": [
+    "10.99.8.231",
+    554
+   ],
+   "ok": false,
+   "erro": "TimeoutError",
+   "msg": "timed out",
+   "dur": 2.005
+  }
+ ],
+ "saida_gravada": "",
+ "retorno": "{'codigo': '4287', 'ip': '10.99.8.231', 'tipo': 'hikvision', 'modelo': 'DS-7208HGHI-K1/CVBS', 'status_anterior': 'OFFLINE', 'senha_ok': None, 'detalhe_hd': 'sem resposta em porta 8080, 80 e RTSP', 'detalhe_datetime': None, 'verificado_em': '2026-10-29 09:03:05', 'status': 'OFFLINE'}"
+}

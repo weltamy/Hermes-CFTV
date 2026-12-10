@@ -1,0 +1,20 @@
+name: testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Testes unitarios
+        run: |
+          for t in testar/test_*.py; do echo "== $t"; python "$t" || exit 1; done
+      - name: Fixtures de DVR
+        run: python testar/fixtures_dvr.py reproduzir

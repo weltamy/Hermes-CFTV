@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block page_title %}Usuários DVR{% endblock %}
+{% block page_path %}ferramentas / configurar dvr / usuários{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('configurar.configurar') }}" class="btn btn-ghost btn-sm">← Voltar</a>
+{% endblock %}
+
+{% block content %}
+
+{# ── Segmented tabs ───────────────────────────────────────────────────────── #}
+<div class="seg" id="credTabs" style="margin-bottom:20px">
+  <button class="seg-btn active" data-tab="padrao" onclick="trocarAba(this,'padrao')">Usuários Padrão</button>
+  <button class="seg-btn" data-tab="terceirizado" onclick="trocarAba(this,'terceirizado')">Usuários Terceirizado</button>
+</div>
+
+{# ── Painel padrão ────────────────────────────────────────────────────────── #}
+<div id="painel-padrao">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="nav-icon" style="color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="18" cy="9.5" r="2.2"/><path d="M16 19a4 4 0 0 1 5.5-3.7"/></svg></span>
+        DVR Padrão · Cadastrar Usuários
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="abrirFormNovo('padrao')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Adicionar
+      </button>
+    </div>
+    <div class="table-wrap" id="tabela-padrao"></div>
+  </div>
+</div>
+
+{# ── Painel terceirizado ───────────────────────────────────────────────────── #}
+<div id="painel-terceirizado" style="display:none">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="nav-icon" style="color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="18" cy="9.5" r="2.2"/><path d="M16 19a4 4 0 0 1 5.5-3.7"/></svg></span>
+        Cadastrar para Terceirizado
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="abrirFormNovo('terceirizado')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:14px;height:14px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Adicionar
+      </button>
+    </div>
+    <div class="table-wrap" id="tabela-terceirizado"></div>
+  </div>
+</div>
+
+{# ── Modal novo / editar ───────────────────────────────────────────────────── #}
+<div id="modal-overlay" class="cred-modal-overlay" style="display:none" onclick="fecharModalFora(event)">
+  <div class="cred-modal" style="max-width:420px" onclick="event.stopPropagation()">
+    <div class="cred-modal-header">
+      <span id="modal-titulo">Usuário</span>
+      <button class="cred-close" onclick="fecharModal()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="cred-modal-body">
+      <input type="hidden" id="f-perfil">
+      <input type="hidden" id="f-nome-original">
+
+      <div class="form-group">
+        <label class="form-label">Nome de usuário</label>
+        <input type="text" class="form-control" id="f-nome" placeholder="ex: tecnico">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senha</label>
+        <div class="input-group">
+          <input type="password" class="form-control" id="f-senha" placeholder="Senha">
+          <button class="ig-btn" type="button" onclick="toggleSenha('f-senha',this)">👁</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Nível</label>
+        <select class="form-control" id="f-nivel">
+          <option value="Operator">Operator</option>
+          <option value="Viewer" selected>Viewer</option>
+          <option value="Administrator">Administrator</option>
+        </select>
+      </div>
+      <div id="modal-erro" class="text-danger" style="display:none;font-size:12.5px;margin-top:10px"></div>
+    </div>
+    <div class="cred-modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="salvarUsuario()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+{# ── Modal confirmar exclusão ──────────────────────────────────────────────── #}
+<div id="modal-excluir-overlay" class="cred-modal-overlay" style="display:none" onclick="fecharExcluir()">
+  <div class="cred-modal" style="max-width:380px" onclick="event.stopPropagation()">
+    <div class="cred-modal-header">
+      <span>Confirmar exclusão</span>
+      <button class="cred-close" onclick="fecharExcluir()" aria-label="Fechar">✕</button>
+    </div>
+    <div class="cred-modal-body">
+      <p style="color:var(--text2)">Excluir usuário <strong id="excluir-nome" style="color:var(--text)"></strong> do perfil <strong id="excluir-perfil" style="color:var(--text)"></strong>?</p>
+    </div>
+    <div class="cred-modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="fecharExcluir()">Cancelar</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmarExcluir()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ── Segmented tab control ── */
+  .seg {
+    display: inline-flex; gap: 3px; padding: 3px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .seg-btn {
+    border: none; background: none; cursor: pointer;
+    padding: 6px 16px; border-radius: 6px;
+    font-family: var(--sans); font-size: 13px; font-weight: 600;
+    color: var(--text2); transition: all .12s;
+  }
+  .seg-btn:hover { color: var(--text); }
+  .seg-btn.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+
+  /* ── Senha cell ── */
+  .senha-mask { font-family: var(--mono); letter-spacing: .12em; color: var(--text2); }
+  .senha-toggle {
+    border: none; background: none; cursor: pointer;
+    color: var(--text3); font-size: 13px; padding: 0; margin-left: 6px; line-height: 1;
+  }
+  .senha-toggle:hover { color: var(--text2); }
+
+  /* ── Level badges ── */
+  .badge-Operator      { background: var(--accent-lt);  color: var(--accent);  border: 1px solid var(--accent-md); }
+  .badge-Viewer        { background: var(--success-lt); color: var(--success); border: 1px solid #bbf7d0; }
+  .badge-Administrator { background: var(--warn-lt);    color: var(--warn);    border: 1px solid #fde68a; }
+
+  /* ── Input group (password field) ── */
+  .input-group { display: flex; }
+  .input-group .form-control { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .ig-btn {
+    border: 1px solid var(--border2); border-left: none;
+    border-top-right-radius: var(--radius); border-bottom-right-radius: var(--radius);
+    background: var(--surface2); color: var(--text2);
+    padding: 0 13px; cursor: pointer; font-size: 14px;
+  }
+  .ig-btn:hover { background: var(--bg); }
+
+  /* ── Modal ── */
+  .cred-modal-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(17,24,39,.45); backdrop-filter: blur(2px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    animation: fadeDown .15s ease;
+  }
+  [data-theme="dark"] .cred-modal-overlay { background: rgba(0,0,0,.6); }
+  .cred-modal {
+    width: 100%; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius2);
+    box-shadow: var(--shadow2); overflow: hidden;
+  }
+  .cred-modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--text);
+  }
+  .cred-modal-body { padding: 20px; }
+  .cred-modal-footer {
+    display: flex; justify-content: flex-end; gap: 8px;
+    padding: 14px 20px; border-top: 1px solid var(--border);
+  }
+  .cred-close {
+    border: none; background: none; cursor: pointer;
+    color: var(--text3); font-size: 16px; line-height: 1;
+  }
+  .cred-close:hover { color: var(--text); }
+
+  /* ── Action buttons spacing ── */
+  .cred-actions { display: flex; gap: 6px; }
+</style>
+
+<script>
+const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || '';
+let _excluirPayload = null;
+
+/* ── carrega tabelas ────────────────────────────────────────────────────── */
+async function carregarCredenciais() {
+  const r = await fetch('/configurar/api/credentials/listar', {
+    method:'POST',
+    headers:{'X-CSRFToken': CSRF, 'Content-Type':'application/json'},
+    body:'{}'
+  });
+  const d = await r.json();
+  if (!d.ok) { alert('Erro ao carregar: ' + d.erro); return; }
+  renderTabela('padrao',        d.usuarios_padrao);
+  renderTabela('terceirizado',  d.usuarios_terceirizado);
+}
+
+function renderTabela(perfil, lista) {
+  const el = document.getElementById(`tabela-${perfil}`);
+  if (!lista || lista.length === 0) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">👤</div>
+      <div class="empty-title">Nenhum usuário cadastrado</div>
+      <div class="empty-sub">Clique em "Adicionar" para criar o primeiro acesso.</div>
+    </div>`;
+    return;
+  }
+  let html = `<table>
+    <thead><tr><th>Usuário</th><th>Senha</th><th>Nível</th><th style="width:130px;text-align:right">Ações</th></tr></thead>
+    <tbody>`;
+  for (const u of lista) {
+    const senhaExib = '•'.repeat(Math.min(u.senha.length, 12));
+    html += `<tr>
+      <td style="font-weight:600">${esc(u.nome)}</td>
+      <td>
+        <span class="senha-mask" id="mask-${perfil}-${esc(u.nome)}">${esc(senhaExib)}</span>
+        <span style="display:none" id="plain-${perfil}-${esc(u.nome)}" class="senha-mask">${esc(u.senha)}</span>
+        <button class="senha-toggle" onclick="toggleSenhaMask('${perfil}','${esc(u.nome)}',this)">👁</button>
+      </td>
+      <td><span class="badge badge-${u.nivel}">${u.nivel}</span></td>
+      <td>
+        <div class="cred-actions" style="justify-content:flex-end">
+          <button class="btn btn-warn btn-sm" onclick='abrirFormEditar("${perfil}", ${JSON.stringify(u)})'>Editar</button>
+          <button class="btn btn-danger btn-sm" onclick='pedirExcluir("${perfil}","${esc(u.nome)}")'>Excluir</button>
+        </div>
+      </td>
+    </tr>`;
+  }
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ── abas ───────────────────────────────────────────────────────────────── */
+function trocarAba(btn, aba) {
+  document.querySelectorAll('#credTabs .seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('painel-padrao').style.display       = aba === 'padrao' ? '' : 'none';
+  document.getElementById('painel-terceirizado').style.display = aba === 'terceirizado' ? '' : 'none';
+}
+
+/* ── toggle senha na tabela ─────────────────────────────────────────────── */
+function toggleSenhaMask(perfil, nome, btn) {
+  const mask  = document.getElementById(`mask-${perfil}-${nome}`);
+  const plain = document.getElementById(`plain-${perfil}-${nome}`);
+  if (!mask || !plain) return;
+  const mostrando = plain.style.display !== 'none';
+  mask.style.display  = mostrando ? '' : 'none';
+  plain.style.display = mostrando ? 'none' : '';
+  btn.textContent = mostrando ? '👁' : '🙈';
+}
+
+/* ── modal form ─────────────────────────────────────────────────────────── */
+function abrirFormNovo(perfil) {
+  document.getElementById('modal-titulo').textContent = 'Novo usuário';
+  document.getElementById('f-perfil').value = perfil;
+  document.getElementById('f-nome-original').value = '';
+  document.getElementById('f-nome').value  = '';
+  document.getElementById('f-senha').value = '';
+  document.getElementById('f-nivel').value = 'Viewer';
+  document.getElementById('modal-erro').style.display = 'none';
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function abrirFormEditar(perfil, u) {
+  document.getElementById('modal-titulo').textContent = 'Editar usuário';
+  document.getElementById('f-perfil').value = perfil;
+  document.getElementById('f-nome-original').value = u.nome;
+  document.getElementById('f-nome').value  = u.nome;
+  document.getElementById('f-senha').value = u.senha;
+  document.getElementById('f-nivel').value = u.nivel;
+  document.getElementById('modal-erro').style.display = 'none';
+  document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function fecharModal() {
+  document.getElementById('modal-overlay').style.display = 'none';
+}
+
+function fecharModalFora(e) {
+  if (e.target === document.getElementById('modal-overlay')) fecharModal();
+}
+
+function toggleSenha(id, btn) {
+  const el = document.getElementById(id);
+  if (el.type === 'password') { el.type = 'text'; btn.textContent = '🙈'; }
+  else                        { el.type = 'password'; btn.textContent = '👁'; }
+}
+
+async function salvarUsuario() {
+  const errEl = document.getElementById('modal-erro');
+  errEl.style.display = 'none';
+
+  const payload = {
+    perfil:         document.getElementById('f-perfil').value,
+    nome_original:  document.getElementById('f-nome-original').value,
+    nome:           document.getElementById('f-nome').value.trim(),
+    senha:          document.getElementById('f-senha').value,
+    nivel:          document.getElementById('f-nivel').value,
+  };
+
+  if (!payload.nome || !payload.senha) {
+    errEl.textContent = 'Nome e senha são obrigatórios.';
+    errEl.style.display = '';
+    return;
+  }
+
+  const r = await fetch('/configurar/api/credentials/salvar', {
+    method:'POST',
+    headers:{'X-CSRFToken': CSRF, 'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+  const d = await r.json();
+  if (!d.ok) {
+    errEl.textContent = d.erro || 'Erro desconhecido.';
+    errEl.style.display = '';
+    return;
+  }
+  fecharModal();
+  carregarCredenciais();
+}
+
+/* ── modal excluir ──────────────────────────────────────────────────────── */
+function pedirExcluir(perfil, nome) {
+  _excluirPayload = { perfil, nome };
+  document.getElementById('excluir-nome').textContent   = nome;
+  document.getElementById('excluir-perfil').textContent = perfil === 'terceirizado' ? 'Terceirizado' : 'Padrão';
+  document.getElementById('modal-excluir-overlay').style.display = 'flex';
+}
+
+function fecharExcluir() {
+  document.getElementById('modal-excluir-overlay').style.display = 'none';
+  _excluirPayload = null;
+}
+
+async function confirmarExcluir() {
+  if (!_excluirPayload) return;
+  const r = await fetch('/configurar/api/credentials/excluir', {
+    method:'POST',
+    headers:{'X-CSRFToken': CSRF, 'Content-Type':'application/json'},
+    body: JSON.stringify(_excluirPayload)
+  });
+  const d = await r.json();
+  fecharExcluir();
+  if (!d.ok) { alert('Erro: ' + d.erro); return; }
+  carregarCredenciais();
+}
+
+/* ── init ───────────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', carregarCredenciais);
+</script>
+{% endblock %}

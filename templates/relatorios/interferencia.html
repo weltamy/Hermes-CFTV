@@ -1,0 +1,81 @@
+{% extends 'relatorios/base_rel.html' %}
+{% block page_title %}Prioridade de Atendimento{% endblock %}
+{% block page_path %}Relatórios / Prioridade de Atendimento{% endblock %}
+{% block export_btn %}<a href="/relatorios/exportar/interferencia" class="btn btn-ghost btn-sm" style="gap:4px;">📥 Excel</a>{% endblock %}
+
+{% block rel_content %}
+<div class="kpi-row">
+  <div class="kpi c-red"><div class="kpi-num">{{ total_com_prob }}</div><div class="kpi-lbl">DVRs com problemas</div></div>
+  <div class="kpi c-blue"><div class="kpi-num">{{ total_dvrs }}</div><div class="kpi-lbl">DVRs diagnosticados</div></div>
+  <div class="kpi {% if total_dvrs %}{% if (total_com_prob/total_dvrs*100) > 20 %}c-red{% elif (total_com_prob/total_dvrs*100) > 10 %}c-warn{% else %}c-green{% endif %}{% endif %}">
+    <div class="kpi-num">{% if total_dvrs %}{{ '%.0f'|format(total_com_prob/total_dvrs*100) }}%{% else %}—{% endif %}</div>
+    <div class="kpi-lbl">Taxa de problemas</div>
+  </div>
+</div>
+
+{% if not rows_int %}
+<div class="rel-card">
+  <div class="rel-empty">✅ Nenhum DVR com problemas de gravação detectados.</div>
+</div>
+{% else %}
+<div class="rel-card">
+  <div class="rel-card-head">⚠ Prioridade de Atendimento
+    <span class="rel-card-sub">ordenado por severidade</span>
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead><tr>
+        <th>Código</th><th>Local</th><th>Zona</th>
+        <th>Status</th><th>Câm. sem sinal</th><th>Desconfig.</th>
+        <th>Intermitentes</th><th>Score</th><th>Verificado</th>
+      </tr></thead>
+      <tbody>
+        {% for r in rows_int %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td>{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td>
+            {% if r.status == 'ONLINE' %}<span class="sb sb-online">ONLINE</span>
+            {% elif r.status == 'OFFLINE' %}<span class="sb sb-offline">OFFLINE</span>
+            {% elif r.status == 'ERRO DE HD' %}<span class="sb sb-erro">ERRO HD</span>
+            {% else %}<span class="sb sb-desconf">{{ r.status }}</span>{% endif %}
+          </td>
+          <td style="{% if r.cameras_sem_sinal > 0 %}color:var(--danger);font-weight:700{% endif %}">
+            {{ r.cameras_sem_sinal }}</td>
+          <td style="{% if r.canais_desconfig_n > 0 %}color:var(--warn);font-weight:600{% endif %}">
+            {% if r.canais_desconfig and r.canais_desconfig != 'nan' %}
+              <span style="font-family:var(--mono);font-size:11px" title="Canais: {{ r.canais_desconfig }}">
+                {{ r.canais_desconfig_n }} canal(is)
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td style="{% if r.canais_interm_n > 0 %}color:var(--warn){% endif %}">
+            {% if r.canais_intermitentes and r.canais_intermitentes != 'nan' %}
+              <span style="font-family:var(--mono);font-size:11px" title="Canais: {{ r.canais_intermitentes }}">
+                {{ r.canais_interm_n }} canal(is)
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-weight:700;font-size:12px;
+              {% if r.score_int >= 6 %}background:#fee2e2;color:#b91c1c
+              {% elif r.score_int >= 3 %}background:#fef3c7;color:#92400e
+              {% else %}background:#f1f5f9;color:#475569{% endif %}">
+              {{ r.score_int }}
+            </span>
+          </td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text3)">
+            {{ (r.verificado_em or '')[:16] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div style="padding:10px 0 4px;font-size:11px;color:var(--text3);">
+  Score de prioridade: câmera sem sinal ×3 + canal desconfigur. ×2 + canal intermitente ×1
+</div>
+{% endif %}
+{% endblock %}

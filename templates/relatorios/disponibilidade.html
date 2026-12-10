@@ -1,0 +1,329 @@
+{% extends 'relatorios/base_rel.html' %}
+{% block page_title %}Disponibilidade{% endblock %}
+{% block page_path %}Relatórios / Disponibilidade{% endblock %}
+{% block export_btn %}<a href="/relatorios/exportar/disponibilidade" class="btn btn-ghost btn-sm" style="gap:4px;">📥 Excel</a>{% endblock %}
+
+{% block rel_content %}
+<!-- KPIs -->
+<div class="kpi-row">
+  <div class="kpi c-blue"><div class="kpi-num">{{ total }}</div><div class="kpi-lbl">DVRs ativos</div></div>
+  <div class="kpi c-green"><div class="kpi-num">{{ online }}</div><div class="kpi-lbl">Online</div></div>
+  <div class="kpi c-red"><div class="kpi-num">{{ offline }}</div><div class="kpi-lbl">Offline</div></div>
+  <div class="kpi c-warn"><div class="kpi-num">{{ ping }}</div><div class="kpi-lbl">Ping alto</div></div>
+  <div class="kpi c-warn"><div class="kpi-num">{{ desconf }}</div><div class="kpi-lbl">Desconfigurado</div></div>
+  <div class="kpi c-red"><div class="kpi-num">{{ erros }}</div><div class="kpi-lbl">Erro HD/Hora</div></div>
+  <div class="kpi {% if pct_online >= 90 %}c-green{% elif pct_online >= 75 %}c-warn{% else %}c-red{% endif %}">
+    <div class="kpi-num">{{ pct_online }}%</div><div class="kpi-lbl">Disponibilidade</div></div>
+</div>
+
+<!-- Rankings históricos -->
+<style>
+  .rank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px;}
+  .rank-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);
+    padding:14px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-shadow:var(--shadow);}
+  .rank-card:hover{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+  .rank-card-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .rank-card-icon{font-size:18px;line-height:1;}
+  .rank-card-lbl{font-size:12px;color:var(--text3);font-weight:500;}
+  .rank-card-num{font-family:var(--display);font-style:italic;font-size:26px;font-weight:700;
+    color:var(--text);line-height:1;margin-bottom:2px;}
+  .rank-card-sub{font-size:11px;color:var(--text3);margin-bottom:10px;}
+  .rank-card-list{border-top:1px solid var(--border);padding-top:8px;}
+  .rank-item{display:flex;justify-content:space-between;align-items:center;
+    padding:4px 0;font-size:11px;}
+  .rank-item-nome{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;}
+  .rank-item-val{font-weight:700;white-space:nowrap;margin-left:8px;}
+  .rank-item-sub{font-size:10px;color:var(--text3);}
+  .rank-link{font-size:11px;color:var(--accent);margin-top:8px;display:block;text-align:right;}
+
+  /* Modal */
+  .rank-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;
+    align-items:flex-start;justify-content:center;padding-top:60px;}
+  .rank-modal-overlay.open{display:flex;}
+  .rank-modal{background:var(--surface);border-radius:var(--radius2);border:1px solid var(--border);
+    width:min(860px,95vw);max-height:80vh;display:flex;flex-direction:column;overflow:hidden;
+    box-shadow:0 8px 32px rgba(0,0,0,.18);}
+  .rank-modal-head{display:flex;align-items:center;justify-content:space-between;
+    padding:14px 18px;border-bottom:1px solid var(--border);flex-shrink:0;}
+  .rank-modal-title{font-size:14px;font-weight:600;color:var(--text);}
+  .rank-modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);
+    line-height:1;padding:2px 6px;border-radius:6px;}
+  .rank-modal-close:hover{background:var(--surface2);}
+  .rank-modal-body{overflow-y:auto;flex:1;}
+  .rank-modal-foot{padding:10px 18px;border-top:1px solid var(--border);display:flex;
+    align-items:center;justify-content:space-between;flex-shrink:0;}
+  .rank-pag-info{font-size:12px;color:var(--text3);}
+</style>
+
+<div class="rank-grid">
+
+  <div class="rank-card" onclick="abrirRanking('offline')">
+    <div class="rank-card-hd"><span class="rank-card-icon">🔴</span><span class="rank-card-lbl">Mais vezes offline</span></div>
+    <div class="rank-card-num">{{ rank_totais.offline }}</div>
+    <div class="rank-card-sub">unidades com registro</div>
+    <div class="rank-card-list">
+      {% for r in rank_offline[:3] %}
+      <div class="rank-item">
+        <span class="rank-item-nome">{{ loop.index }}. {{ r.nome_local or r.codigo }}</span>
+        <span class="rank-item-val" style="color:var(--danger)">{{ r.contagem }}x</span>
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3);font-size:11px;">Sem dados ainda</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver ranking completo →</span>
+  </div>
+
+  <div class="rank-card" onclick="abrirRanking('hd')">
+    <div class="rank-card-hd"><span class="rank-card-icon">💾</span><span class="rank-card-lbl">Erro de HD</span></div>
+    <div class="rank-card-num">{{ rank_totais.hd }}</div>
+    <div class="rank-card-sub">unidades com troca registrada</div>
+    <div class="rank-card-list">
+      {% for r in rank_hd[:3] %}
+      <div class="rank-item" style="flex-direction:column;align-items:flex-start;gap:1px;">
+        <div style="display:flex;justify-content:space-between;width:100%;">
+          <span class="rank-item-nome">{{ loop.index }}. {{ r.nome_local or r.codigo }}</span>
+          <span class="rank-item-val" style="color:var(--warn)">{{ r.contagem }}x</span>
+        </div>
+        {% if r.ultima_hd_troca_em %}
+        <span class="rank-item-sub">última troca: {{ r.ultima_hd_troca_em[:10] }}</span>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3);font-size:11px;">Sem dados ainda</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver ranking completo →</span>
+  </div>
+
+  <div class="rank-card" onclick="abrirRanking('data_hora')">
+    <div class="rank-card-hd"><span class="rank-card-icon">🕐</span><span class="rank-card-lbl">Erros de data/hora</span></div>
+    <div class="rank-card-num">{{ rank_totais.data_hora }}</div>
+    <div class="rank-card-sub">unidades com ocorrência</div>
+    <div class="rank-card-list">
+      {% for r in rank_data_hora[:3] %}
+      <div class="rank-item">
+        <span class="rank-item-nome">{{ loop.index }}. {{ r.nome_local or r.codigo }}</span>
+        <span class="rank-item-val" style="color:var(--text2)">{{ r.contagem }}x</span>
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3);font-size:11px;">Sem dados ainda</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver ranking completo →</span>
+  </div>
+
+  <div class="rank-card" onclick="abrirRanking('desconfig')">
+    <div class="rank-card-hd"><span class="rank-card-icon">⚠️</span><span class="rank-card-lbl">DVR desconfigurado</span></div>
+    <div class="rank-card-num">{{ rank_totais.desconfig }}</div>
+    <div class="rank-card-sub">unidades com ocorrência</div>
+    <div class="rank-card-list">
+      {% for r in rank_desconfig[:3] %}
+      <div class="rank-item">
+        <span class="rank-item-nome">{{ loop.index }}. {{ r.nome_local or r.codigo }}</span>
+        <span class="rank-item-val" style="color:var(--warn)">{{ r.contagem }}x</span>
+      </div>
+      {% else %}
+      <div class="rank-item" style="color:var(--text3);font-size:11px;">Sem dados ainda</div>
+      {% endfor %}
+    </div>
+    <span class="rank-link">Ver ranking completo →</span>
+  </div>
+
+</div>
+
+<!-- Modal de ranking completo -->
+<div class="rank-modal-overlay" id="rankModal" onclick="if(event.target===this)fecharRanking()">
+  <div class="rank-modal">
+    <div class="rank-modal-head">
+      <span class="rank-modal-title" id="rankModalTitle">Ranking</span>
+      <button class="rank-modal-close" onclick="fecharRanking()">✕</button>
+    </div>
+    <div class="rank-modal-body">
+      <div class="rel-tbl-wrap" style="max-height:none">
+        <table class="rel" id="rankTable">
+          <thead id="rankThead"></thead>
+          <tbody id="rankTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rank-modal-foot">
+      <span class="rank-pag-info" id="rankPagInfo"></span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost btn-sm" id="rankPrev" onclick="rankPag(-1)">← Anterior</button>
+        <button class="btn btn-ghost btn-sm" id="rankNext" onclick="rankPag(+1)">Próxima →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RANK_DATA = {
+  offline: {
+    titulo: "🔴 Ranking — mais vezes offline",
+    cols: ["#","Unidade","Código","Zona","Qtd offline"],
+    rows: [{% for r in rank_offline %}["{{ loop.index }}","{{ r.nome_local|replace('"','') }}","{{ r.codigo }}","{{ r.secretaria }}","{{ r.contagem }}"],{% endfor %}]
+  },
+  hd: {
+    titulo: "💾 Ranking — erro de HD",
+    cols: ["#","Unidade","Código","Zona","Qtd trocas","Última troca"],
+    rows: [{% for r in rank_hd %}["{{ loop.index }}","{{ r.nome_local|replace('"','') }}","{{ r.codigo }}","{{ r.secretaria }}","{{ r.contagem }}","{{ r.ultima_hd_troca_em[:10] if r.ultima_hd_troca_em else '—' }}"],{% endfor %}]
+  },
+  data_hora: {
+    titulo: "🕐 Ranking — erros de data/hora",
+    cols: ["#","Unidade","Código","Zona","Qtd erros","Última ocorrência"],
+    rows: [{% for r in rank_data_hora %}["{{ loop.index }}","{{ r.nome_local|replace('"','') }}","{{ r.codigo }}","{{ r.secretaria }}","{{ r.contagem }}","{{ r.ultima_data_hora_em[:10] if r.ultima_data_hora_em else '—' }}"],{% endfor %}]
+  },
+  desconfig: {
+    titulo: "⚠️ Ranking — DVR desconfigurado",
+    cols: ["#","Unidade","Código","Zona","Qtd ocorrências"],
+    rows: [{% for r in rank_desconfig %}["{{ loop.index }}","{{ r.nome_local|replace('"','') }}","{{ r.codigo }}","{{ r.secretaria }}","{{ r.contagem }}"],{% endfor %}]
+  }
+};
+
+let _rankPag = 0;
+const PER_PAG = 15;
+let _rankAtual = null;
+
+function abrirRanking(tipo) {
+  _rankAtual = tipo;
+  _rankPag = 0;
+  const d = RANK_DATA[tipo];
+  document.getElementById('rankModalTitle').textContent = d.titulo;
+  // cabeçalho
+  document.getElementById('rankThead').innerHTML =
+    '<tr>' + d.cols.map(c => '<th>' + c + '</th>').join('') + '</tr>';
+  _renderRankPag();
+  document.getElementById('rankModal').classList.add('open');
+}
+
+function fecharRanking() {
+  document.getElementById('rankModal').classList.remove('open');
+}
+
+function _renderRankPag() {
+  const d = RANK_DATA[_rankAtual];
+  const total = d.rows.length;
+  const inicio = _rankPag * PER_PAG;
+  const fim = Math.min(inicio + PER_PAG, total);
+  const paginas = Math.ceil(total / PER_PAG);
+  const fatia = d.rows.slice(inicio, fim);
+  document.getElementById('rankTbody').innerHTML = fatia.map((r, i) =>
+    '<tr>' + r.map((c, ci) => {
+      let s = '';
+      if (ci === r.length - 1 && _rankAtual !== 'hd' && _rankAtual !== 'data_hora')
+        s = 'font-weight:700;color:var(--danger)';
+      if ((ci === r.length - 1 && (_rankAtual === 'hd' || _rankAtual === 'desconfig')))
+        s = 'font-weight:700;color:var(--warn)';
+      return '<td style="' + s + '">' + c + '</td>';
+    }).join('') + '</tr>'
+  ).join('');
+  document.getElementById('rankPagInfo').textContent =
+    'Página ' + (_rankPag + 1) + ' de ' + (paginas || 1) + '  (' + total + ' unidades)';
+  document.getElementById('rankPrev').disabled = _rankPag === 0;
+  document.getElementById('rankNext').disabled = fim >= total;
+}
+
+function rankPag(delta) {
+  const d = RANK_DATA[_rankAtual];
+  const paginas = Math.ceil(d.rows.length / PER_PAG);
+  _rankPag = Math.max(0, Math.min(_rankPag + delta, paginas - 1));
+  _renderRankPag();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRanking(); });
+</script>
+
+<!-- Disponibilidade por zona -->
+{% if zona_rows %}
+<div class="rel-card">
+  <div class="rel-card-head">📶 Disponibilidade por zona</div>
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead><tr><th>Zona</th><th>Total</th><th>Online</th><th>Inacessíveis</th><th>Disponibilidade</th></tr></thead>
+      <tbody>
+        {% for r in zona_rows %}
+        <tr>
+          <td><span class="zona-tag">{{ r.zona }}</span></td>
+          <td>{{ r.total }}</td>
+          <td style="color:var(--success);font-weight:600">{{ r.online }}</td>
+          <td style="color:var(--danger)">{{ r.inacessiveis }}</td>
+          <td>
+            <span class="bar-wrap"><span class="bar-fill {% if r.pct < 75 %}danger{% elif r.pct < 90 %}warn{% endif %}"
+              style="width:{{ r.pct }}%"></span></span>
+            <span style="margin-left:6px;font-weight:600;{% if r.pct < 75 %}color:var(--danger){% elif r.pct < 90 %}color:var(--warn){% else %}color:var(--success){% endif %}">
+              {{ r.pct }}%</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- Falhas de grupo ativas -->
+{% if falhas_grupo %}
+<div class="rel-card">
+  <div class="rel-card-head">⚡ Falhas coletivas ativas <span class="rel-card-sub">{{ falhas_grupo|length }} evento(s)</span></div>
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead><tr><th>Tipo</th><th>Grupo</th><th>% afetado</th><th>DVRs</th><th>Início</th></tr></thead>
+      <tbody>
+        {% for f in falhas_grupo %}
+        <tr>
+          <td><span class="sb sb-erro">{{ f.tipo }}</span></td>
+          <td style="font-weight:600">{{ f.grupo }}</td>
+          <td style="color:var(--danger);font-weight:700">{{ f.pct_afetado }}%</td>
+          <td>{{ f.dvrs_afetados }} / {{ f.dvrs_total_grupo }}</td>
+          <td style="font-family:var(--mono);font-size:11px">{{ f.dt_inicio }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- DVRs offline > 24h -->
+<div class="rel-card">
+  <div class="rel-card-head">🔴 DVRs inacessíveis há mais de 24h
+    <span class="rel-card-sub">{{ offline_24h|length }} dispositivo(s)</span>
+  </div>
+  {% if offline_24h %}
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead><tr><th>Código</th><th>Local</th><th>Zona</th><th>Status</th><th>Tempo offline</th><th>Classificação</th><th>Observação</th></tr></thead>
+      <tbody>
+        {% for r in offline_24h %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td>{{ r.nome_local }}</td>
+          <td><span class="zona-tag">{{ r.zona }}</span></td>
+          <td>
+            {% if r.status == 'OFFLINE' %}<span class="sb sb-offline">OFFLINE</span>
+            {% elif r.status == 'PING ALTO' %}<span class="sb sb-ping">PING ALTO</span>
+            {% else %}<span class="sb sb-desconf">{{ r.status }}</span>{% endif %}
+          </td>
+          <td style="font-weight:700;{% if r.horas > 120 %}color:var(--danger){% elif r.horas > 48 %}color:var(--warn){% endif %}">
+            {{ r.horas }}h</td>
+          <td>
+            {% if r.sub_estado %}
+              {% if r.sub_estado == 'SEM_REDE' %}<span class="sb" style="background:#fee2e2;color:#b91c1c">🔴 Sem rede</span>
+              {% elif r.sub_estado == 'SEM_ENERGIA' %}<span class="sb" style="background:#fef3c7;color:#92400e">⚡ Sem energia</span>
+              {% elif r.sub_estado == 'TROCA_INFOVIA' %}<span class="sb" style="background:#dbeafe;color:#1d4ed8">🔵 Troca Infovia</span>
+              {% elif r.sub_estado == 'EM_REFORMA' %}<span class="sb" style="background:#f1f5f9;color:#475569">🔧 Em reforma</span>
+              {% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td style="font-size:11px;color:var(--text2)">{{ r.observacao or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="rel-empty">✅ Nenhum DVR inacessível há mais de 24h.</div>
+  {% endif %}
+</div>
+{% endblock %}

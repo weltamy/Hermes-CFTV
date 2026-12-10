@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Logs de Aprendizado{% endblock %}
+{% block page_path %}Logs / Aprendizado automático{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📋 Histórico de aprendizado automático</div>
+    <span class="tag">{{ total_registros }} registro(s)</span>
+  </div>
+
+  {% if logs %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Data/Hora</th>
+          <th>Código</th>
+          <th>Campo</th>
+          <th>Valor anterior</th>
+          <th>Novo valor</th>
+          <th>Origem</th>
+          <th>Observação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in logs %}
+        <tr>
+          <td class="text-muted" style="font-size:11px; white-space:nowrap;">
+            {{ item.criado_em[:16] if item.criado_em else '—' }}
+          </td>
+
+          <td style="font-weight:600;">{{ item.codigo }}</td>
+
+          <td>
+            {% if item.campo_alterado == 'ultima_senha_valida' %}
+              <span class="badge badge-admin">🔑 senha</span>
+            {% elif item.campo_alterado == 'tipo_stream_detectado' %}
+              <span class="badge badge-hik">📡 stream</span>
+            {% elif item.campo_alterado == 'modelo_detectado' %}
+              <span class="badge badge-intel">🖥 modelo</span>
+            {% elif item.campo_alterado == 'canais_detectados' %}
+              <span class="badge badge-jfl">📺 canais</span>
+            {% else %}
+              <span class="tag">{{ item.campo_alterado }}</span>
+            {% endif %}
+          </td>
+
+          <td style="font-family:var(--mono); font-size:11px; color:var(--danger);">
+            {{ item.valor_anterior or '—' }}
+          </td>
+
+          <td style="font-family:var(--mono); font-size:11px; color:var(--success);">
+            {{ item.valor_novo or '—' }}
+          </td>
+
+          <td>
+            {% if item.origem == 'bot_auto' %}
+              <span class="badge" style="background:var(--accent-lt); color:var(--accent);
+                    border:1px solid var(--accent-md); font-size:10px;">🤖 bot_auto</span>
+            {% else %}
+              <span class="tag">{{ item.origem }}</span>
+            {% endif %}
+          </td>
+
+          <td class="text-muted" style="font-size:11px; max-width:200px;">
+            {{ item.observacao or '—' }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# ── PAGINAÇÃO ── #}
+  {% if total_paginas > 1 %}
+  <div class="pagination">
+    <span class="page-info">
+      {{ inicio_registros }}–{{ fim_registros }} de {{ total_registros }} registros
+    </span>
+
+    {% if pagina > 1 %}
+      <a href="?page={{ pagina - 1 }}" class="page-btn">← Anterior</a>
+    {% else %}
+      <span class="page-btn" style="opacity:0.35; cursor:default;">← Anterior</span>
+    {% endif %}
+
+    {% set p_start = [pagina - 2, 1] | max %}
+    {% set p_end   = [pagina + 2, total_paginas] | min %}
+
+    {% if p_start > 1 %}
+      <a href="?page=1" class="page-btn">1</a>
+      {% if p_start > 2 %}<span style="color:var(--text3); padding:0 4px;">…</span>{% endif %}
+    {% endif %}
+
+    {% for p in range(p_start, p_end + 1) %}
+      <a href="?page={{ p }}"
+         class="page-btn {% if p == pagina %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+
+    {% if p_end < total_paginas %}
+      {% if p_end < total_paginas - 1 %}
+        <span style="color:var(--text3); padding:0 4px;">…</span>
+      {% endif %}
+      <a href="?page={{ total_paginas }}" class="page-btn">{{ total_paginas }}</a>
+    {% endif %}
+
+    {% if pagina < total_paginas %}
+      <a href="?page={{ pagina + 1 }}" class="page-btn">Próxima →</a>
+    {% else %}
+      <span class="page-btn" style="opacity:0.35; cursor:default;">Próxima →</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">Nenhum log registrado</div>
+      <div class="empty-sub">
+        Os logs de aprendizado automático do bot aparecerão aqui após capturas bem-sucedidas.
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

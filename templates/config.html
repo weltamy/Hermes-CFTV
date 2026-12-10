@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Configurações{% endblock %}
+{% block page_path %}Sistema / Configurações{% endblock %}
+
+{% block content %}
+<div style="max-width: 560px;">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⚙ Configurações globais</div>
+    </div>
+
+    <div class="card-body">
+      <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div style="background:rgba(0,229,255,0.04); border:1px solid rgba(0,229,255,0.12); border-radius:var(--radius); padding:10px 14px; margin-bottom:20px; font-size:11px; color:var(--text2);">
+          ℹ Configurações salvas aqui são exportadas automaticamente para o <code>saida_bot.json</code> lido pelo bot Telegram.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Usuário global <span style="color:var(--danger)">*</span></label>
+          <input type="text" name="global_user" class="form-control"
+                 value="{{ cfg.global_user }}" placeholder="admin" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Senhas globais
+            <span class="text-muted" style="font-size:10px; margin-left:4px; text-transform:none; letter-spacing:0;">(uma por linha — usadas como fallback)</span>
+          </label>
+          <textarea name="global_passwords" class="form-control" rows="4"
+                    placeholder="12345&#10;senha123">{{ cfg.global_passwords }}</textarea>
+        </div>
+
+        <hr class="divider">
+        <div style="font-family:var(--display); font-size:12px; font-weight:600; color:var(--text2); margin-bottom:14px; letter-spacing:0.05em; text-transform:uppercase;">Controle de acesso</div>
+
+        <div class="form-group">
+          <label class="form-label">Timezone</label>
+          <input type="text" name="access_timezone" class="form-control"
+                 value="{{ cfg.access_timezone }}" placeholder="America/Manaus">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Horário início</label>
+            <input type="text" name="access_start_time" class="form-control"
+                   value="{{ cfg.access_start_time }}" placeholder="07:30">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Horário fim</label>
+            <input type="text" name="access_end_time" class="form-control"
+                   value="{{ cfg.access_end_time }}" placeholder="18:00">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+            <input type="checkbox" name="access_weekdays_only" value="1"
+                   {% if cfg.access_weekdays_only == '1' %}checked{% endif %}
+                   style="width:16px; height:16px; accent-color:var(--accent); cursor:pointer;">
+            <span class="form-label" style="margin:0;">Somente dias úteis (seg–sex)</span>
+          </label>
+        </div>
+
+        {% if current_user.nivel == 3 %}
+        <hr class="divider">
+        <div style="font-family:var(--display); font-size:12px; font-weight:600; color:var(--text2); margin-bottom:14px; letter-spacing:0.05em; text-transform:uppercase;">
+          🎥 Streaming ao vivo
+          <span style="margin-left:8px; font-size:10px; color:var(--accent); background:rgba(0,229,255,0.08); border:1px solid rgba(0,229,255,0.18); border-radius:4px; padding:1px 6px; vertical-align:middle;">superadmin</span>
+        </div>
+
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+            <input type="checkbox" name="stream_habilitado" value="1"
+                   {% if cfg.stream_habilitado == '1' %}checked{% endif %}
+                   style="width:16px; height:16px; accent-color:var(--accent); cursor:pointer;">
+            <span class="form-label" style="margin:0;">Habilitar visualização de stream no monitoramento</span>
+          </label>
+          <div style="font-size:11px; color:var(--text2); margin-top:5px; margin-left:26px;">
+            Quando ativo, exibe botão de câmera nos cards. Usa substream RTSP (480p, 15fps).
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Conexões simultâneas máximas</label>
+          <input type="number" name="stream_max_conexoes" class="form-control"
+                 value="{{ cfg.stream_max_conexoes or '4' }}" min="1" max="20"
+                 style="max-width:120px;">
+          <div style="font-size:11px; color:var(--text2); margin-top:5px;">
+            Limite de streams abertos ao mesmo tempo no painel (recomendado: 4).
+          </div>
+        </div>
+        {% endif %}
+
+        <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px;">
+          <button type="submit" class="btn btn-primary">✓ Salvar configurações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

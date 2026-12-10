@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Solicitações{% endblock %}
+{% block page_path %}Acesso / Solicitações{% endblock %}
+
+{% block content %}
+
+{% set pendentes  = solicitacoes | selectattr('status', 'eq', 'pendente')  | list %}
+{% set aprovadas  = solicitacoes | selectattr('status', 'eq', 'aprovado')  | list %}
+{% set rejeitadas = solicitacoes | selectattr('status', 'eq', 'rejeitado') | list %}
+
+<!-- Stats -->
+<div class="stats-row" style="grid-template-columns: repeat(3, 1fr); max-width: 520px; margin-bottom: 24px;">
+  <div class="stat-card warn">
+    <div class="stat-value" style="color:var(--warn);">{{ pendentes | length }}</div>
+    <div class="stat-label">Pendentes</div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-value" style="color:var(--success);">{{ aprovadas | length }}</div>
+    <div class="stat-label">Aprovadas</div>
+  </div>
+  <div class="stat-card danger">
+    <div class="stat-value" style="color:var(--danger);">{{ rejeitadas | length }}</div>
+    <div class="stat-label">Rejeitadas</div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">📨 Todas as solicitações</div>
+    <span class="tag">{{ solicitacoes | length }} total</span>
+  </div>
+
+  {% if solicitacoes %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Nome / Setor</th>
+          <th>Username</th>
+          <th>Telegram ID</th>
+          <th>Status</th>
+          <th>Data</th>
+          <th>Observação</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in solicitacoes %}
+        <tr>
+          <td class="text-muted" style="font-size:11px;">{{ s.id }}</td>
+
+          <td>
+            <div style="font-weight:600; color:var(--text);">{{ s.nome }}</div>
+            <div class="text-muted" style="font-size:11px;">{{ s.setor }}</div>
+          </td>
+
+          <td class="mono">
+            {% if s.username %}
+              <span style="color:var(--accent);">@{{ s.username }}</span>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+
+          <td class="mono"><code>{{ s.telegram_user_id }}</code></td>
+
+          <td>
+            {% if s.status == 'pendente' %}
+              <span class="badge badge-pending">⏳ Pendente</span>
+            {% elif s.status == 'aprovado' %}
+              <span class="badge badge-approved">✓ Aprovado</span>
+            {% else %}
+              <span class="badge badge-rejected">✕ Rejeitado</span>
+            {% endif %}
+          </td>
+
+          <td class="text-muted" style="font-size:11px;">
+            {{ s.criado_em[:16] if s.criado_em else '—' }}
+            {% if s.atualizado_em and s.atualizado_em != s.criado_em %}
+              <br><span style="font-size:10px; color:var(--text3);">Atualizado: {{ s.atualizado_em[:16] }}</span>
+            {% endif %}
+          </td>
+
+          <td class="text-muted" style="font-size:11px; max-width:160px;">{{ s.observacao or '—' }}</td>
+
+          <td>
+            {% if s.status == 'pendente' %}
+            <div class="action-row">
+              <form method="post" action="{{ url_for('usuarios.aprovar_solicitacao', id=s.id) }}" style="display:flex; gap:5px; align-items:center;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <select name="tipo" class="form-control" style="width:105px; padding:4px 8px; font-size:11px;">
+                  <option value="comum">Comum</option>
+                  <option value="operador">🔧 Operador</option>
+                  <option value="admin">⭐ Admin</option>
+                </select>
+                <button type="submit" class="btn btn-success btn-sm">✓ Aprovar</button>
+              </form>
+
+              <form method="post" action="{{ url_for('usuarios.rejeitar_solicitacao', id=s.id) }}"
+                    data-confirm="Rejeitar a solicitação de {{ s.nome }}?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">✕ Rejeitar</button>
+              </form>
+            </div>
+            {% else %}
+              <span class="text-muted" style="font-size:11px;">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📨</div>
+      <div class="empty-title">Nenhuma solicitação</div>
+      <div class="empty-sub">As solicitações de acesso enviadas pelo bot aparecerão aqui.</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

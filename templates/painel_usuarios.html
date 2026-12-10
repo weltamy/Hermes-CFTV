@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Usuários do Painel{% endblock %}
+{% block page_path %}Sistema / Usuários do Painel{% endblock %}
+
+{% block content %}
+
+{% if current_user.is_admin %}
+<div class="card" style="max-width:560px;margin-bottom:24px;">
+  <div class="card-header">
+    <div class="card-title">＋ Novo usuário do painel</div>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('auth.painel_usuario_novo') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Login <span class="text-danger">*</span></label>
+          <input type="text" name="username" class="form-control"
+                 placeholder="nome_usuario" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Senha <span class="text-danger">*</span></label>
+          <input type="password" name="senha" class="form-control"
+                 placeholder="Mín. 8 caracteres" required minlength="8"
+                 autocomplete="new-password">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nível de acesso</label>
+        <select name="nivel" class="form-control">
+          <option value="2">⭐ Administrador — acesso total</option>
+          <option value="1">🛠 Operador — acesso geral (exceto usuários)</option>
+          <option value="0">👁 Monitor — somente monitoramento (readonly)</option>
+        </select>
+        <div class="form-hint">
+          <strong>Admin</strong>: acesso total.
+          <strong>Operador</strong>: tudo exceto Usuários do Painel e Usuários bot.
+          <strong>Monitor</strong>: Dashboard e DVRs Offline apenas, sem modificações.
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="submit" class="btn btn-primary">＋ Criar usuário</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">🔐 Usuários do painel web</div>
+    <span class="tag">{{ painel_users | length }} registro(s)</span>
+  </div>
+
+  <div style="padding:10px 20px 0;font-size:11px;color:var(--text3);">
+    ℹ O usuário <strong>superadmin</strong> é gerenciado diretamente no banco e não aparece nesta lista.
+  </div>
+
+  {% if painel_users %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Login</th>
+          <th>Nível</th>
+          <th>Status</th>
+          <th>Criado em</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in painel_users %}
+        <tr>
+          <td class="text-muted" style="font-size:11px;">{{ u.id }}</td>
+
+          <td style="font-weight:600;">
+            {{ u.username }}
+            {% if u.id == current_user.id %}
+              <span class="badge badge-admin" style="font-size:10px;margin-left:4px;">você</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if current_user.is_admin and u.id != current_user.id %}
+            <form method="post"
+                  action="{{ url_for('auth.painel_usuario_alterar_nivel', id=u.id) }}"
+                  style="display:flex;gap:5px;align-items:center;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="nivel" class="form-control" style="width:120px;font-size:12px;"
+                      onchange="this.form.submit()">
+                <option value="2" {% if u.nivel == 2 %}selected{% endif %}>⭐ Admin</option>
+                <option value="1" {% if u.nivel == 1 %}selected{% endif %}>🛠 Operador</option>
+                <option value="0" {% if u.nivel == 0 %}selected{% endif %}>👁 Monitor</option>
+              </select>
+            </form>
+            {% else %}
+              {% if u.nivel == 2 %}
+                <span class="badge badge-admin">⭐ Admin</span>
+              {% elif u.nivel == 1 %}
+                <span class="badge badge-operador">🛠 Operador</span>
+              {% elif u.nivel == 0 %}
+                <span class="badge badge-monitor">👁 Monitor</span>
+              {% endif %}
+            {% endif %}
+          </td>
+
+          <td>
+            {% if u.ativo %}
+              <span class="badge badge-active">● Ativo</span>
+            {% else %}
+              <span class="badge badge-inactive">○ Inativo</span>
+            {% endif %}
+          </td>
+
+          <td class="text-muted" style="font-size:11px;">
+            {{ u.criado_em[:16] if u.criado_em else '—' }}
+          </td>
+
+          <td>
+            <div class="action-row">
+              {% if current_user.is_admin or u.id == current_user.id %}
+              <form method="post"
+                    action="{{ url_for('auth.painel_usuario_alterar_senha', id=u.id) }}"
+                    style="display:inline-flex;align-items:center;gap:5px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="password" name="senha_nova" class="form-control"
+                       placeholder="Nova senha" minlength="8" required
+                       style="width:130px;padding:4px 8px;font-size:11px;"
+                       autocomplete="new-password">
+                <button type="submit" class="btn btn-ghost btn-sm">🔑 Alterar</button>
+              </form>
+              {% endif %}
+
+              {% if current_user.is_admin and u.id != current_user.id %}
+              <form method="post"
+                    action="{{ url_for('auth.painel_usuario_alternar_ativo', id=u.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                        class="btn {% if u.ativo %}btn-warn{% else %}btn-success{% endif %} btn-sm">
+                  {% if u.ativo %}⏸ Desativar{% else %}▶ Ativar{% endif %}
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔐</div>
+      <div class="empty-title">Nenhum usuário cadastrado</div>
+      <div class="empty-sub">Use o formulário acima para criar o primeiro acesso.</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

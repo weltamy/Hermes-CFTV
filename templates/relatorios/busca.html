@@ -1,0 +1,369 @@
+{% extends 'relatorios/base_rel.html' %}
+{% block page_title %}Busca{% endblock %}
+{% block page_path %}Relatórios / Busca{% endblock %}
+
+{% block rel_content %}
+
+{# ── Barra de busca ─────────────────────────────────────────────────────── #}
+<div class="rel-card" style="margin-bottom:16px;">
+  <div class="rel-card-head">🔍 Busca por cliente ou código</div>
+  <div style="padding:16px 18px;">
+    <form method="get" action="/relatorios/busca" id="form-busca">
+      <div style="display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;">
+        <div style="position:relative;flex:1;min-width:220px;">
+          <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);
+                       color:var(--text3);font-size:14px;pointer-events:none;">🔍</span>
+          <input type="text" name="q" id="busca-input" value="{{ q }}"
+                 placeholder="Ex: CLIENTE · 101 · ESCOLA-045"
+                 autocomplete="off"
+                 style="width:100%;padding:10px 12px 10px 34px;font-size:14px;
+                        border:1px solid var(--border2);border-radius:8px;
+                        background:var(--surface);color:var(--text);
+                        font-family:var(--sans);outline:none;
+                        transition:border-color .12s,box-shadow .12s;"
+                 onfocus="this.style.borderColor='var(--accent)';this.style.boxShadow='0 0 0 3px rgba(37,99,235,.1)'"
+                 onblur="this.style.borderColor='var(--border2)';this.style.boxShadow='none'">
+        </div>
+        <select name="tipo"
+                style="padding:10px 12px;border:1px solid var(--border2);border-radius:8px;
+                       background:var(--surface);color:var(--text);font-family:var(--sans);
+                       font-size:13px;cursor:pointer;">
+          <option value="auto"   {% if tipo=='auto'   %}selected{% endif %}>Auto-detectar</option>
+          <option value="cliente"{% if tipo=='cliente' %}selected{% endif %}>Por cliente</option>
+          <option value="codigo" {% if tipo=='codigo'  %}selected{% endif %}>Por código</option>
+        </select>
+        <button type="submit" class="btn btn-primary" style="padding:10px 20px;">Buscar</button>
+        {% if q %}
+        <a href="/relatorios/busca" class="btn btn-ghost" style="padding:10px 14px;">✕</a>
+        {% endif %}
+      </div>
+    </form>
+
+    {# ── Atalhos rápidos por cliente ──────────────────────────────────────── #}
+    {% if clientes_disponiveis %}
+    <div style="margin-top:14px;">
+      <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;
+                  letter-spacing:.06em;margin-bottom:7px;">Clientes</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        {% for c in clientes_disponiveis %}
+        <a href="/relatorios/busca?q={{ c|urlencode }}&tipo=cliente"
+           class="tag" style="cursor:pointer;text-decoration:none;font-size:12px;
+                              {% if q and q.upper() in c.upper() %}
+                              background:var(--accent-lt);border-color:var(--accent-md);color:var(--accent);font-weight:700;
+                              {% endif %}
+                              transition:all .12s;"
+           onmouseover="this.style.background='var(--accent-lt)';this.style.borderColor='var(--accent-md)';this.style.color='var(--accent)'"
+           onmouseout="this.style.background='';this.style.borderColor='';this.style.color=''">
+          {{ c }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {# ── Atalhos rápidos por código ───────────────────────────────────────── #}
+    {% if top_prefixos %}
+    <div style="margin-top:12px;">
+      <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;
+                  letter-spacing:.06em;margin-bottom:7px;">Grupos de código</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        {% for p in top_prefixos %}
+        <a href="/relatorios/busca?q={{ p|urlencode }}&tipo=codigo"
+           class="tag" style="cursor:pointer;text-decoration:none;font-family:var(--mono);
+                              font-size:11.5px;
+                              {% if q and q.upper() == p %}
+                              background:var(--accent-lt);border-color:var(--accent-md);color:var(--accent);font-weight:700;
+                              {% endif %}
+                              transition:all .12s;"
+           onmouseover="this.style.background='var(--accent-lt)';this.style.borderColor='var(--accent-md)';this.style.color='var(--accent)'"
+           onmouseout="this.style.background='';this.style.borderColor='';this.style.color=''">
+          {{ p }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# ── Resultado: cliente ──────────────────────────────────────────────────── #}
+{% if resultado_cliente %}
+{% set rc = resultado_cliente %}
+
+<div class="kpi-row">
+  <div class="kpi c-blue">
+    <div class="kpi-num">{{ rc.total_dvrs }}</div>
+    <div class="kpi-lbl">DVRs — {{ rc.query }}</div>
+  </div>
+  <div class="kpi c-green">
+    <div class="kpi-num">{{ rc.dvrs_online }}</div>
+    <div class="kpi-lbl">DVRs online</div>
+  </div>
+  <div class="kpi c-blue">
+    <div class="kpi-num">{{ rc.total_cameras }}</div>
+    <div class="kpi-lbl">Câmeras físicas</div>
+  </div>
+  <div class="kpi c-green">
+    <div class="kpi-num">{{ rc.cameras_ativas }}</div>
+    <div class="kpi-lbl">Câmeras ativas</div>
+  </div>
+  {% if rc.cam_sem_sinal %}
+  <div class="kpi c-warn">
+    <div class="kpi-num">{{ rc.cam_sem_sinal }}</div>
+    <div class="kpi-lbl">Sem sinal</div>
+  </div>
+  {% endif %}
+  {% if rc.canais_vazios %}
+  <div class="kpi">
+    <div class="kpi-num" style="color:var(--text3)">{{ rc.canais_vazios }}</div>
+    <div class="kpi-lbl">Canais sem câmera</div>
+  </div>
+  {% endif %}
+</div>
+
+<div style="font-size:11.5px;color:var(--text3);margin:-10px 0 16px;padding-left:2px;">
+  ⓘ Câmeras físicas = canais ativos + câmeras sem sinal. Canais vazios (sem câmera instalada) excluídos.
+</div>
+
+{# Tabela por zona #}
+{% if rc.por_zona %}
+<div class="rel-card">
+  <div class="rel-card-head">
+    📍 Por zona — {{ rc.query }}
+    <span class="rel-card-sub">{{ rc.por_zona|length }} zona(s)</span>
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead>
+        <tr>
+          <th>Zona</th>
+          <th style="text-align:right">DVRs</th>
+          <th style="text-align:right">Online</th>
+          <th style="text-align:right">Câmeras físicas</th>
+          <th style="text-align:right">Ativas</th>
+          <th style="text-align:right">Sem sinal</th>
+          <th>% ativa</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for z in rc.por_zona %}
+        {% set pct = (z.cameras_ativas / z.cameras_fisicas * 100)|round(1) if z.cameras_fisicas > 0 else 0 %}
+        <tr>
+          <td><span class="zona-tag">{{ z.zona or '(sem zona)' }}</span></td>
+          <td style="text-align:right;font-family:var(--mono)">{{ z.dvrs }}</td>
+          <td style="text-align:right">
+            <span style="color:{% if z.dvrs_online == z.dvrs %}var(--success){% elif z.dvrs_online > 0 %}var(--warn){% else %}var(--danger){% endif %}">
+              {{ z.dvrs_online }}
+            </span>
+          </td>
+          <td style="text-align:right;font-weight:600">{{ z.cameras_fisicas }}</td>
+          <td style="text-align:right;color:var(--success)">{{ z.cameras_ativas }}</td>
+          <td style="text-align:right;color:{% if z.cam_sem_sinal > 0 %}var(--warn){% else %}var(--text3){% endif %}">
+            {{ z.cam_sem_sinal }}
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="bar-wrap">
+                <div class="bar-fill {% if pct < 70 %}danger{% elif pct < 90 %}warn{% endif %}"
+                     style="width:{{ pct }}%"></div>
+              </div>
+              <span style="font-size:11px;color:var(--text2)">{{ pct }}%</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr style="background:var(--surface2);font-weight:600;border-top:2px solid var(--border);">
+          <td>Total</td>
+          <td style="text-align:right;font-family:var(--mono)">{{ rc.total_dvrs }}</td>
+          <td style="text-align:right;color:var(--success)">{{ rc.dvrs_online }}</td>
+          <td style="text-align:right">{{ rc.total_cameras }}</td>
+          <td style="text-align:right;color:var(--success)">{{ rc.cameras_ativas }}</td>
+          <td style="text-align:right;color:{% if rc.cam_sem_sinal > 0 %}var(--warn){% else %}var(--text3){% endif %}">{{ rc.cam_sem_sinal }}</td>
+          <td>
+            {% set pct_geral = (rc.cameras_ativas / rc.total_cameras * 100)|round(1) if rc.total_cameras > 0 else 0 %}
+            <span style="font-size:11px;font-weight:700;color:{% if pct_geral >= 90 %}var(--success){% elif pct_geral >= 70 %}var(--warn){% else %}var(--danger){% endif %}">
+              {{ pct_geral }}%
+            </span>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{# Sugestões de outros clientes #}
+{% if sugestoes %}
+<div style="margin-top:6px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);
+            border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+  <span style="font-size:12px;color:var(--text3);font-weight:600;">Buscar também:</span>
+  {% for s in sugestoes %}
+  <a href="/relatorios/busca?q={{ s|urlencode }}&tipo=cliente"
+     class="tag" style="cursor:pointer;text-decoration:none;font-size:12px;
+                        transition:all .12s;"
+     onmouseover="this.style.background='var(--accent-lt)';this.style.color='var(--accent)'"
+     onmouseout="this.style.background='';this.style.color=''">{{ s }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endif %}{# /resultado_cliente #}
+
+
+{# ── Resultado: código ───────────────────────────────────────────────────── #}
+{% if resultado_codigo %}
+{% set rk = resultado_codigo %}
+
+<div class="kpi-row">
+  <div class="kpi c-blue">
+    <div class="kpi-num">{{ rk.total_dvrs }}</div>
+    <div class="kpi-lbl">DVRs — "{{ rk.query }}"</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-num">{{ rk.grupos|length }}</div>
+    <div class="kpi-lbl">Grupos encontrados</div>
+  </div>
+  <div class="kpi c-blue">
+    <div class="kpi-num">{{ rk.total_cameras }}</div>
+    <div class="kpi-lbl">Câmeras físicas</div>
+  </div>
+  <div class="kpi c-green">
+    <div class="kpi-num">{{ rk.cameras_ativas }}</div>
+    <div class="kpi-lbl">Câmeras ativas</div>
+  </div>
+  {% if rk.cam_sem_sinal %}
+  <div class="kpi c-warn">
+    <div class="kpi-num">{{ rk.cam_sem_sinal }}</div>
+    <div class="kpi-lbl">Sem sinal</div>
+  </div>
+  {% endif %}
+</div>
+
+<div style="font-size:11.5px;color:var(--text3);margin:-10px 0 16px;padding-left:2px;">
+  ⓘ Câmeras físicas = canais ativos + câmeras sem sinal. Canais vazios excluídos.
+</div>
+
+{# Um card por grupo de prefixo #}
+{% for g in rk.grupos %}
+<div class="rel-card">
+  <div class="rel-card-head">
+    <span>
+      📦 Grupo <code style="font-size:13px;">{{ g.prefixo }}</code>
+    </span>
+    <span style="display:flex;gap:12px;align-items:center;">
+      <span style="font-size:12px;color:var(--text2);">
+        {{ g.total_dvrs }} DVR{% if g.total_dvrs != 1 %}s{% endif %}
+        &nbsp;·&nbsp;
+        <b style="color:var(--accent)">{{ g.total_cameras }}</b> câmeras físicas
+        {% if g.cam_sem_sinal %}
+        &nbsp;·&nbsp;<span style="color:var(--warn)">{{ g.cam_sem_sinal }} sem sinal</span>
+        {% endif %}
+      </span>
+    </span>
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Local</th>
+          <th>Zona</th>
+          <th>Cliente</th>
+          <th style="text-align:right">Câm. físicas</th>
+          <th style="text-align:right">Ativas</th>
+          <th style="text-align:right">Sem sinal</th>
+          <th>Status</th>
+          <th style="color:var(--text3)">Verificado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in g.dvrs %}
+        {% set pct = (d.cameras_ativas / d.cameras_fisicas * 100)|round(0)|int if d.cameras_fisicas > 0 else 0 %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700;">{{ d.codigo }}</td>
+          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+              title="{{ d.nome_local }}">{{ d.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ d.zona or '—' }}</span></td>
+          <td style="font-size:11.5px;color:var(--text2)">{{ d.cliente or '—' }}</td>
+          <td style="text-align:right;font-weight:600">{{ d.cameras_fisicas }}</td>
+          <td style="text-align:right;color:var(--success)">{{ d.cameras_ativas }}</td>
+          <td style="text-align:right;color:{% if d.cam_sem_sinal > 0 %}var(--warn){% else %}var(--text3){% endif %}">
+            {{ d.cam_sem_sinal }}
+          </td>
+          <td>
+            {% set st = d.status %}
+            {% if st == 'ONLINE' %}<span class="sb sb-online">● Online</span>
+            {% elif st == 'OFFLINE' %}<span class="sb sb-offline">● Offline</span>
+            {% elif st == 'PING ALTO' %}<span class="sb sb-ping">◌ Ping alto</span>
+            {% elif st == 'DESCONFIGURADO' %}<span class="sb sb-desconf">! Desconf.</span>
+            {% elif 'ERRO' in st %}<span class="sb sb-erro">✕ Erro</span>
+            {% else %}<span style="color:var(--text3);font-size:11px;">{{ st or '—' }}</span>
+            {% endif %}
+          </td>
+          <td style="font-size:10.5px;color:var(--text3);font-family:var(--mono);">
+            {{ d.verificado_em[:16] if d.verificado_em else '—' }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% if g.dvrs|length > 1 %}
+      <tfoot>
+        <tr style="background:var(--surface2);font-weight:600;border-top:2px solid var(--border);">
+          <td colspan="4" style="color:var(--text3);font-size:11px;">Total do grupo</td>
+          <td style="text-align:right">{{ g.total_cameras }}</td>
+          <td style="text-align:right;color:var(--success)">{{ g.cameras_ativas }}</td>
+          <td style="text-align:right;color:{% if g.cam_sem_sinal > 0 %}var(--warn){% else %}var(--text3){% endif %}">{{ g.cam_sem_sinal }}</td>
+          <td colspan="2"></td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endfor %}
+
+{# Sugestões de grupos próximos #}
+{% if sugestoes %}
+<div style="margin-top:6px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);
+            border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+  <span style="font-size:12px;color:var(--text3);font-weight:600;">Grupos próximos:</span>
+  {% for s in sugestoes %}
+  <a href="/relatorios/busca?q={{ s|urlencode }}&tipo=codigo"
+     class="tag" style="cursor:pointer;text-decoration:none;font-family:var(--mono);
+                        font-size:11.5px;transition:all .12s;"
+     onmouseover="this.style.background='var(--accent-lt)';this.style.color='var(--accent)'"
+     onmouseout="this.style.background='';this.style.color=''">{{ s }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endif %}{# /resultado_codigo #}
+
+{# ── Estado vazio (sem busca) ────────────────────────────────────────────── #}
+{% if not q %}
+<div class="rel-card">
+  <div class="rel-empty">
+    <div style="font-size:36px;margin-bottom:10px;opacity:.4">🔍</div>
+    <div style="font-family:var(--display);font-style:italic;font-size:17px;
+                color:var(--text2);margin-bottom:6px;">Digite para começar</div>
+    <div style="font-size:13px;color:var(--text3);">
+      Busque pelo nome do cliente (ex: <code>CLIENTE</code>) ou pelo prefixo do código (ex: <code>101</code>)
+    </div>
+  </div>
+</div>
+{% elif not resultado_cliente and not resultado_codigo %}
+<div class="rel-card">
+  <div class="rel-empty">
+    <div style="font-size:36px;margin-bottom:10px;opacity:.4">😶</div>
+    <div style="font-family:var(--display);font-style:italic;font-size:17px;
+                color:var(--text2);margin-bottom:6px;">Nenhum resultado</div>
+    <div style="font-size:13px;color:var(--text3);">
+      Nenhum DVR ativo encontrado para <b>"{{ q }}"</b>.
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

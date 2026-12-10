@@ -1,0 +1,49 @@
+# ---- Segredos (nunca versionar) ----
+.env
+.env.*
+credentials.json
+admin_cache.json
+saida_bot.json
+
+# ---- Dados e estado de producao ----
+/instance/
+/storage/
+/logs/
+*.log
+*.db
+*.db-*
+*_state.json
+feitos_*.json
+levantamento_prints/
+/Backup/
+
+# ---- Configs exportadas dos DVRs (podem conter credenciais) ----
+configs/*.bin
+
+# ---- Backups manuais e lixeira (o git substitui os .bak) ----
+*.bak*
+_to_delete/
+
+# ---- Outros projetos / pacotes avulsos ----
+bot_v2/
+*.zip
+Claude outputs/
+
+# ---- Testes: saidas pesadas (fixtures ficam, sao sem senha) ----
+testar/mosaico/
+
+# ---- Python / ferramentas ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+/app/topologia/croquis/_historico/
+
+# ---- Croquis reais ficam fora do git (so o exemplo e versionado) ----
+/app/topologia/croquis/*.json
+!/app/topologia/croquis/exemplo.json
+
+# ---- Modelos de IA baixados ----
+/instance/modelos/

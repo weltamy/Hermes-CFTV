@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+
+{% block page_title %}DVRs{% endblock %}
+{% block page_path %}Sistema / DVRs{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{{ url_for('dvrs.novo_dvr', next=request.full_path) }}" class="btn btn-primary">
+    ＋ Novo DVR
+  </a>
+{% endblock %}
+
+{% block content %}
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-value">{{ total_registros }}</div>
+    <div class="stat-label">Total registrado</div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-value" style="color:var(--success)">{{ dvrs | selectattr('ativo') | list | length }}</div>
+    <div class="stat-label">Ativos na página</div>
+  </div>
+  <div class="stat-card warn">
+    <div class="stat-value" style="color:var(--warn)">{{ dvrs | rejectattr('ativo') | list | length }}</div>
+    <div class="stat-label">Inativos na página</div>
+  </div>
+  <div class="stat-card danger">
+    <div class="stat-value" style="color:var(--danger)">{{ total_solicitacoes }}</div>
+    <div class="stat-label">Solicitações pendentes</div>
+  </div>
+</div>
+
+<!-- Busca + Filtro -->
+<div class="card" style="margin-bottom:16px;">
+  <div class="card-body" style="padding:12px 20px;">
+    <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+
+      <div class="search-input-wrap" style="flex:1;min-width:200px;max-width:320px;">
+        <span class="search-icon">🔍</span>
+        <input type="text" name="q" value="{{ busca }}"
+               placeholder="Código, IP ou modelo…" class="form-control"
+               style="padding-left:34px;">
+      </div>
+
+      <div style="position:relative;min-width:220px;">
+        <select name="campo_vazio" class="form-control" style="padding-right:28px;">
+          <option value="">Todos os registros</option>
+          <option value="local_zona_bairro"
+            {% if campo_vazio == 'local_zona_bairro' %}selected{% endif %}>
+            📍 Local / Zona / Bairro vazio
+            {% if campos_stats.local_zona_bairro %}({{ campos_stats.local_zona_bairro }}){% endif %}
+          </option>
+          <option value="nome_local" {% if campo_vazio == 'nome_local' %}selected{% endif %}>
+            &nbsp;&nbsp;↳ Sem nome local
+            {% if campos_stats.nome_local %}({{ campos_stats.nome_local }}){% endif %}
+          </option>
+          <option value="zona" {% if campo_vazio == 'zona' %}selected{% endif %}>
+            &nbsp;&nbsp;↳ Sem zona
+            {% if campos_stats.zona %}({{ campos_stats.zona }}){% endif %}
+          </option>
+          <option value="bairro" {% if campo_vazio == 'bairro' %}selected{% endif %}>
+            &nbsp;&nbsp;↳ Sem bairro
+            {% if campos_stats.bairro %}({{ campos_stats.bairro }}){% endif %}
+          </option>
+          <option value="cliente" {% if campo_vazio == 'cliente' %}selected{% endif %}>
+            🏢 Sem cliente
+            {% if campos_stats.cliente %}({{ campos_stats.cliente }}){% endif %}
+          </option>
+          <option value="numero_serie" {% if campo_vazio == 'numero_serie' %}selected{% endif %}>
+            🔢 Sem número de série
+            {% if campos_stats.numero_serie %}({{ campos_stats.numero_serie }}){% endif %}
+          </option>
+          <option value="senha" {% if campo_vazio == 'senha' %}selected{% endif %}>
+            🔑 Sem senha válida
+            {% if campos_stats.senha %}({{ campos_stats.senha }}){% endif %}
+          </option>
+          <option value="modelo" {% if campo_vazio == 'modelo' %}selected{% endif %}>
+            🖥 Sem modelo
+            {% if campos_stats.modelo %}({{ campos_stats.modelo }}){% endif %}
+          </option>
+          <option value="tipo_stream_det"
+            {% if campo_vazio == 'tipo_stream_det' %}selected{% endif %}>
+            📡 Stream não detectado
+            {% if campos_stats.tipo_stream_det %}({{ campos_stats.tipo_stream_det }}){% endif %}
+          </option>
+        </select>
+        <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);
+                     pointer-events:none;font-size:11px;color:var(--text3);">▼</span>
+      </div>
+
+      <div style="position:relative;min-width:170px;">
+        <select name="situacao" class="form-control" style="padding-right:28px;"
+                onchange="this.form.submit()">
+          <option value="">Ativos e desativados</option>
+          <option value="ativos" {% if situacao == 'ativos' %}selected{% endif %}>● Só ativos</option>
+          <option value="desativados" {% if situacao == 'desativados' %}selected{% endif %}>
+            ○ Só desativados{% if total_desativados %} ({{ total_desativados }}){% endif %}
+          </option>
+        </select>
+        <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);
+                     pointer-events:none;font-size:11px;color:var(--text3);">▼</span>
+      </div>
+
+      <button type="submit" class="btn btn-ghost">Filtrar</button>
+
+      {% if busca or campo_vazio or situacao %}
+        <a href="{{ url_for('dvrs.index') }}" class="btn btn-ghost" style="color:var(--danger);">
+          ✕ Limpar
+        </a>
+      {% endif %}
+      {% if campo_vazio %}
+        <span class="badge badge-pending">
+          ⚠ {{ total_registros }} com campo vazio
+        </span>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<!-- Tabela -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">🖥 Registros de DVR</div>
+    <span class="tag">{{ inicio_registros }}–{{ fim_registros }} de {{ total_registros }}</span>
+  </div>
+
+  {% if dvrs %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Código</th>
+          <th>
+            Local / Zona
+            {% if campo_vazio in ('local_zona_bairro','nome_local','zona','bairro') %}
+              <span class="filter-mark">● filtrado</span>
+            {% endif %}
+          </th>
+          <th>
+            Cliente
+            {% if campo_vazio == 'cliente' %}<span class="filter-mark">● filtrado</span>{% endif %}
+          </th>
+          <th>
+            Série
+            {% if campo_vazio == 'numero_serie' %}<span class="filter-mark">● filtrado</span>{% endif %}
+          </th>
+          <th>IP</th>
+          <th>Modelo / Stream</th>
+          <th>
+            Senha válida
+            {% if campo_vazio == 'senha' %}<span class="filter-mark">● filtrado</span>{% endif %}
+          </th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dvr in dvrs %}
+        <tr>
+          <td class="text-muted" style="font-size:11px;">{{ dvr.id }}</td>
+
+          <td>
+            <span style="font-weight:600;color:var(--text);">{{ dvr.codigo }}</span>
+            {% if dvr.modelo_detectado and dvr.modelo_detectado != dvr.modelo %}
+              <br><span class="text-muted" style="font-size:10px;">Det: {{ dvr.modelo_detectado }}</span>
+            {% endif %}
+          </td>
+
+          <td style="max-width:200px;">
+            {% if dvr.nome_local %}
+              <div style="font-size:12px;font-weight:500;color:var(--text);line-height:1.3;">
+                {{ dvr.nome_local }}
+              </div>
+            {% else %}
+              <div class="field-empty">— sem nome</div>
+            {% endif %}
+            <div style="display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;">
+              {% if dvr.bairro %}
+                <span class="tag tag-sm">{{ dvr.bairro }}</span>
+              {% else %}
+                <span class="tag tag-sm tag-err">sem bairro</span>
+              {% endif %}
+              {% if dvr.zona %}
+                <span class="tag tag-sm tag-accent">{{ dvr.zona }}</span>
+              {% else %}
+                <span class="tag tag-sm tag-err">sem zona</span>
+              {% endif %}
+            </div>
+          </td>
+
+          <td style="max-width:120px;">
+            {% if dvr.cliente %}
+              <span style="font-size:12px;font-weight:500;">{{ dvr.cliente }}</span>
+            {% else %}
+              <span class="text-muted" style="font-size:11px;font-style:italic;">—</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if dvr.numero_serie %}
+              <code style="font-size:10px;">{{ dvr.numero_serie }}</code>
+            {% else %}
+              <span class="text-muted" style="font-size:11px;font-style:italic;">—</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <code>{{ dvr.ip }}</code>
+            <span class="text-muted">:{{ dvr.rtsp_port }}</span>
+          </td>
+
+          <td>
+            <div style="font-size:12px;">{{ dvr.modelo or '—' }}</div>
+            <div style="margin-top:3px;">
+              {% if dvr.tipo_stream == 'hikvision' %}
+                <span class="badge badge-hik">HIK</span>
+              {% elif dvr.tipo_stream == 'intelbras' %}
+                <span class="badge badge-intel">INTEL</span>
+              {% elif dvr.tipo_stream == 'jfl' %}
+                <span class="badge badge-jfl">JFL</span>
+              {% endif %}
+              {% if not dvr.tipo_stream_detectado %}
+                <span class="text-danger" style="font-size:10px;" title="Stream não detectado">⚠</span>
+              {% endif %}
+              <span class="text-muted" style="font-size:10px;">
+                {{ dvr.canais_detectados or dvr.canais }}ch
+              </span>
+            </div>
+          </td>
+
+          <td>
+            {% if dvr.ultima_senha_valida %}
+              <code style="font-size:10px;">{{ dvr.ultima_senha_valida }}</code>
+            {% else %}
+              <span class="text-danger" style="font-size:11px;font-style:italic;">— sem senha</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if dvr.ativo %}
+              <span class="badge badge-active">● Ativo</span>
+            {% else %}
+              <span class="badge badge-inactive">○ Inativo</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <div class="action-row">
+              <a href="{{ url_for('dvrs.editar_dvr', id=dvr.id, next=request.full_path) }}"
+                 class="btn btn-ghost btn-sm">✎</a>
+
+              <form method="post"
+                    action="{{ url_for('dvrs.testar_online', id=dvr.id, next=request.full_path) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-ghost btn-sm"
+                        title="Testar conectividade RTSP">⚡</button>
+              </form>
+
+              <form method="post"
+                    action="{{ url_for('dvrs.alternar_ativo', id=dvr.id, next=request.full_path) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                        class="btn {% if dvr.ativo %}btn-warn{% else %}btn-success{% endif %} btn-sm">
+                  {% if dvr.ativo %}⏸{% else %}▶{% endif %}
+                </button>
+              </form>
+
+              <form method="post"
+                    action="{{ url_for('dvrs.clonar_dvr', id=dvr.id, next=request.full_path) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-ghost btn-sm" title="Clonar">⎘</button>
+              </form>
+
+              <form method="post"
+                    action="{{ url_for('dvrs.excluir_dvr', id=dvr.id, next=request.full_path) }}"
+                    data-confirm="Excluir DVR {{ dvr.codigo }}? Esta ação é permanente.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">✕</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if total_paginas > 1 %}
+  <div class="pagination">
+    <span class="page-info">
+      Exibindo {{ inicio_registros }}–{{ fim_registros }} de {{ total_registros }} registros
+    </span>
+
+    {% set qs = '' %}
+    {% if busca %}{% set qs = qs ~ '&q=' ~ busca %}{% endif %}
+    {% if campo_vazio %}{% set qs = qs ~ '&campo_vazio=' ~ campo_vazio %}{% endif %}
+    {% if situacao %}{% set qs = qs ~ '&situacao=' ~ situacao %}{% endif %}
+
+    {% if pagina > 1 %}
+      <a href="?page={{ pagina - 1 }}{{ qs }}" class="page-btn">← Anterior</a>
+    {% endif %}
+
+    {% set p_start = [pagina - 2, 1] | max %}
+    {% set p_end   = [pagina + 2, total_paginas] | min %}
+    {% if p_start > 1 %}
+      <a href="?page=1{{ qs }}" class="page-btn">1</a>
+      {% if p_start > 2 %}<span class="text-muted" style="padding:0 4px;">…</span>{% endif %}
+    {% endif %}
+    {% for p in range(p_start, p_end + 1) %}
+      <a href="?page={{ p }}{{ qs }}"
+         class="page-btn {% if p == pagina %}active{% endif %}">{{ p }}</a>
+    {% endfor %}
+    {% if p_end < total_paginas %}
+      {% if p_end < total_paginas - 1 %}
+        <span class="text-muted" style="padding:0 4px;">…</span>
+      {% endif %}
+      <a href="?page={{ total_paginas }}{{ qs }}" class="page-btn">{{ total_paginas }}</a>
+    {% endif %}
+
+    {% if pagina < total_paginas %}
+      <a href="?page={{ pagina + 1 }}{{ qs }}" class="page-btn">Próxima →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🖥</div>
+      <div class="empty-title">Nenhum DVR encontrado</div>
+      <div class="empty-sub">
+        {% if busca or campo_vazio %}
+          Sem resultados para os filtros aplicados.
+          <a href="{{ url_for('dvrs.index') }}" style="color:var(--accent);">Limpar filtros</a>
+        {% else %}
+          Clique em "Novo DVR" para cadastrar o primeiro registro.
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{
+ "codigo": "1024 - A",
+ "funcao": "verificar_hd",
+ "agora": "2026-10-29T08:16:09.183111",
+ "dvr_raw": {
+  "codigo_original": "1024 - A",
+  "ip": "10.99.2.217",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "iMHDX3108",
+  "canais": 8,
+  "tipo_stream": "intelbras",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:07:40",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "intelbras",
+  "modelo_detectado": "iMHDX3108",
+  "canais_detectados": 8,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 1024 - A",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "328"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjoyNjg2MzIwNzksIm1lc3NhZ2UiOiJDb21wb25lbnQgZXJyb3I6IGxvZ2luIGNoYWxsZW5nZSEifSwiaWQiOjEsInBhcmFtcyI6eyJhdXRob3JpemF0aW9uIjoiIiwiZW5jcnlwdGlvbiI6IkRlZmF1bHQiLCJvcGFxdWUiOiJjMWNiZmNjYTQ4MTZiNTY2OGVmMjkxYzRjZWI1OWNiNiIsInFvcCI6WyJhdXRoIl0sInJhbmRvbSI6IjI5OTc5OTY4MTciLCJyZWFsbSI6IkxvZ2luIHRvIGM5OWIzODg4YmEzMDU1NzRkYzg2ZTNhNmFkMTlhNmVkIn0sInJlc3VsdCI6ZmFsc2UsInNlc3Npb24iOiI4ODkyZDIyYTFkZTg3OWQ0YzY5YzFiNjBlMzdkZTlhYiJ9Cg==",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-TYPE": "application/json",
+    "Set-Cookie": "WebClientHttpSessionID=8892d22a1de879d4c69c1b60e37de9ab; SameSite=Strict; HttpOnly",
+    "CONTENT-LENGTH": "123"
+   },
+   "corpo_b64": "eyJpZCI6MiwicGFyYW1zIjp7ImlzUHdkT3ZlcmR1ZSI6ZmFsc2UsImtlZXBBbGl2ZUludGVydmFsIjo2MH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6Ijg4OTJkMjJhMWRlODc5ZDRjNjljMWI2MGUzN2RlOWFiIn0K",
+   "encoding": "utf-8"
+  },
+  {
+   "req": "POST /RPC2 StorageDeviceManager.getDeviceInfos",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "996"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJkZXZpY2UiOlt7IkJVUyI6IlNBVEEiLCJDYXBhY2l0eSI6NDAwMDc4NzAzMDAxNi4wLCJGaXJtd2FyZSI6IjgwMDBBODAiLCJMb2dpY05vIjowLCJNUlR5cGUiOjAsIk1lZGlhIjoiRElTSyIsIk1vZHVsZSI6IldEQ1dENDNQVVJaODVCV1BZMCIsIk5hbWUiOiJcL2Rldlwvc2RhIiwiUGFyZW50IjoiUmVhZFdyaXRlIiwiUGFydGl0aW9ucyI6W3siRmlsZVN5c3RlbSI6IkRIRlMiLCJHcm91cCI6IlJlYWRXcml0ZSIsIk1vdW50T24iOiJcL2Rldlwvc2RhIiwiTmFtZSI6IlwvZGV2XC9zZGEwIiwiUmVtYWluIjowLjAsIlN0YXR1cyI6Ikx2QXZhaWxhYmxlIiwiVG90YWwiOjk5MTQyMDIxOTM5Mi4wfSx7IkZpbGVTeXN0ZW0iOiJESEZTIiwiR3JvdXAiOiJSZWFkV3JpdGUiLCJNb3VudE9uIjoiXC9kZXZcL3NkYSIsIk5hbWUiOiJcL2Rldlwvc2RhMSIsIlJlbWFpbiI6MC4wLCJTdGF0dXMiOiJMdkF2YWlsYWJsZSIsIlRvdGFsIjoxMDAwMDEwMTUzOTg0LjB9LHsiRmlsZVN5c3RlbSI6IkRIRlMiLCJHcm91cCI6IlJlYWRXcml0ZSIsIk1vdW50T24iOiJcL2Rldlwvc2RhIiwiTmFtZSI6IlwvZGV2XC9zZGEyIiwiUmVtYWluIjowLjAsIlN0YXR1cyI6Ikx2QXZhaWxhYmxlIiwiVG90YWwiOjEwMDAwMTAxNTM5ODQuMH0seyJGaWxlU3lzdGVtIjoiREhGUyIsIkdyb3VwIjoiUmVhZFdyaXRlIiwiTW91bnRPbiI6IlwvZGV2XC9zZGEiLCJOYW1lIjoiXC9kZXZcL3NkYTMiLCJSZW1haW4iOjAuMCwiU3RhdHVzIjoiTHZBdmFpbGFibGUiLCJUb3RhbCI6OTYwMDAyNzg1MjgwLjB9XSwiUGh5c2ljTm8iOjEsIlBvd2VyTW9kZSI6IkFjdGl2ZSIsIlNlcmlhbE5vIjoiV0RXWDAwWDAwWFgwWFgiLCJTdGF0ZSI6IlJ1bm5pbmciLCJUYW5rIjp7IkxldmVsIjowLCJUYW5rTm8iOjB9LCJWb2x1bWUiOiJQaHlzaWNhbFZvbHVtZSJ9XX0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6Ijg4OTJkMjJhMWRlODc5ZDRjNjljMWI2MGUzN2RlOWFiIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 workDirectory.factory.instance",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "107"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjotMjY3OTc2NzAxLCJtZXNzYWdlIjoiIn0sImlkIjoxMCwicmVzdWx0IjowLCJzZXNzaW9uIjoiODg5MmQyMmExZGU4NzlkNGM2OWMxYjYwZTM3ZGU5YWIifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 workDirectory.getInfo",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "111"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjotMjY3OTc2NzAzLCJtZXNzYWdlIjoiIn0sImlkIjoyMCwicmVzdWx0IjpmYWxzZSwic2Vzc2lvbiI6Ijg4OTJkMjJhMWRlODc5ZDRjNjljMWI2MGUzN2RlOWFiIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 workDirectory.getInfo",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "111"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjotMjY3OTc2NzAzLCJtZXNzYWdlIjoiIn0sImlkIjoyMCwicmVzdWx0IjpmYWxzZSwic2Vzc2lvbiI6Ijg4OTJkMjJhMWRlODc5ZDRjNjljMWI2MGUzN2RlOWFiIn0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 global.logout",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "71"
+   },
+   "corpo_b64": "eyJpZCI6OTk5OSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiODg5MmQyMmExZGU4NzlkNGM2OWMxYjYwZTM3ZGU5YWIifQo=",
+   "encoding": null
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.2.217",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  VERIFICACAO DE HD  |  1024 - A  |  10.99.2.217\n──────────────────────────────────────────────────────────────\n  Modelo     : iMHDX3108\n  Tipo       : intelbras\n  Canais     : 8\n  Usuario    : tecnico\n  Porta HTTP : 8080\n  Status JSON: validado  |  Ult sucesso: 2026-10-29 08:07:40\n\n[1/3] Ping HTTP -> 10.99.2.217:8080\n  OK  Porta 8080 acessivel\n\n[2/3] Autenticando (2 senha(s)) — Tipo: intelbras\n\n[3/3] Lendo HDs via RPC2 (Intelbras)...\n  [RPC2_Login] Passo 1: HTTP 200\n  encrypt : Default\n  [RPC2_Login] Passo 2: HTTP 200\n  result  : True\n  OK  Login Dahua/Intelbras bem-sucedido!\n  INFO: Intelbras iMHDX usa JSON-RPC (/RPC2_Login + /RPC2)\n\n  [OK ] /dev/sda  <<< HD CHEIO\n         Modelo  : WDCWD43PURZ85BWPY0  |  Bus: SATA\n         State   : Running  |  Particao: LvAvailable\n         Cap     : 3726.0 GB  (4000787030016 bytes)\n         Livre   : 0.0 GB\n         Uso     : 100.0%\n         Partic. : 4\n         ATENCAO : HD cheio — DVR em modo sobrescrita circular\n\n",
+ "retorno": "None"
+}

@@ -1,0 +1,108 @@
+{
+ "codigo": "7100",
+ "funcao": "verificar_gateway",
+ "agora": "2026-10-29T08:31:30.408779",
+ "dvr_raw": {
+  "codigo_original": "7100",
+  "ip": "10.99.13.2",
+  "rtsp_port": 45021,
+  "http_port": 45021,
+  "modelo": "MHDX3116-C",
+  "canais": 24,
+  "tipo_stream": "intelbras",
+  "tipo_equipamento": "speed_dome",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:29:14",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "intelbras",
+  "modelo_detectado": "MHDX3116-C",
+  "canais_detectados": 24,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 7100",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=585cb714abb19fcde86382c8e706da88; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "269"
+   },
+   "corpo_b64": "eyJlcnJvciI6eyJjb2RlIjoyNjg2MzIwNzksIm1lc3NhZ2UiOiJDb21wb25lbnQgZXJyb3I6IGxvZ2luIGNoYWxsZW5nZSEifSwiaWQiOjEsInBhcmFtcyI6eyJhdXRob3JpemF0aW9uIjoiIiwiZW5jcnlwdGlvbiI6IkRlZmF1bHQiLCJyYW5kb20iOiIxNzkzMjA3MjMxIiwicmVhbG0iOiJMb2dpbiB0byBjZjAzZWY2N2E1OWQ5ZGM5ZThhMThhYjM3Nzc5MzBhZiJ9LCJyZXN1bHQiOmZhbHNlLCJzZXNzaW9uIjoiNTg1Y2I3MTRhYmIxOWZjZGU4NjM4MmM4ZTcwNmRhODgifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=585cb714abb19fcde86382c8e706da88; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "123"
+   },
+   "corpo_b64": "eyJpZCI6MiwicGFyYW1zIjp7ImlzUHdkT3ZlcmR1ZSI6ZmFsc2UsImtlZXBBbGl2ZUludGVydmFsIjo2MH0sInJlc3VsdCI6dHJ1ZSwic2Vzc2lvbiI6IjU4NWNiNzE0YWJiMTlmY2RlODYzODJjOGU3MDZkYTg4In0K",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 configManager.getConfig",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=585cb714abb19fcde86382c8e706da88; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "383"
+   },
+   "corpo_b64": "eyJpZCI6MTAsInBhcmFtcyI6eyJ0YWJsZSI6eyJEZWZhdWx0SW50ZXJmYWNlIjoiZXRoMCIsIkRvbWFpbiI6ImRhaHVhIiwiSG9zdG5hbWUiOiJNSERYIiwiZXRoMCI6eyJEZWZhdWx0R2F0ZXdheSI6IjEwLjk5LjE0LjI1NCIsIkRoY3BFbmFibGUiOmZhbHNlLCJEbnNBdXRvR2V0IjpmYWxzZSwiRG5zU2VydmVycyI6WyIxMC45OS4xNC4yIiwiOC44LjQuNCJdLCJJUEFkZHJlc3MiOiIxMC45OS4xNC4xMCIsIk1UVSI6MTUwMCwiTWF4QnBzIjowLCJQaHlzaWNhbEFkZHJlc3MiOiIwMDowMDo1ZTowMDo1MzowNyIsIlN1Ym5ldE1hc2siOiIyNTUuMjU1LjI1NS4wIn19fSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiNTg1Y2I3MTRhYmIxOWZjZGU4NjM4MmM4ZTcwNmRhODgifQo=",
+   "encoding": null
+  },
+  {
+   "req": "POST /RPC2 global.logout",
+   "status": 200,
+   "headers": {
+    "X-XSS-Protection": "1;mode=block",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "Strict-Transport-Security": "max-age=604800; includeSubDomains",
+    "Set-Cookie": "WebClientSessionID=585cb714abb19fcde86382c8e706da88; Path=/; SameSite=Strict; HttpOnly",
+    "CONNECTION": "Keep-Alive",
+    "CONTENT-LENGTH": "71"
+   },
+   "corpo_b64": "eyJpZCI6OTk5OSwicmVzdWx0Ijp0cnVlLCJzZXNzaW9uIjoiNTg1Y2I3MTRhYmIxOWZjZGU4NjM4MmM4ZTcwNmRhODgifQo=",
+   "encoding": null
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.13.2",
+    45021
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  GATEWAY IPv4  |  7100  |  10.99.13.2\n──────────────────────────────────────────────────────────────\n  Tipo       : intelbras\n  Porta HTTP : 45021\n\n  Gateway   : 10.99.14.254\n  IP        : 10.99.14.10\n  Mascara   : 255.255.255.0\n  DNS 1     : 10.99.14.2\n  DNS 2     : 8.8.4.4\n  Modo      : static\n  MAC       : 00:00:5e:00:53:07\n  Interface : eth0\n  Fonte     : RPC2\n\n",
+ "retorno": "{'interface': 'eth0', 'ip': '10.99.14.10', 'mascara': '255.255.255.0', 'gateway': '10.99.14.254', 'dns1': '10.99.14.2', 'dns2': '8.8.4.4', 'modo': 'static', 'mac': '00:00:5e:00:53:07', 'fonte': 'RPC2', 'codigo': '7100', 'ip_cadastro': '10.99.13.2', 'tipo': 'intelbras', 'porta': 45021, 'status': 'OK', 'erro': '', 'alerta': ''}"
+}

@@ -1,0 +1,101 @@
+{
+ "codigo": "3050 - D",
+ "funcao": "verificar_hd",
+ "agora": "2026-10-29T08:16:16.719230",
+ "dvr_raw": {
+  "codigo_original": "3050 - D",
+  "ip": "10.99.3.249",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DS-7616NI-Q1",
+  "canais": 3,
+  "tipo_stream": "hikvision",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "admin",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:07:46",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "hikvision",
+  "modelo_detectado": "DS-7616NI-Q1",
+  "canais_detectados": 3,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 3050 - D",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha2",
+  "senha3"
+ ],
+ "trocas": [
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 401,
+   "headers": {
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Type": "text/html",
+    "X-Content-Type-Options": "nosniff",
+    "Date": "Thu, 29 Oct 2026 08:16:16 GMT",
+    "Cache-Control": "no-cache",
+    "Content-Length": "229",
+    "X-XSS-Protection": "1; mode=block",
+    "Connection": "Keep-Alive",
+    "WWW-Authenticate": "Digest realm=\"e152ea808ac11b1ec0e2ebe8\", domain=\"/\", qop=\"auth\", nonce=\"92179ed85c6cd73c:e152ea808ac11b1ec0e2ebe8:1a186bb3012:6c8\", opaque=\"799d5\", algorithm=\"MD5\", stale=\"FALSE\"",
+    "Accept-Ranges": "bytes"
+   },
+   "corpo_b64": "PCFET0NUWVBFIGh0bWw+DQo8aGVhZD4NCiAgICA8dGl0bGU+VW5hdXRob3JpemVkPC90aXRsZT4NCiAgICA8bGluayByZWw9InNob3J0Y3V0IGljb24iIGhyZWY9ImRhdGE6aW1hZ2UveC1pY29uOywiIHR5cGU9ImltYWdlL3gtaWNvbiI+DQo8L2hlYWQ+DQo8Ym9keT4NCjxoMj5BY2Nlc3MgRXJyb3I6IDQwMSAtLSBVbmF1dGhvcml6ZWQ8L2gyPg0KPHByZT48L3ByZT4NCjwvYm9keT4NCjwvaHRtbD4NCg==",
+   "encoding": "ISO-8859-1"
+  },
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "status": 200,
+   "headers": {
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "X-Content-Type-Options": "nosniff",
+    "Date": "Thu, 29 Oct 2026 08:16:16 GMT",
+    "Content-Length": "661",
+    "X-XSS-Protection": "1; mode=block",
+    "Connection": "Keep-Alive",
+    "Accept-Ranges": "bytes"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxEZXZpY2VJbmZvIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8ZGV2aWNlTmFtZT5VTklEQURFPC9kZXZpY2VOYW1lPgo8ZGV2aWNlSUQ+ODNmYTljNzgtOTJlNi1jYTczLTFkMDAtNzViZjI5NDExNzcyPC9kZXZpY2VJRD4KPG1vZGVsPkRTLTc2MTZOSS1RMTwvbW9kZWw+CjxzZXJpYWxOdW1iZXI+RFMtNzYxNk5JLVExMTYyMDIxMTIwMUNDUlJHMDQ0NTQwMzNXQ1ZVPC9zZXJpYWxOdW1iZXI+CjxtYWNBZGRyZXNzPjAwOjAwOjVlOjAwOjUzOjAzPC9tYWNBZGRyZXNzPgo8ZmlybXdhcmVWZXJzaW9uPlY0LjMxLjEwMjwvZmlybXdhcmVWZXJzaW9uPgo8ZmlybXdhcmVSZWxlYXNlZERhdGU+YnVpbGQgMjEwNjI2PC9maXJtd2FyZVJlbGVhc2VkRGF0ZT4KPGVuY29kZXJWZXJzaW9uPlY1LjA8L2VuY29kZXJWZXJzaW9uPgo8ZW5jb2RlclJlbGVhc2VkRGF0ZT5idWlsZCAyMTA1MDc8L2VuY29kZXJSZWxlYXNlZERhdGU+CjxkZXZpY2VUeXBlPk5WUjwvZGV2aWNlVHlwZT4KPHRlbGVjb250cm9sSUQ+MjU1PC90ZWxlY29udHJvbElEPgo8bWFudWZhY3R1cmVyPmhpa3Zpc2lvbjwvbWFudWZhY3R1cmVyPgo8L0RldmljZUluZm8+Cg==",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/ContentMgmt/Storage",
+   "status": 200,
+   "headers": {
+    "Vary": "Accept-Encoding",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "X-Content-Type-Options": "nosniff",
+    "Date": "Thu, 29 Oct 2026 08:16:16 GMT",
+    "Content-Length": "445",
+    "X-XSS-Protection": "1; mode=block",
+    "Connection": "Keep-Alive",
+    "Accept-Ranges": "bytes"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxzdG9yYWdlIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8aGRkTGlzdD4KPGhkZCB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGlkPjE8L2lkPgo8aGRkTmFtZT5oZGQxPC9oZGROYW1lPgo8aGRkUGF0aD48L2hkZFBhdGg+CjxoZGRUeXBlPlNBVEE8L2hkZFR5cGU+CjxzdGF0dXM+b2s8L3N0YXR1cz4KPGNhcGFjaXR5Pjk1Mzg2OTwvY2FwYWNpdHk+CjxmcmVlU3BhY2U+MDwvZnJlZVNwYWNlPgo8cHJvcGVydHk+Ulc8L3Byb3BlcnR5Pgo8L2hkZD4KPC9oZGRMaXN0Pgo8bmFzTGlzdD4KPC9uYXNMaXN0Pgo8d29ya01vZGU+cXVvdGE8L3dvcmtNb2RlPgo8L3N0b3JhZ2U+Cg==",
+   "encoding": "UTF-8"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.3.249",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  VERIFICACAO DE HD  |  3050 - D  |  10.99.3.249\n──────────────────────────────────────────────────────────────\n  Modelo     : DS-7616NI-Q1\n  Tipo       : hikvision\n  Canais     : 3\n  Usuario    : admin\n  Porta HTTP : 8080\n  Status JSON: validado  |  Ult sucesso: 2026-10-29 08:07:46\n\n[1/3] Ping HTTP -> 10.99.3.249:8080\n  OK  Porta 8080 acessivel\n\n[2/3] Autenticando (3 senha(s)) — Tipo: hikvision\n\n  Testando usuario='admin'  senha='sen*****'\n  [Digest] 200  OK  Autenticado via Digest\n\n[3/3] Lendo HDs via ISAPI...\n  ISAPI Storage  → HTTP 200\n\n  [OK ] hdd1  <<< HD CHEIO\n         Tipo  : SATA  |  Prop : RW\n         Status: ok\n         Cap   : 931.5 GB  (953869 MB raw)\n         Livre : 0.0 GB  (0 MB raw)\n         Uso   : 100.0%\n         ATENCAO: sem espaco — DVR em modo sobrescrita circular\n\n  Senha valida: 'sen*****'\n\n",
+ "retorno": "None"
+}

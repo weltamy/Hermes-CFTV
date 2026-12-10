@@ -1,0 +1,721 @@
+{% extends 'base.html' %}
+{% block page_title %}DVRs para Atendimento{% endblock %}
+{% block page_path %}Sistema / DVRs para Atendimento{% endblock %}
+
+{% block content %}
+<style>
+*{box-sizing:border-box}
+.rt-tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:0;user-select:none}
+.rt-tab{padding:9px 22px;font-size:13px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;color:var(--text2);transition:color .15s}
+.rt-tab.active{color:var(--text);border-bottom-color:var(--accent)}
+.rt-toolbar{display:flex;align-items:center;gap:8px;padding:12px 0 10px;flex-wrap:wrap}
+.rt-toolbar .form-control{height:34px;font-size:12px;padding:0 10px}
+.rt-qty{display:inline-flex;align-items:center;padding:0 12px;height:34px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;font-weight:600;color:var(--text2)}
+.rt-wrap{border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden}
+.rt-scroll{max-height:calc(100vh - 340px);overflow-y:auto}
+table.rt{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+table.rt thead th{padding:8px 10px;text-align:left;font-weight:600;font-size:11px;color:var(--text2);background:var(--surface2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2}
+table.rt tbody tr{border-bottom:0.5px solid rgba(0,0,0,.08);transition:filter .12s}
+table.rt tbody tr:hover{filter:brightness(.93)}
+table.rt tbody td{padding:7px 10px;vertical-align:middle}
+.rs-offline {background:#FCD2D2;color:#7f1d1d}
+.rs-sem-rede{background:#FB8C00;color:#4A1B00}
+.rs-reforma {background:#EC407A;color:#4b1528}
+.rs-cabo    {background:#BDD7EE;color:#042C53}
+.rs-obs     {background:#FBBC04;color:#412402}
+.rs-online  {background:#A5D6A7;color:#1b5e20}
+.rs-offline td,.rs-sem-rede td,.rs-reforma td,.rs-cabo td,.rs-obs td,.rs-online td{border-color:rgba(0,0,0,.07)}
+.cod-sp{font-weight:700;border-radius:4px;padding:2px 5px;cursor:default;font-size:12px}
+.cod-sp.atend{background:#F09595;color:#501313;outline:2px solid #E24B4A}
+.obs-wrap{position:relative}
+.obs-inp{width:100%;background:transparent;border:none;outline:none;font-size:12px;font-family:inherit;color:inherit;padding:0;cursor:text}
+.obs-inp::placeholder{color:rgba(0,0,0,.35)}
+.tdrop{position:fixed;z-index:9001;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);box-shadow:0 6px 24px rgba(0,0,0,.25);min-width:230px;display:none;flex-direction:column;overflow:hidden}
+.tdrop.open{display:flex}
+.topt{padding:8px 12px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.topt:hover{background:var(--surface2)}
+.tdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.off-timer{font-size:11px;font-weight:700;color:#7f1d1d;white-space:nowrap;cursor:help}
+.row-btns{display:flex;gap:6px;align-items:center;justify-content:center}
+/* dropdown menu */
+.dmenu{position:fixed;z-index:9000;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);box-shadow:0 8px 32px rgba(0,0,0,.35);min-width:185px;padding:4px;flex-direction:column;display:none}
+.dmenu.show{display:flex}
+.ditem{padding:8px 12px;font-size:12px;cursor:pointer;border-radius:6px;color:var(--text);display:flex;align-items:center;gap:8px;background:none;border:none;width:100%;text-align:left}
+.ditem:hover{background:var(--surface2)}
+.ditem.red{color:#ef4444}
+.dsep{height:1px;background:var(--border);margin:3px 0}
+/* modal */
+.modal-bg{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius2);width:100%;max-width:420px;box-shadow:0 16px 48px rgba(0,0,0,.5)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;border-bottom:1px solid var(--border)}
+.modal-title{font-size:13px;font-weight:700;color:var(--text)}
+.modal-close{width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;background:var(--surface2);color:var(--text2);font-size:16px;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.modal-foot{padding:10px 18px 14px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.rt-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.leg-box{width:12px;height:12px;border-radius:2px;flex-shrink:0}
+.diag-overlay{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+.diag-modal{background:#0f172a;border:1px solid #334155;border-radius:12px;width:100%;max-width:580px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+.diag-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 12px;border-bottom:1px solid #1e293b}
+.diag-title{font-size:13px;font-weight:700;color:#e2e8f0}
+.diag-sub{font-size:11px;color:#64748b;margin-top:2px}
+.diag-close{width:28px;height:28px;border-radius:7px;border:none;cursor:pointer;background:rgba(255,255,255,.07);color:#94a3b8;font-size:16px;display:flex;align-items:center;justify-content:center}
+.diag-close:hover{background:rgba(255,255,255,.14);color:#e2e8f0}
+.diag-body{flex:1;overflow-y:auto;padding:14px 18px}
+.diag-output{font-family:monospace;font-size:11px;color:#94a3b8;white-space:pre-wrap;line-height:1.6;background:#0a111e;border:1px solid #1e293b;border-radius:7px;padding:12px 14px;min-height:80px}
+.diag-output.loading{color:#475569;animation:diag-pulse 1.2s ease-in-out infinite}
+@keyframes diag-pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.diag-output .ok{color:#4ade80}
+.diag-output .fail{color:#f87171}
+.diag-foot{padding:10px 18px 14px;border-top:1px solid #1e293b;display:flex;justify-content:flex-end}
+.diag-foot .btn{height:32px;font-size:12px;padding:0 16px}
+/* Resize de colunas */
+table.rt thead th{position:relative;user-select:none}
+.col-resizer{position:absolute;right:0;top:0;bottom:0;width:5px;cursor:col-resize;
+  background:transparent;z-index:1}
+.col-resizer:hover,.col-resizer.dragging{background:var(--accent);opacity:.5}
+/* ── Dark theme overrides (v2 — paleta dos cards, td incluso) ── */
+[data-theme="dark"] .rs-offline,
+[data-theme="dark"] .rs-offline td {background:#1f0707;color:#ef4444}
+[data-theme="dark"] .rs-sem-rede,
+[data-theme="dark"] .rs-sem-rede td{background:#1c0a00;color:#f97316}
+[data-theme="dark"] .rs-reforma,
+[data-theme="dark"] .rs-reforma td {background:#1a0320;color:#c026d3}
+[data-theme="dark"] .rs-cabo,
+[data-theme="dark"] .rs-cabo td    {background:#082f49;color:#38bdf8}
+[data-theme="dark"] .rs-obs,
+[data-theme="dark"] .rs-obs td     {background:#1c1a05;color:#eab308}
+[data-theme="dark"] .rs-online,
+[data-theme="dark"] .rs-online td  {background:#052e16;color:#22c55e}
+[data-theme="dark"] .rs-offline    {border-left:3px solid #7f1d1d}
+[data-theme="dark"] .rs-sem-rede   {border-left:3px solid #7c2d12}
+[data-theme="dark"] .rs-reforma    {border-left:3px solid #701a75}
+[data-theme="dark"] .rs-cabo       {border-left:3px solid #0c4a6e}
+[data-theme="dark"] .rs-obs        {border-left:3px solid #713f12}
+[data-theme="dark"] .rs-online     {border-left:3px solid #166534}
+[data-theme="dark"] .rs-offline td,[data-theme="dark"] .rs-sem-rede td,
+[data-theme="dark"] .rs-reforma td,[data-theme="dark"] .rs-cabo td,
+[data-theme="dark"] .rs-obs td,[data-theme="dark"] .rs-online td{border-bottom-color:rgba(255,255,255,.06)}
+[data-theme="dark"] table.rt tbody tr:hover{filter:brightness(1.2)}
+[data-theme="dark"] .cod-sp.atend{background:#450a0a;color:#ef4444;outline:2px solid #ef4444}
+[data-theme="dark"] .off-timer{color:#ef4444}
+[data-theme="dark"] .obs-inp::placeholder{color:rgba(255,255,255,.2)}
+[data-theme="dark"] .rt-legend .leg-box[style*="FCD2D2"]{background:#1f0707!important;outline:1px solid #7f1d1d}
+[data-theme="dark"] .rt-legend .leg-box[style*="FB8C00"]{background:#1c0a00!important;outline:1px solid #7c2d12}
+[data-theme="dark"] .rt-legend .leg-box[style*="EC407A"]{background:#1a0320!important;outline:1px solid #701a75}
+[data-theme="dark"] .rt-legend .leg-box[style*="BDD7EE"]{background:#082f49!important;outline:1px solid #0c4a6e}
+[data-theme="dark"] .rt-legend .leg-box[style*="FBBC04"]{background:#1c1a05!important;outline:1px solid #713f12}
+[data-theme="dark"] .rt-legend .leg-box[style*="A5D6A7"]{background:#052e16!important;outline:1px solid #166534}
+</style>
+
+<!-- Abas -->
+<div class="rt-tabs">
+  <div class="rt-tab active" id="tab-geral" onclick="trocarAba('geral')">Geral</div>
+  <div class="rt-tab" id="tab-cinco" onclick="trocarAba('cinco_dias')">Offline a mais de 05 dias</div>
+</div>
+
+<!-- Toolbar -->
+<div class="rt-toolbar">
+  <span class="rt-qty" id="rt-qty">QTD: 0</span>
+  <div style="position:relative;max-width:260px;flex:1">
+    <input type="text" class="form-control" id="f-busca" placeholder="Código ou nome…"
+      oninput="filtrar()" style="padding-right:32px">
+    <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;opacity:.45">🔍</span>
+  </div>
+  <select class="form-control" id="f-zona" style="width:130px" onchange="filtrar()">
+    <option value="">Todas as zonas</option>
+    {% for z in zonas %}<option value="{{ z }}">{{ z }}</option>{% endfor %}
+  </select>
+  {% if not so_leitura %}<button class="btn btn-ghost" id="btn-add" onclick="abrirModal()">＋ Adicionar</button>{% endif %}
+  <button class="btn btn-primary" id="btn-check" onclick="checarTodos()">⚡ Checar todos</button>
+</div>
+
+<!-- Tabela -->
+<div class="rt-wrap">
+  <div class="rt-scroll">
+    <table class="rt"><thead id="t-head"></thead><tbody id="t-body"></tbody></table>
+  </div>
+</div>
+
+<!-- Legenda -->
+<div class="rt-legend">
+  <div class="leg"><div class="leg-box" style="background:#FCD2D2"></div>Unidades offline</div>
+  <div class="leg"><div class="leg-box" style="background:#FB8C00"></div>Sem rede ativa</div>
+  <div class="leg"><div class="leg-box" style="background:#EC407A"></div>Em reforma / retirada</div>
+  <div class="leg"><div class="leg-box" style="background:#BDD7EE"></div>Troca cabo Infovia</div>
+  <div class="leg"><div class="leg-box" style="background:#FBBC04"></div>Observação específica</div>
+  <div class="leg"><div class="leg-box" style="background:#A5D6A7"></div>Voltou online</div>
+</div>
+
+<!-- Modal adicionar -->
+<div class="modal-bg" id="modal-add">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title">Adicionar DVR à relação</div>
+      <button class="modal-close" onclick="fecharModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Código do DVR *</label>
+        <input type="text" class="form-control" id="m-codigo" placeholder="Ex: 809">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Observação</label>
+        <input type="text" class="form-control" id="m-obs" placeholder="Opcional">
+      </div>
+      <div style="font-size:11px;color:var(--text2)">Dados preenchidos automaticamente se o código existir no banco.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarAdd()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de diagnóstico -->
+<div class="diag-overlay" id="diag-overlay" style="display:none" onclick="if(event.target===this)fecharDiag()">
+  <div class="diag-modal">
+    <div class="diag-head">
+      <div>
+        <div class="diag-title" id="diag-title">Diagnóstico</div>
+        <div class="diag-sub"   id="diag-sub"></div>
+      </div>
+      <button class="diag-close" onclick="fecharDiag()">✕</button>
+    </div>
+    <div class="diag-body"><pre class="diag-output" id="diag-output"></pre></div>
+    <div class="diag-foot"><button class="btn btn-ghost" onclick="fecharDiag()">Fechar</button></div>
+  </div>
+</div>
+
+<!-- Menu flutuante 3 pontos -->
+<div class="dmenu" id="dmenu">
+  {% if not so_leitura %}<button class="ditem" onclick="menuAcao('editar')">✎ Editar dispositivo</button>{% endif %}
+  <button class="ditem" onclick="menuAcao('checar')">⚡ Checar dispositivo</button>
+  {% if not so_leitura %}{# monitor: so checar (o servidor recusa o resto) #}
+  <div class="dsep"></div>
+  <button class="ditem" onclick="menuAcao('ajustar_datahora')">🕐 Ajustar data e hora</button>
+  <button class="ditem" onclick="menuAcao('reiniciar')">🔁 Reiniciar</button>
+  <div class="dsep"></div>
+  <button class="ditem red" onclick="menuAcao('fechar')">✕ Fechar linha</button>
+  {% endif %}
+</div>
+
+<script>
+/* Escape (relacao offline) de HTML para todo dado vindo do banco (nome, codigo, observacao...):
+   antes era interpolado cru em innerHTML -> um operador que editasse o nome do
+   local podia rodar script na sessao de quem abrisse a pagina (XSS armazenado).
+   jsArg: para valores dentro de onclick="f('...')" (string JS dentro de atributo). */
+function esc(v){return String(v==null?"":v).replace(/[&<>"'`]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;"}[c]));}
+function jsArg(v){return esc(JSON.stringify(String(v==null?"":v)));}
+function escObj(o){const r={};for(const k in o){const v=o[k];r[k]=(typeof v==="string")?esc(v):v;}return r;}
+const SO_LEITURA = {{ 'true' if so_leitura else 'false' }};   // monitor: sem editar/fechar/obs
+const POLL_MS = 2 * 60 * 60 * 1000;
+const TICK_MS = 60 * 1000;
+
+let aba      = "geral";
+let regs     = [];
+let mRegId   = null;
+let mDvrId   = null;
+let mCodigo  = null;
+
+// ── API ──────────────────────────────────────────────────────────
+async function api(url, opts={}) {
+  const res = await fetch(url, {
+    headers: {"X-Hermes-Sessao": "1", "Content-Type": "application/json"},   // sessao do painel
+    ...opts,
+  });
+  return res.json();
+}
+
+// ── Tempo offline ─────────────────────────────────────────────────
+function fmtOffline(s) {
+  if (!s) return "—";
+  const d = new Date(s.replace(" ","T"));
+  if (isNaN(d)) return "—";
+  const t = Math.floor((Date.now() - d) / 1000);
+  if (t < 60)                 return t + "s";
+  const m = Math.floor(t/60);
+  if (m < 60)                 return m + " min";
+  const h = Math.floor(m/60), rm = m%60;
+  if (h < 24)                 return rm ? h+"h "+rm+"min" : h+"h";
+  const dy = Math.floor(h/24), rh = h%24;
+  if (dy < 30)                return rh ? dy+"d "+rh+"h" : dy+"d";
+  const mo = Math.floor(dy/30), rd = dy%30;
+  return rd ? mo+" mes "+rd+"d" : mo+" mes";
+}
+
+// ── Cor da linha ──────────────────────────────────────────────────
+const TAGS_CLS = {
+  "SEM REDE ATIVA":                               "rs-sem-rede",
+  "TROCA DE CABO INFOVIA":                        "rs-cabo",
+  "UNIDADES EM REFORMA / RETIRADA":               "rs-reforma",
+  "UNIDADES EM REFORMA/ RETIRADA DE EQUIPAMENTO": "rs-reforma",
+  // ATENDIMENTO PROGRAMADO: não muda cor da linha — só marca o código
+};
+function rowCls(r) {
+  if (r.mon_status === "ONLINE" || r.fechado === 2) return "rs-online";
+  const obs = (r.observacao||"").toUpperCase();
+  // Verifica tags de cor (excluindo ATENDIMENTO PROGRAMADO)
+  for (const [t,cls] of Object.entries(TAGS_CLS)) if (obs.includes(t)) return cls;
+  // ATENDIMENTO PROGRAMADO sozinho: mantém offline (sem cor própria)
+  if (obs.replace("ATENDIMENTO PROGRAMADO","").replace(/[|\s]/g,"") === "") return "rs-offline";
+  // Tem texto além de ATENDIMENTO PROGRAMADO = observação específica
+  const semAtend = obs.replace(/ATENDIMENTO PROGRAMADO/g,"").replace(/[|\s]/g,"");
+  return semAtend ? "rs-obs" : "rs-offline";
+}
+
+// ── Cabeçalho ─────────────────────────────────────────────────────
+function renderHead() {
+  const cinco = aba === "cinco_dias";
+  document.getElementById("t-head").innerHTML = `<tr>
+    <th style="width:38px">#</th>
+    <th style="width:90px">Código</th>
+    <th>Nome</th>
+    <th style="width:52px;text-align:center">Ações</th>
+    <th style="width:150px">Bairro</th>
+    <th style="width:80px">Zona</th>
+    <th>Observação</th>
+    ${cinco ? '<th style="width:105px">Offline</th>' : ""}
+  </tr>`;
+}
+
+// ── Linha ─────────────────────────────────────────────────────────
+function renderLinha(rr, i) {
+  const raw     = rr, r = escObj(rr);   // r: campos texto escapados para HTML
+  const cinco   = aba === "cinco_dias";
+  const cls     = rowCls(raw);
+  const atend   = (raw.observacao||"").toUpperCase().includes("ATENDIMENTO PROGRAMADO");
+  const codCls  = "cod-sp" + (atend ? " atend" : "");
+  const obs     = esc(raw.observacao||"");
+  const timer   = cinco
+    ? `<td><span class="off-timer" data-since="${r.offline_desde}"
+         ${SO_LEITURA ? "" : `title="Duplo clique para editar" ondblclick="editarTimer(this,${r.id})"`}>${esc(fmtOffline(raw.offline_desde))}</span></td>`
+    : "";
+  const obsCampo = SO_LEITURA
+    ? `<input class="obs-inp" id="obs-${r.id}" value="${obs}" readonly tabindex="-1" style="cursor:default">`
+    : `<input class="obs-inp" id="obs-${r.id}" value="${obs}"
+          placeholder="Clique para tag ou observação…"
+          onfocus="abrirTdrop(${r.id})"
+          oninput="aplicarObs(${r.id})"
+          onchange="salvarObs(${r.id})">`;
+
+  return `<tr class="${cls}" id="row-${r.id}" data-id="${r.id}" data-dvrid="${r.dvr_id}">
+    <td style="font-size:11px;opacity:.6">${i+1}</td>
+    <td><span class="${codCls}" id="cod-${r.id}"${SO_LEITURA ? "" : ` ondblclick="toggleAtend(${r.id})"`}>${r.codigo}</span></td>
+    <td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.nome_local}">${r.nome_local||"—"}</td>
+    <td style="text-align:center">
+      <div class="row-btns">
+        <button class="btn btn-ghost btn-sm" onclick="abrirDmenu(event,${r.id},${r.dvr_id},${jsArg(raw.codigo)})" title="Ações" style="padding:4px 8px;font-size:13px;letter-spacing:2px">···</button>
+        ${SO_LEITURA ? "" : `<button class="btn btn-danger btn-sm" onclick="fecharLinha(${r.id})" title="Fechar linha" style="padding:4px 9px">✕</button>`}
+      </div>
+    </td>
+    <td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px" title="${r.bairro}">${r.bairro||"—"}</td>
+    <td>${r.zona||"—"}</td>
+    <td>
+      <div class="obs-wrap">
+        ${obsCampo}
+      </div>
+    </td>
+    ${timer}
+  </tr>`;
+}
+
+// ── Carregar ──────────────────────────────────────────────────────
+async function carregar() {
+  const d = await api(`/api/relacao-offline/list?aba=${aba}`);
+  if (!d.ok) return;
+  regs = d.registros;
+  filtrar();
+}
+
+function filtrar() {
+  const q = (document.getElementById("f-busca").value||"").toLowerCase();
+  const z = document.getElementById("f-zona").value;
+  const f = regs
+    .filter(r =>
+      (!q || r.codigo.toLowerCase().includes(q) || (r.nome_local||"").toLowerCase().includes(q)) &&
+      (!z || r.zona === z)
+    )
+    .sort((a, b) => {
+      // Maior tempo offline primeiro = data mais antiga primeiro
+      if (!a.offline_desde) return 1;
+      if (!b.offline_desde) return -1;
+      return a.offline_desde < b.offline_desde ? -1 : 1;
+    });
+  renderHead();
+  document.getElementById("t-body").innerHTML = f.map(renderLinha).join("");
+  setTimeout(initResize, 0);
+  document.getElementById("rt-qty").textContent = "QTD: " + f.length;
+  // Move dropdowns para o body (fora do overflow da tabela)
+  criarDropdownsNoBody(f);
+}
+
+function criarDropdownsNoBody(regsVisiveis) {
+  // Remove dropdowns antigos do body
+  document.querySelectorAll(".tdrop-body").forEach(d => d.remove());
+  regsVisiveis.forEach(r => {
+    const div = document.createElement("div");
+    div.className = "tdrop tdrop-body";
+    div.id = "td-" + r.id;
+    div.addEventListener("click", e => e.stopPropagation());
+    div.innerHTML = `
+      <div class="topt" onmousedown="inserirTag(${r.id},'SEM REDE ATIVA')">
+        <span class="tdot" style="background:#FB8C00"></span>SEM REDE ATIVA</div>
+      <div class="topt" onmousedown="inserirTag(${r.id},'TROCA DE CABO INFOVIA')">
+        <span class="tdot" style="background:#BDD7EE"></span>TROCA DE CABO INFOVIA</div>
+      <div class="topt" onmousedown="inserirTag(${r.id},'UNIDADES EM REFORMA / RETIRADA')">
+        <span class="tdot" style="background:#EC407A"></span>UNIDADES EM REFORMA / RETIRADA</div>
+      <div class="topt" onmousedown="inserirTag(${r.id},'ATENDIMENTO PROGRAMADO')">
+        <span class="tdot" style="background:#C5E1A5"></span>ATENDIMENTO PROGRAMADO</div>
+    `;
+    document.body.appendChild(div);
+  });
+}
+
+// ── Troca de aba ──────────────────────────────────────────────────
+function trocarAba(novaAba) {
+  aba = novaAba;
+  document.getElementById("tab-geral").classList.toggle("active", aba === "geral");
+  document.getElementById("tab-cinco").classList.toggle("active", aba === "cinco_dias");
+  carregar();
+}
+
+// ── Observação ─────────────────────────────────────────────────────
+function abrirTdrop(id) {
+  const drop = document.getElementById("td-"+id);
+  const inp  = document.getElementById("obs-"+id);
+  if (!drop || !inp) return;
+  // Fecha outros dropdowns abertos
+  document.querySelectorAll(".tdrop.open").forEach(d => d.classList.remove("open"));
+  const rect = inp.getBoundingClientRect();
+  const vh   = window.innerHeight;
+  const dropH = 160; // altura estimada do dropdown
+  let top  = rect.bottom + 2;
+  // Se não couber embaixo, abre para cima
+  if (top + dropH > vh - 8) top = rect.top - dropH - 2;
+  let left = rect.left;
+  // Se não couber à direita, ajusta
+  if (left + 230 > window.innerWidth - 8) left = window.innerWidth - 238;
+  drop.style.top  = top  + "px";
+  drop.style.left = left + "px";
+  drop.style.width = Math.max(rect.width, 230) + "px";
+  drop.classList.add("open");
+}
+
+
+function inserirTag(id, tag) {
+  const inp = document.getElementById("obs-"+id);
+  if (!inp) return;
+  inp.value = tag;
+  aplicarObs(id);
+  salvarObs(id);
+  const d = document.getElementById("td-"+id);
+  if (d) d.classList.remove("open");
+}
+
+function aplicarObs(id) {
+  const inp = document.getElementById("obs-"+id);
+  const tr  = document.getElementById("row-"+id);
+  if (!inp || !tr) return;
+  const ALL = ["rs-offline","rs-sem-rede","rs-reforma","rs-cabo","rs-obs","rs-online"];
+  ALL.forEach(c => tr.classList.remove(c));
+  const obs = inp.value.toUpperCase();
+  // Verifica tags de cor (ATENDIMENTO PROGRAMADO não conta para cor)
+  let matched = false;
+  for (const [t,cls] of Object.entries(TAGS_CLS)) {
+    if (obs.includes(t)) { tr.classList.add(cls); matched = true; break; }
+  }
+  if (!matched) {
+    // Remove ATENDIMENTO PROGRAMADO do texto para decidir a cor
+    const semAtend = obs.replace(/ATENDIMENTO PROGRAMADO/g,"").replace(/[|\s]/g,"");
+    if (semAtend) tr.classList.add("rs-obs");
+    else          tr.classList.add("rs-offline");
+  }
+}
+
+async function salvarObs(id) {
+  const val = document.getElementById("obs-"+id)?.value || "";
+  await api(`/api/relacao-offline/update/${id}`, {
+    method: "POST",
+    body: JSON.stringify({observacao: val}),
+  });
+}
+
+// ── Toggle atendimento programado ─────────────────────────────────
+function toggleAtend(id) {
+  const span = document.getElementById("cod-"+id);
+  const inp  = document.getElementById("obs-"+id);
+  if (!span || !inp) return;
+  const era = span.classList.contains("atend");
+  span.classList.toggle("atend", !era);
+  if (!era) {
+    if (!inp.value.toUpperCase().includes("ATENDIMENTO PROGRAMADO")) {
+      inp.value = inp.value ? inp.value + " | ATENDIMENTO PROGRAMADO" : "ATENDIMENTO PROGRAMADO";
+    }
+  } else {
+    inp.value = inp.value.replace(/[\s|]*ATENDIMENTO PROGRAMADO[\s|]*/gi,"").trim();
+  }
+  aplicarObs(id);
+  salvarObs(id);
+}
+
+// ── Timer editável ────────────────────────────────────────────────
+function editarTimer(el, id) {
+  const atual = el.getAttribute("data-since") || "";
+  // Mostra dias atuais no prompt
+  let diasAtuais = 0;
+  if (atual) {
+    const dt = new Date(atual.replace(" ","T"));
+    diasAtuais = Math.floor((Date.now() - dt) / (1000*60*60*24));
+  }
+  const input = prompt("Quantos dias está offline?", diasAtuais);
+  if (input === null) return;
+  const dias = parseInt(input);
+  if (isNaN(dias) || dias < 0) { alert("Digite um número válido de dias."); return; }
+
+  // Calcula nova data retroativa
+  const novaData = new Date(Date.now() - dias * 24*60*60*1000);
+  const pad = n => String(n).padStart(2,"0");
+  const novoIso = `${novaData.getFullYear()}-${pad(novaData.getMonth()+1)}-${pad(novaData.getDate())} ${pad(novaData.getHours())}:${pad(novaData.getMinutes())}:${pad(novaData.getSeconds())}`;
+
+  // Atualiza DOM local imediatamente
+  el.setAttribute("data-since", novoIso);
+  el.textContent = fmtOffline(novoIso);
+
+  // Salva no backend — API sincroniza dvr_monitor também
+  api(`/api/relacao-offline/update/${id}`, {
+    method: "POST",
+    body: JSON.stringify({offline_desde: novoIso}),
+  }).then(r => {
+    if (!r.ok) return;
+    const dvrId = r.dvr_id;
+    if (!dvrId || dvrId <= 0) return;
+
+    // Atualiza card na mesma aba (dashboard pode estar em outra aba da sidebar)
+    // Via localStorage — funciona entre abas do mesmo domínio
+    try {
+      localStorage.setItem("dvr_offline_update", JSON.stringify({
+        dvr_id: String(dvrId),
+        offline_desde: novoIso,
+        ts: Date.now()
+      }));
+      // Dispara evento manualmente para a mesma aba (storage só dispara em outras abas)
+      window.dispatchEvent(new StorageEvent("storage", {
+        key: "dvr_offline_update",
+        newValue: JSON.stringify({dvr_id: String(dvrId), offline_desde: novoIso, ts: Date.now()})
+      }));
+    } catch(e) {}
+  });
+}
+
+// ── Tick timers ───────────────────────────────────────────────────
+function tickTimers() {
+  document.querySelectorAll(".off-timer[data-since]").forEach(el => {
+    el.textContent = fmtOffline(el.getAttribute("data-since"));
+  });
+}
+
+// ── Fechar linha ──────────────────────────────────────────────────
+async function fecharLinha(id) {
+  if (!confirm("Fechar esta linha da relação?")) return;
+  await api(`/api/relacao-offline/fechar/${id}`, {method:"POST"});
+  const tr = document.getElementById("row-"+id);
+  if (tr) { tr.style.opacity="0"; tr.style.transition="opacity .3s"; setTimeout(()=>tr.remove(),300); }
+}
+
+// ── Checar todos ──────────────────────────────────────────────────
+async function checarTodos() {
+  const btn = document.getElementById("btn-check");
+  btn.disabled = true; btn.textContent = "Verificando…";
+  for (const tr of document.querySelectorAll("#t-body tr[data-id]")) {
+    const id = tr.getAttribute("data-id");
+    const d  = await api(`/api/relacao-offline/check/${id}`, {method:"POST"});
+    if (d.ok) atualizarLinha(tr, d);
+    await new Promise(r => setTimeout(r, 200));
+  }
+  btn.disabled = false; btn.textContent = "⚡ Checar todos";
+}
+
+function atualizarLinha(tr, d) {
+  if (d.status === "ONLINE") {
+    ["rs-offline","rs-sem-rede","rs-reforma","rs-cabo","rs-obs"].forEach(c=>tr.classList.remove(c));
+    tr.classList.add("rs-online");
+  }
+  const t = tr.querySelector(".off-timer");
+  if (t && d.offline_desde) {
+    t.setAttribute("data-since", d.offline_desde);
+    t.textContent = fmtOffline(d.offline_desde);
+  }
+}
+
+// ── Modal adicionar ───────────────────────────────────────────────
+function abrirModal() {
+  document.getElementById("m-codigo").value = "";
+  document.getElementById("m-obs").value    = "";
+  document.getElementById("modal-add").classList.add("show");
+  setTimeout(() => document.getElementById("m-codigo").focus(), 60);
+}
+
+function fecharModal() {
+  document.getElementById("modal-add").classList.remove("show");
+}
+
+// Fecha modal ao clicar no fundo
+document.getElementById("modal-add").addEventListener("click", function(e) {
+  if (e.target === this) fecharModal();
+});
+
+async function confirmarAdd() {
+  const cod = document.getElementById("m-codigo").value.trim();
+  const obs = document.getElementById("m-obs").value.trim();
+  if (!cod) { document.getElementById("m-codigo").focus(); return; }
+  const btn = document.querySelector("#modal-add .btn-primary");
+  btn.disabled = true; btn.textContent = "Adicionando…";
+  try {
+    const r = await api("/api/relacao-offline/add", {
+      method: "POST",
+      body: JSON.stringify({codigo: cod, observacao: obs, aba: aba}),
+    });
+    if (r.ok) {
+      fecharModal();
+      await carregar();
+    } else {
+      alert("Erro: " + (r.error || "falha ao adicionar"));
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = "Adicionar";
+  }
+}
+
+// Enter no campo código confirma
+document.getElementById("m-codigo").addEventListener("keydown", e => {
+  if (e.key === "Enter") confirmarAdd();
+});
+
+// ── Menu 3 pontos ─────────────────────────────────────────────────
+function abrirDmenu(e, regId, dvrId, codigo) {
+  e.stopPropagation();
+  mRegId = regId; mDvrId = dvrId; mCodigo = codigo;
+  const menu = document.getElementById("dmenu");
+  const btn  = e.currentTarget;
+  const rect = btn.getBoundingClientRect();
+  const mH   = 160;
+  let top  = rect.bottom + 4;
+  if (top + mH > window.innerHeight - 8) top = rect.top - mH - 4;
+  let left = rect.right - 185;
+  if (left < 8) left = rect.left;
+  menu.style.top  = top  + "px";
+  menu.style.left = left + "px";
+  menu.classList.add("show");
+}
+
+document.addEventListener("click", (e) => {
+  // Fecha dmenu se clique fora
+  document.getElementById("dmenu").classList.remove("show");
+  // Fecha tdrop somente se clique fora do dropdown E fora do input de obs
+  if (!e.target.closest(".tdrop") && !e.target.closest(".obs-inp")) {
+    document.querySelectorAll(".tdrop.open").forEach(d => d.classList.remove("open"));
+  }
+});
+
+function menuAcao(acao) {
+  document.getElementById("dmenu").classList.remove("show");
+  if (acao === "editar" && mDvrId)
+    window.open(`/editar/${mDvrId}`, "_blank");
+  else if (acao === "checar" && mRegId)
+    checarUm(mRegId);
+  else if (acao === "fechar" && mRegId)
+    fecharLinha(mRegId);
+  else if (acao === "testar" && mDvrId)
+    executarAcao(mDvrId, "testar", mCodigo);
+  else if (acao === "ajustar_datahora" && mDvrId)
+    executarAcao(mDvrId, "ajustar_datahora", mCodigo);
+  else if (acao === "reiniciar" && mDvrId)
+    executarAcao(mDvrId, "reiniciar", mCodigo);
+}
+
+async function checarUm(regId) {
+  const tr = document.querySelector(`#t-body tr[data-id="${regId}"]`);
+  abrirDiag("Diagnóstico completo", `DVR ${mCodigo || regId}`);
+  const [dCheck, dTest] = await Promise.all([
+    api(`/api/relacao-offline/check/${regId}`, {method:"POST"}),
+    mDvrId && mDvrId > 0
+      ? api(`/api/dashboard/action/${mDvrId}/testar`, {method:"POST"})
+      : Promise.resolve(null),
+  ]);
+  if (dTest) {
+    setDiagOutput(dTest.ok ? (dTest.output || "Concluído.") : "ERRO: " + (dTest.error||"falha") + "\n\n" + (dTest.output||""));
+  } else {
+    setDiagOutput(`Status: ${dCheck.status || "—"}\nVerificado em: ${dCheck.verificado_em || "agora"}`);
+  }
+  if (dCheck.ok && tr) atualizarLinha(tr, dCheck);
+}
+
+// ── Modal de diagnóstico ──────────────────────────────────────
+function abrirDiag(titulo, sub) {
+  document.getElementById("diag-title").textContent = titulo;
+  document.getElementById("diag-sub").textContent   = sub;
+  const out = document.getElementById("diag-output");
+  out.textContent = "Aguardando resposta do servidor…";
+  out.className   = "diag-output loading";
+  document.getElementById("diag-overlay").style.display = "flex";
+}
+function fecharDiag() {
+  document.getElementById("diag-overlay").style.display = "none";
+}
+function setDiagOutput(text) {
+  const out = document.getElementById("diag-output");
+  out.className = "diag-output";
+  out.innerHTML = text
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/(\bOK\b[^\n]*)/g,'<span class="ok">$1</span>')
+    .replace(/(\bFALHA\b[^\n]*|\bERRO\b[^\n]*)/g,'<span class="fail">$1</span>');
+}
+
+async function executarAcao(dvrId, acao, codigo) {
+  const labels = {
+    testar:           "Diagnóstico completo",
+    ajustar_datahora: "Ajuste data/hora + NTP",
+    reiniciar:        "Reiniciar DVR",
+  };
+  if (acao === "reiniciar" && !confirm("O DVR ficará offline por ~60s. Continuar?")) return;
+  abrirDiag(labels[acao] || acao, `DVR ${codigo || dvrId}`);
+  const d = await api(`/api/dashboard/action/${dvrId}/${acao}`, {method:"POST"});
+  setDiagOutput(d.ok ? (d.output || "Concluído.") : "ERRO: " + (d.error||"falha") + "\n\n" + (d.output||""));
+}
+
+// ── Resize de colunas ────────────────────────────────────────────
+function initResize() {
+  const ths = document.querySelectorAll("table.rt thead th");
+  ths.forEach(th => {
+    if (th.querySelector(".col-resizer")) return;
+    const div = document.createElement("div");
+    div.className = "col-resizer";
+    th.appendChild(div);
+    let startX, startW;
+    div.addEventListener("mousedown", e => {
+      e.preventDefault();
+      startX = e.clientX;
+      startW = th.offsetWidth;
+      div.classList.add("dragging");
+      const onMove = ev => {
+        const w = Math.max(40, startW + ev.clientX - startX);
+        th.style.width = w + "px";
+        th.style.minWidth = w + "px";
+      };
+      const onUp = () => {
+        div.classList.remove("dragging");
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
+      };
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    });
+  });
+}
+
+trocarAba("geral");
+</script>
+{% endblock %}

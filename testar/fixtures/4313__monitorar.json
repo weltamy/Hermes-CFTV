@@ -1,0 +1,68 @@
+{
+ "codigo": "4313",
+ "funcao": "monitorar",
+ "agora": "2026-10-29T09:02:54.943479",
+ "dvr_raw": {
+  "codigo_original": "4313",
+  "ip": "10.99.9.231",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DHD-2204N",
+  "canais": 4,
+  "tipo_stream": "jfl",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 09:01:29",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "jfl",
+  "modelo_detectado": "DHD-2204N",
+  "canais_detectados": 4,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 4313",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [],
+ "pings": [
+  {
+   "addr": [
+    "10.99.9.231",
+    8080
+   ],
+   "ok": false,
+   "erro": "TimeoutError",
+   "msg": "timed out",
+   "dur": 4.011
+  },
+  {
+   "addr": [
+    "10.99.9.231",
+    80
+   ],
+   "ok": false,
+   "erro": "TimeoutError",
+   "msg": "timed out",
+   "dur": 4.013
+  },
+  {
+   "addr": [
+    "10.99.9.231",
+    554
+   ],
+   "ok": true,
+   "dur": 0.008
+  }
+ ],
+ "saida_gravada": "",
+ "retorno": "{'codigo': '4313', 'ip': '10.99.9.231', 'tipo': 'jfl', 'modelo': 'DHD-2204N', 'status_anterior': 'ONLINE', 'senha_ok': None, 'detalhe_hd': 'porta 8080 inacessivel, RTSP 554 ok', 'detalhe_datetime': None, 'verificado_em': '2026-10-29 09:02:54', 'status': 'PING ALTO'}"
+}

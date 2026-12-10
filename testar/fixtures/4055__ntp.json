@@ -1,0 +1,159 @@
+{
+ "codigo": "4055",
+ "funcao": "ajustar_datahora",
+ "agora": "2026-10-29T09:09:47.310287",
+ "dvr_raw": {
+  "codigo_original": "4055",
+  "ip": "10.99.5.230",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DS-7204HGHI-K1/CVBS",
+  "canais": 4,
+  "tipo_stream": "hikvision",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-27 16:49:55",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "hikvision",
+  "modelo_detectado": "DS-7204HGHI-K1/CVBS",
+  "canais_detectados": 4,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 4055",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ERRO DE HD"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "corpo_n": null,
+   "dur": 0.015,
+   "status": 401,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:09:46 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "138",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=99",
+    "WWW-Authenticate": "Digest realm=\"93640fd96460649702b465b0\", domain=\"::\", qop=\"auth\", nonce=\"939f9f8cec00a7814332fb8cd2f567be:1793264986721\", opaque=\"\", algorithm=\"MD5\", stale=\"FALSE\""
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+Cjx1c2VyQ2hlY2s+CjxzdGF0dXNWYWx1ZT40MDE8L3N0YXR1c1ZhbHVlPgo8c3RhdHVzU3RyaW5nPlVuYXV0aG9yaXplZDwvc3RhdHVzU3RyaW5nPgo8L3VzZXJDaGVjaz4K",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "corpo_n": null,
+   "dur": 0.03,
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:09:46 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "686",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=97"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxEZXZpY2VJbmZvIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8ZGV2aWNlTmFtZT5VTklEQURFIC0gNDA1NTwvZGV2aWNlTmFtZT4KPGRldmljZUlEPjFkZGU1MWYyLWUyZjYtN2EzZC03Y2YwLTUwNzU3OTZkOWNjMzwvZGV2aWNlSUQ+Cjxtb2RlbD5EUy03MjA0SEdISS1LMS9DVkJTPC9tb2RlbD4KPHNlcmlhbE51bWJlcj5EUy03MjA0SEdISS1LMS9DVkJTMDQyMDIxMDUwNUNDV1JGMDEyNzU1NTZXQ1ZVPC9zZXJpYWxOdW1iZXI+CjxtYWNBZGRyZXNzPjAwOjAwOjVlOjAwOjUzOjA0PC9tYWNBZGRyZXNzPgo8ZmlybXdhcmVWZXJzaW9uPlY0LjMwLjIwMTwvZmlybXdhcmVWZXJzaW9uPgo8ZmlybXdhcmVSZWxlYXNlZERhdGU+YnVpbGQgMjAwODE1PC9maXJtd2FyZVJlbGVhc2VkRGF0ZT4KPGVuY29kZXJWZXJzaW9uPlY1LjA8L2VuY29kZXJWZXJzaW9uPgo8ZW5jb2RlclJlbGVhc2VkRGF0ZT5idWlsZCAyMDA3MjE8L2VuY29kZXJSZWxlYXNlZERhdGU+CjxkZXZpY2VUeXBlPklQQzwvZGV2aWNlVHlwZT4KPHRlbGVjb250cm9sSUQ+MjU1PC90ZWxlY29udHJvbElEPgo8aGFyZHdhcmVWZXJzaW9uPjB4ZTk3MDA8L2hhcmR3YXJlVmVyc2lvbj4KPC9EZXZpY2VJbmZvPgo=",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "PUT /ISAPI/System/time",
+   "corpo_n": "e04f6a2a3f05",
+   "dur": 0.018,
+   "status": 400,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:09:46 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "303",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=96"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxSZXNwb25zZVN0YXR1cyB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPHJlcXVlc3RVUkw+L0lTQVBJL1N5c3RlbS90aW1lPC9yZXF1ZXN0VVJMPgo8c3RhdHVzQ29kZT42PC9zdGF0dXNDb2RlPgo8c3RhdHVzU3RyaW5nPkludmFsaWQgWE1MIENvbnRlbnQ8L3N0YXR1c1N0cmluZz4KPHN1YlN0YXR1c0NvZGU+YmFkWG1sQ29udGVudDwvc3ViU3RhdHVzQ29kZT4KPC9SZXNwb25zZVN0YXR1cz4K",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "PUT /ISAPI/System/time",
+   "corpo_n": "0d8273481429",
+   "dur": 1.049,
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:09:47 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "275",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=95"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxSZXNwb25zZVN0YXR1cyB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPHJlcXVlc3RVUkw+L0lTQVBJL1N5c3RlbS90aW1lPC9yZXF1ZXN0VVJMPgo8c3RhdHVzQ29kZT4xPC9zdGF0dXNDb2RlPgo8c3RhdHVzU3RyaW5nPk9LPC9zdGF0dXNTdHJpbmc+CjxzdWJTdGF0dXNDb2RlPm9rPC9zdWJTdGF0dXNDb2RlPgo8L1Jlc3BvbnNlU3RhdHVzPgo=",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "PUT /ISAPI/System/time/ntpServers",
+   "corpo_n": "04788eb88318",
+   "dur": 0.024,
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:09:48 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "286",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=94"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxSZXNwb25zZVN0YXR1cyB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPHJlcXVlc3RVUkw+L0lTQVBJL1N5c3RlbS90aW1lL250cFNlcnZlcnM8L3JlcXVlc3RVUkw+CjxzdGF0dXNDb2RlPjE8L3N0YXR1c0NvZGU+CjxzdGF0dXNTdHJpbmc+T0s8L3N0YXR1c1N0cmluZz4KPHN1YlN0YXR1c0NvZGU+b2s8L3N1YlN0YXR1c0NvZGU+CjwvUmVzcG9uc2VTdGF0dXM+Cg==",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "PUT /ISAPI/System/time",
+   "corpo_n": "c2b3c3c3d6f2",
+   "dur": 0.024,
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:09:48 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "275",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=93"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxSZXNwb25zZVN0YXR1cyB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPHJlcXVlc3RVUkw+L0lTQVBJL1N5c3RlbS90aW1lPC9yZXF1ZXN0VVJMPgo8c3RhdHVzQ29kZT4xPC9zdGF0dXNDb2RlPgo8c3RhdHVzU3RyaW5nPk9LPC9zdGF0dXNTdHJpbmc+CjxzdWJTdGF0dXNDb2RlPm9rPC9zdWJTdGF0dXNDb2RlPgo8L1Jlc3BvbnNlU3RhdHVzPgo=",
+   "encoding": "UTF-8"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.5.230",
+    8080
+   ],
+   "ok": true,
+   "dur": 0.006,
+   "recv": []
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  AJUSTE DATA/HORA  |  4055  |  10.99.5.230\n──────────────────────────────────────────────────────────────\n  Modelo     : DS-7204HGHI-K1/CVBS\n  Tipo       : hikvision\n  Porta      : 8080\n  NTP        : 216.239.35.0  (intervalo 6min)\n  Hora local : 2026-10-29 09:09:47\n  Auth OK ('sen*****')\n\n  AVISO Modo manual: HTTP 400 code=6\n  OK   Hora sincronizada: 2026-10-29T09:09:47\n  OK   Servidor NTP: 216.239.35.0 porta=123 intervalo=6min\n  OK   Modo NTP: ativado — DVR sincronizara a cada 6min\n\n",
+ "retorno": "None"
+}

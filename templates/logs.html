@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Logs do Sistema{% endblock %}
+{% block page_path %}Logs / Sistema{% endblock %}
+
+{% block content %}
+<style>
+  .lg-origens{display:flex;gap:6px;flex-wrap:wrap}
+  .lg-origem{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;
+    border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:12.5px;
+    font-weight:600;text-decoration:none;transition:all .12s}
+  .lg-origem:hover{border-color:var(--accent);color:var(--accent)}
+  .lg-origem.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .lg-origem .tag{font-size:10px;padding:0 5px}
+  .lg-origem.on .tag{background:rgba(255,255,255,.18);border-color:transparent;color:#fff}
+  .lg-origem.off{opacity:.55}
+
+  .lg-filtros{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding:14px 20px;
+    border-bottom:1px solid var(--border)}
+  .lg-filtros .form-group{margin:0}
+  .lg-filtros .form-label{font-size:11px;margin-bottom:4px}
+  .lg-filtros .form-control{padding:6px 10px;font-size:12.5px}
+  .lg-busca{min-width:220px;flex:1}
+  .lg-refresh{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3)}
+  .lg-dot{width:8px;height:8px;border-radius:50%;background:var(--text3)}
+  .lg-dot.on{background:var(--success);box-shadow:0 0 6px var(--success);animation:lgPisca 1.5s infinite}
+  @keyframes lgPisca{50%{opacity:.3}}
+
+  .lg-stats{display:flex;gap:16px;flex-wrap:wrap;padding:8px 20px;font-size:12px;color:var(--text3);
+    border-bottom:1px solid var(--border);background:var(--surface2)}
+  .lg-stats b{color:var(--text2)}
+  .lg-stats #lastRefresh{margin-left:auto}
+
+  .lg-tabela{max-height:calc(100vh - 330px);overflow:auto}
+  .lg-tabela table{font-family:var(--mono);font-size:11.5px}
+  .lg-tabela thead th{position:sticky;top:0;z-index:1;background:var(--surface)}
+  .lg-tabela td{vertical-align:top;padding:5px 12px}
+  .lg-tabela td.ts{white-space:nowrap;color:var(--text3)}
+  .lg-tabela td.msg{white-space:pre-wrap;word-break:break-word;color:var(--text)}
+  .lg-tabela tr.critico td{background:var(--danger-lt)}
+  .lg-tabela mark{background:var(--warn-lt);color:var(--warn);border-radius:3px;padding:0 2px}
+
+  .lv{display:inline-block;min-width:62px;text-align:center;border-radius:5px;padding:1px 6px;
+    font-size:10.5px;font-weight:600;letter-spacing:.02em}
+  .lv-CRITICAL{background:var(--danger);color:#fff}
+  .lv-ERROR{background:var(--danger-lt);color:var(--danger)}
+  .lv-WARNING{background:var(--warn-lt);color:var(--warn)}
+  .lv-INFO{background:var(--accent-lt);color:var(--accent)}
+  .lv-DEBUG{background:var(--surface2);color:var(--text3);border:1px solid var(--border)}
+
+  .lg-vazio{text-align:center;padding:48px 20px;color:var(--text3);font-family:var(--sans)}
+</style>
+
+<div class="card">
+  <div class="card-header">
+    <div class="lg-origens">
+      {% for o in origens %}
+      <a class="lg-origem {% if origem == o.id %}on{% endif %} {% if not o.existe %}off{% endif %}"
+         href="{{ url_for('logs.visualizar_logs', origem=o.id, nivel=nivel, q=busca, linhas=linhas) }}"
+         title="{{ o.arquivo }}">
+        {{ o.nome }} <span class="tag">{{ o.tamanho if o.existe else '—' }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="lg-refresh">
+      <span class="lg-dot" id="rdot"></span> Atualizar
+      <select id="refreshSel" class="form-control" style="width:auto;padding:4px 8px;font-size:12px">
+        <option value="0">Off</option>
+        <option value="10">10 s</option>
+        <option value="30" selected>30 s</option>
+        <option value="60">60 s</option>
+      </select>
+    </div>
+  </div>
+
+  <form method="get" action="{{ url_for('logs.visualizar_logs') }}" class="lg-filtros">
+    <input type="hidden" name="origem" value="{{ origem }}">
+    <div class="form-group">
+      <label class="form-label" for="f-nivel">Nível mínimo</label>
+      <select class="form-control" id="f-nivel" name="nivel">
+        {% for lv in ['CRITICAL','ERROR','WARNING','INFO','DEBUG'] %}
+        <option value="{{ lv }}" {% if nivel == lv %}selected{% endif %}>{{ lv }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group lg-busca">
+      <label class="form-label" for="f-q">Buscar</label>
+      <input class="form-control" id="f-q" type="text" name="q" value="{{ busca }}" placeholder="código, IP, texto…">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="f-linhas">Últimas linhas</label>
+      <select class="form-control" id="f-linhas" name="linhas">
+        {% for n in [200,500,1000,2000,5000] %}
+        <option value="{{ n }}" {% if linhas == n %}selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+    <a class="btn btn-danger btn-sm"
+       href="{{ url_for('logs.visualizar_logs', origem=origem, nivel='ERROR', q='', linhas=linhas) }}">Só erros</a>
+  </form>
+
+  <div class="lg-stats" id="statsBar">
+    <span id="stTotal">Exibindo <b>{{ total_filtrado }}</b> de <b>{{ total_bruto }}</b> linhas</span>
+    <span>Nível: <b>{{ nivel }}</b></span>
+    {% if busca %}<span>Busca: <b>{{ busca }}</b></span>{% endif %}
+    <span id="lastRefresh"></span>
+  </div>
+
+  <div class="lg-tabela">
+    <table>
+      <thead>
+        <tr><th style="width:150px">Horário</th><th style="width:80px">Nível</th><th>Mensagem</th></tr>
+      </thead>
+      <tbody id="logBody">
+        {% for e in entries|reverse %}
+        <tr class="{{ 'critico' if e.critico else '' }}">
+          <td class="ts">{{ e.ts }}</td>
+          <td><span class="lv lv-{{ e.level }}">{{ e.level }}</span></td>
+          <td class="msg">{{ e.msg }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="lg-vazio">
+          {% if not origem_existe %}
+            Arquivo <code>{{ origem_arquivo }}</code> ainda não existe.
+          {% else %}
+            Nenhum registro com os filtros selecionados.
+          {% endif %}
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function(){
+  const busca = {{ busca|tojson }};
+  const reBusca = busca ? new RegExp(busca.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi') : null;
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  // Destaque da busca: escapa ANTES de marcar (mensagem de log nunca vira HTML)
+  function marcar(texto){const t=esc(texto);return reBusca?t.replace(reBusca,m=>`<mark>${m}</mark>`):t;}
+  if(reBusca) document.querySelectorAll('#logBody td.msg').forEach(td=>{td.innerHTML=marcar(td.textContent);});
+
+  function linhas(entries){
+    if(!entries.length) return '<tr><td colspan="3" class="lg-vazio">Nenhum registro com os filtros selecionados.</td></tr>';
+    return [...entries].reverse().map(e=>
+      `<tr class="${e.critico?'critico':''}"><td class="ts">${esc(e.ts)}</td>`+
+      `<td><span class="lv lv-${esc(e.level)}">${esc(e.level)}</span></td><td class="msg">${marcar(e.msg)}</td></tr>`).join('');
+  }
+  const rdot=document.getElementById('rdot'), sel=document.getElementById('refreshSel'), quando=document.getElementById('lastRefresh');
+  const hora=()=>new Date().toTimeString().slice(0,8);
+  async function atualizar(){
+    if(document.hidden) return;
+    try{
+      const r=await fetch(`/logs/api${location.search}`), d=await r.json();
+      if(!d.ok) return;
+      document.getElementById('logBody').innerHTML=linhas(d.entries);
+      document.getElementById('stTotal').innerHTML=`Exibindo <b>${d.total_filtrado}</b> de <b>${d.total_bruto}</b> linhas`;
+      quando.textContent='Atualizado: '+hora();
+    }catch(e){console.warn('refresh dos logs falhou',e);}
+  }
+  let timer=null;
+  function aplicar(){
+    clearInterval(timer); const v=parseInt(sel.value,10);
+    rdot.classList.toggle('on',v>0);
+    if(v>0){timer=setInterval(atualizar,v*1000);quando.textContent='Atualizado: '+hora();}else quando.textContent='';
+  }
+  sel.addEventListener('change',aplicar); aplicar();
+})();
+</script>
+{% endblock %}

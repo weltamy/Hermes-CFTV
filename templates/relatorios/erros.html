@@ -1,0 +1,387 @@
+{% extends 'relatorios/base_rel.html' %}
+{% block page_title %}Erros de Cadastro{% endblock %}
+{% block page_path %}Relatórios / Erros de Cadastro{% endblock %}
+
+{% block rel_content %}
+
+{# ── KPIs ─────────────────────────────────────────────────────────────────── #}
+<div class="kpi-row" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">
+  <div class="kpi {% if total_erros > 0 %}c-red{% endif %}">
+    <div class="kpi-num">{{ total_erros }}</div>
+    <div class="kpi-lbl">Erros totais</div>
+  </div>
+  <div class="kpi {% if divergencia %}c-warn{% endif %}">
+    <div class="kpi-num">{{ divergencia|length }}</div>
+    <div class="kpi-lbl">Canais divergentes</div>
+  </div>
+  <div class="kpi {% if sem_diag %}c-warn{% endif %}">
+    <div class="kpi-num">{{ sem_diag|length }}</div>
+    <div class="kpi-lbl">Sem diagnóstico</div>
+  </div>
+  <div class="kpi {% if todos_sem_sinal %}c-red{% endif %}">
+    <div class="kpi-num">{{ todos_sem_sinal|length }}</div>
+    <div class="kpi-lbl">Todos canais sem sinal</div>
+  </div>
+  <div class="kpi {% if ignorados_exc %}c-warn{% endif %}">
+    <div class="kpi-num">{{ ignorados_exc|length }}</div>
+    <div class="kpi-lbl">Vazios excessivos</div>
+  </div>
+  <div class="kpi {% if modelo_div %}c-warn{% endif %}">
+    <div class="kpi-num">{{ modelo_div|length }}</div>
+    <div class="kpi-lbl">Modelo ≠ canais</div>
+  </div>
+</div>
+
+{% if total_erros == 0 %}
+<div class="rel-card">
+  <div class="rel-empty">
+    <div style="font-size:36px;margin-bottom:10px;">✅</div>
+    <div style="font-family:var(--display);font-style:italic;font-size:17px;color:var(--text2);margin-bottom:6px;">
+      Nenhum erro detectado
+    </div>
+    <div style="font-size:13px;color:var(--text3);">
+      Todos os DVRs acessíveis estão com cadastro consistente.
+    </div>
+  </div>
+</div>
+{% endif %}
+
+
+{# ── Erro 1: Canais divergentes ──────────────────────────────────────────── #}
+{% if divergencia %}
+<div class="rel-card">
+  <div class="rel-card-head" style="color:var(--danger);">
+    🔴 Câmeras ativas além do cadastrado
+    <span class="rel-card-sub">{{ divergencia|length }} DVR(s) — mosaico perderá câmeras</span>
+  </div>
+  <div style="padding:8px 18px 4px;font-size:11.5px;color:var(--text3);">
+    O número de canais cadastrados define o mosaico (ex: 4ch = 2×2).
+    Nesses DVRs, há <b>mais câmeras ativas gravando</b> do que o cadastro indica —
+    câmeras excedentes não aparecem no mosaico.
+    Corrija o campo <b>Canais</b> no cadastro para o número real de câmeras instaladas.
+  </div>
+  <div style="padding:6px 18px 8px;">
+    <input type="text" placeholder="Filtrar código ou zona…"
+           oninput="filtrar(this,'tbl-div')"
+           style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+                  font-size:12px;font-family:var(--sans);color:var(--text);
+                  background:var(--surface);width:220px;">
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-div">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Local</th>
+          <th>Zona</th>
+          <th>Cliente</th>
+          <th style="text-align:center">Cadastrado</th>
+          <th style="text-align:center">Ativas</th>
+          <th style="text-align:center">Total DVR</th>
+          <th style="text-align:center">Excesso</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in divergencia %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td style="font-size:11.5px;color:var(--text2)">{{ r.cliente or '—' }}</td>
+          <td style="text-align:center;font-family:var(--mono)">{{ r.cadastrado }}</td>
+          <td style="text-align:center;font-family:var(--mono);font-weight:700;color:var(--success)">{{ r.ativos }}</td>
+          <td style="text-align:center;font-family:var(--mono);color:var(--text3)">{{ r.total_dvr }}</td>
+          <td style="text-align:center;">
+            <span style="color:var(--danger);font-weight:700">+{{ r.excesso }}</span>
+            <span style="font-size:10px;color:var(--text3);margin-left:3px">fora do mosaico</span>
+          </td>
+          <td>
+            {% set st = r.status %}
+            {% if st == 'ONLINE' %}<span class="sb sb-online">● Online</span>
+            {% elif 'ERRO' in st %}<span class="sb sb-erro">✕ {{ st }}</span>
+            {% else %}<span style="color:var(--text3);font-size:11px">{{ st }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+
+{# ── Erro 2: Sem diagnóstico ─────────────────────────────────────────────── #}
+{% if sem_diag %}
+<div class="rel-card">
+  <div class="rel-card-head" style="color:var(--warn);">
+    ⚠ Online sem diagnóstico (canais = 0)
+    <span class="rel-card-sub">{{ sem_diag|length }} DVR(s) — thread de 2h não coletou dados</span>
+  </div>
+  <div style="padding:8px 18px 4px;font-size:11.5px;color:var(--text3);">
+    DVR responde ao monitor mas a thread de diagnóstico (2h) não conseguiu coletar canais.
+    Causas: modelo não suportado, credencial incorreta, firmware com API bloqueada.
+  </div>
+  <div style="padding:6px 18px 8px;">
+    <input type="text" placeholder="Filtrar código ou zona…"
+           oninput="filtrar(this,'tbl-semdiag')"
+           style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+                  font-size:12px;font-family:var(--sans);color:var(--text);
+                  background:var(--surface);width:220px;">
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-semdiag">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Local</th>
+          <th>Zona</th>
+          <th>Cliente</th>
+          <th>Status</th>
+          <th>Última coleta</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in sem_diag %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td style="font-size:11.5px;color:var(--text2)">{{ r.cliente or '—' }}</td>
+          <td><span class="sb sb-online">● Online</span></td>
+          <td style="font-size:11px;color:var(--text3);font-family:var(--mono)">
+            {% if r.verificado_em %}{{ r.verificado_em[:16] }}{% else %}
+              <span style="color:var(--danger);font-weight:600">Nunca</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+
+{# ── Erro 3: Todos os canais sem sinal ───────────────────────────────────── #}
+{% if todos_sem_sinal %}
+<div class="rel-card">
+  <div class="rel-card-head" style="color:var(--danger);">
+    🔴 Todos os canais sem sinal (DVR acessível)
+    <span class="rel-card-sub">{{ todos_sem_sinal|length }} DVR(s) — nenhum canal ativo</span>
+  </div>
+  <div style="padding:8px 18px 4px;font-size:11.5px;color:var(--text3);">
+    O DVR está acessível mas todos os canais reportam câmera sem sinal.
+    Possíveis causas: cabo de alimentação das câmeras cortado, switch PoE sem energia,
+    configuração de canais incorreta no DVR, ou câmeras ainda não instaladas.
+  </div>
+  <div style="padding:6px 18px 8px;">
+    <input type="text" placeholder="Filtrar código ou zona…"
+           oninput="filtrar(this,'tbl-ssinal')"
+           style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+                  font-size:12px;font-family:var(--sans);color:var(--text);
+                  background:var(--surface);width:220px;">
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-ssinal">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Local</th>
+          <th>Zona</th>
+          <th>Cliente</th>
+          <th style="text-align:center">Total canais</th>
+          <th style="text-align:center">Sem sinal</th>
+          <th style="text-align:center">Ignorados</th>
+          <th>Status</th>
+          <th>Verificado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in todos_sem_sinal %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td style="font-size:11.5px;color:var(--text2)">{{ r.cliente or '—' }}</td>
+          <td style="text-align:center;font-family:var(--mono)">{{ r.canais_total }}</td>
+          <td style="text-align:center;font-weight:700;color:var(--danger)">{{ r.cameras_sem_sinal }}</td>
+          <td style="text-align:center;color:var(--text3)">{{ r.canais_ignorados }}</td>
+          <td>
+            {% set st = r.status %}
+            {% if st == 'ONLINE' %}<span class="sb sb-online">● Online</span>
+            {% elif 'ERRO' in st %}<span class="sb sb-erro">✕ {{ st }}</span>
+            {% else %}<span style="font-size:11px;color:var(--text3)">{{ st }}</span>{% endif %}
+          </td>
+          <td style="font-size:10.5px;color:var(--text3);font-family:var(--mono)">
+            {{ r.verificado_em[:16] if r.verificado_em else '—' }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+
+{# ── Erro 4: Canais ignorados excessivos ─────────────────────────────────── #}
+{% if ignorados_exc %}
+<div class="rel-card">
+  <div class="rel-card-head" style="color:var(--warn);">
+    ⚠ Canais ignorados excessivos (&gt; 50% do total)
+    <span class="rel-card-sub">{{ ignorados_exc|length }} DVR(s) — muitos slots vazios</span>
+  </div>
+  <div style="padding:8px 18px 4px;font-size:11.5px;color:var(--text3);">
+    Mais da metade dos canais do DVR não tem câmera conectada.
+    Pode indicar: DVR de 16 canais com 4 câmeras instaladas (cadastrar como 4ch),
+    câmeras removidas sem atualizar cadastro, ou DVR aguardando instalação.
+  </div>
+  <div style="padding:6px 18px 8px;">
+    <input type="text" placeholder="Filtrar código ou zona…"
+           oninput="filtrar(this,'tbl-ign')"
+           style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+                  font-size:12px;font-family:var(--sans);color:var(--text);
+                  background:var(--surface);width:220px;">
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-ign">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Local</th>
+          <th>Zona</th>
+          <th>Cliente</th>
+          <th style="text-align:center">Total</th>
+          <th style="text-align:center">Ativos</th>
+          <th style="text-align:center">Ignorados</th>
+          <th>% vazios</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in ignorados_exc %}
+        {% set pct = r.pct_vazios|int %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td style="font-size:11.5px;color:var(--text2)">{{ r.cliente or '—' }}</td>
+          <td style="text-align:center;font-family:var(--mono)">{{ r.canais_total }}</td>
+          <td style="text-align:center;color:var(--success);font-weight:600">{{ r.canais_ativos }}</td>
+          <td style="text-align:center;color:var(--warn);font-weight:600">{{ r.canais_ignorados }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <div class="bar-wrap">
+                <div class="bar-fill {% if pct >= 80 %}danger{% else %}warn{% endif %}"
+                     style="width:{{ pct }}%"></div>
+              </div>
+              <span style="font-size:11px;font-weight:700;
+                           color:{% if pct >= 80 %}var(--danger){% else %}var(--warn){% endif %}">
+                {{ pct }}%
+              </span>
+            </div>
+          </td>
+          <td>
+            {% set st = r.status %}
+            {% if st == 'ONLINE' %}<span class="sb sb-online">● Online</span>
+            {% elif 'ERRO' in st %}<span class="sb sb-erro">✕ {{ st }}</span>
+            {% else %}<span style="font-size:11px;color:var(--text3)">{{ st }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+
+{# ── Erro 5: Modelo ≠ canais cadastrados ─────────────────────────────────── #}
+{% if modelo_div %}
+<div class="rel-card">
+  <div class="rel-card-head" style="color:var(--warn);">
+    ⚠ Modelo implica canais diferentes do cadastrado
+    <span class="rel-card-sub">{{ modelo_div|length }} DVR(s)</span>
+  </div>
+  <div style="padding:8px 18px 4px;font-size:11.5px;color:var(--text3);">
+    O número de canais extraído do nome do modelo (ex: DS-<b>72<u>08</u></b> → 8ch)
+    não bate com o campo <b>Canais</b> no cadastro.
+    Confirme o modelo e corrija o cadastro se necessário.
+  </div>
+  <div style="padding:6px 18px 8px;">
+    <input type="text" placeholder="Filtrar código, modelo ou zona…"
+           oninput="filtrar(this,'tbl-mod')"
+           style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;
+                  font-size:12px;font-family:var(--sans);color:var(--text);
+                  background:var(--surface);width:220px;">
+  </div>
+  <div class="rel-tbl-wrap">
+    <table class="rel" id="tbl-mod">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Local</th>
+          <th>Zona</th>
+          <th>Cliente</th>
+          <th>Modelo</th>
+          <th style="text-align:center">Cadastrado</th>
+          <th style="text-align:center">Pelo modelo</th>
+          <th style="text-align:center">Diferença</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in modelo_div %}
+        <tr>
+          <td style="font-family:var(--mono);font-weight:700">{{ r.codigo }}</td>
+          <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+              title="{{ r.nome_local }}">{{ r.nome_local or '—' }}</td>
+          <td><span class="zona-tag">{{ r.zona or '—' }}</span></td>
+          <td style="font-size:11.5px;color:var(--text2)">{{ r.cliente or '—' }}</td>
+          <td style="font-family:var(--mono);font-size:11.5px">{{ r.modelo }}</td>
+          <td style="text-align:center;font-family:var(--mono)">{{ r.cadastrado }}</td>
+          <td style="text-align:center;font-family:var(--mono);font-weight:700;color:var(--accent)">
+            {{ r.canais_modelo }}
+          </td>
+          <td style="text-align:center;">
+            {% if r.diferenca > 0 %}
+              <span style="color:var(--success);font-weight:700">+{{ r.diferenca }}</span>
+            {% else %}
+              <span style="color:var(--danger);font-weight:700">{{ r.diferenca }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% set st = r.status %}
+            {% if st == 'ONLINE' %}<span class="sb sb-online">● Online</span>
+            {% elif st == 'OFFLINE' %}<span class="sb sb-offline">● Offline</span>
+            {% elif st == 'PING ALTO' %}<span class="sb sb-ping">◌ Ping alto</span>
+            {% elif st == 'DESCONFIGURADO' %}<span class="sb sb-desconf">! Desconf.</span>
+            {% elif 'ERRO' in st %}<span class="sb sb-erro">✕ Erro</span>
+            {% else %}<span style="font-size:11px;color:var(--text3)">{{ st or '—' }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+
+<script>
+function filtrar(input, tblId) {
+  var q   = input.value.toLowerCase();
+  var tbl = document.getElementById(tblId);
+  if (!tbl) return;
+  tbl.querySelectorAll('tbody tr').forEach(function(tr) {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+
+{% endblock %}

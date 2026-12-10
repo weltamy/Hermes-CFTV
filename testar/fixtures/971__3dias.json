@@ -1,0 +1,49 @@
+{
+ "codigo": "971",
+ "funcao": "gravacao_ultimos_3dias",
+ "agora": "2026-10-29T08:22:07.593923",
+ "dvr_raw": {
+  "codigo_original": "971",
+  "ip": "10.99.16.188",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DHD-2216N",
+  "canais": 16,
+  "tipo_stream": "jfl",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:20:08",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "jfl",
+  "modelo_detectado": "DHD-2216N",
+  "canais_detectados": "",
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 971",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [],
+ "pings": [
+  {
+   "addr": [
+    "10.99.16.188",
+    8080
+   ],
+   "ok": false,
+   "erro": "TimeoutError",
+   "msg": "timed out"
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  GRAVACAO ULTIMOS 3 DIAS  |  971  |  10.99.16.188\n──────────────────────────────────────────────────────────────\n  Modelo  : DHD-2216N\n  Tipo    : jfl\n  Canais  : 16\n  Periodo : 27/10/2026 ate 29/10/2026\n  Objetivo: detectar canais sem gravacao (possivelmente desconfigurados)\n  FALHA  Porta 8080 inacessivel: timeout (4s)\n",
+ "retorno": "None"
+}

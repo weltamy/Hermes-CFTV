@@ -1,0 +1,52 @@
+cd C:\caminho\para\hermes
+
+# Status rápido
+Get-Service Hermes-Painel, Hermes-Bot
+
+# Após deploy de novos arquivos
+Restart-Service Hermes-Painel
+Restart-Service Hermes-Bot
+
+# Acompanhar log em tempo real
+Get-Content 'C:\caminho\para\hermes\logs\painel_stderr.log' -Wait -Tail 30
+
+
+Iniciar painel
+Start-Service Hermes-Painel
+painel
+Iniciar bot
+Start-Service Hermes-Bot
+bot
+Parar painel
+Stop-Service Hermes-Painel
+painel
+Parar bot
+Stop-Service Hermes-Bot
+bot
+Reiniciar painel
+Restart-Service Hermes-Painel
+painel
+Reiniciar bot
+Restart-Service Hermes-Bot
+bot
+Reiniciar ambos
+Restart-Service Hermes-Painel; Restart-Service Hermes-Bot
+
+
+Ver status       : Get-Service Hermes-Painel, Hermes-Bot"
+Write-Host "  Iniciar painel   : Start-Service Hermes-Painel"
+Write-Host "  Parar painel     : Stop-Service Hermes-Painel"
+Write-Host "  Reiniciar painel : Restart-Service Hermes-Painel"
+Write-Host "  Iniciar bot      : Start-Service Hermes-Bot"
+Write-Host "  Parar bot        : Stop-Service Hermes-Bot"
+Write-Host "  Ver logs painel  : Get-Content '$LogDir\painel_stderr.log' -Tail 50"
+Write-Host "  Ver logs bot     : Get-Content '$LogDir\bot_stderr.log' -Tail 50
+
+# --- Fase 4: Hermes-Worker (rotinas de fundo fora do painel) ---
+# Instalar (parado, nao muda nada):   .\configurar_nssm_worker.ps1
+# Ativar (painel para as rotinas):    .\configurar_nssm_worker.ps1 -Ativar
+# Voltar ao modo antigo:              .\configurar_nssm_worker.ps1 -Reverter
+Get-Service Hermes-Painel, Hermes-Bot, Hermes-Worker
+Restart-Service Hermes-Worker
+Get-Content "C:\caminho\para\hermes\logs\worker.log" -Wait -Tail 30
+(Invoke-WebRequest http://127.0.0.1:5000/api/health -UseBasicParsing).Content

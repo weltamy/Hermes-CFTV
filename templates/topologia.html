@@ -1,0 +1,933 @@
+{% extends 'base.html' %}
+{% block page_title %}Topologia{% endblock %}
+{% block page_path %}Sistema / Topologia / {{ croqui.titulo }}{% endblock %}
+
+{% block content %}
+<style>
+#topo{
+  --paper:var(--bg); --surface-2:var(--surface2); --ink:var(--text); --ink-2:var(--text2); --ink-3:var(--text3);
+  --line:var(--border); --focus:var(--accent);
+  --deck:#c9d3d8; --deck-edge:#a9b6bc; --lane:#ffffff;
+  --f1025:#b86e00; --f1024:#00788a; --flpr:#6c4bb0; --fg:#5a6872; --fip:#c2185b;
+  --ok:#16a34a; --off:#dc2626; --alerta:#d97706; --cone-op:.16; --ch-ink:#ffffff;
+  height:calc(100vh - 124px); min-height:520px; display:flex; flex-direction:column;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius2); overflow:hidden;
+  font-family:var(--sans); color:var(--ink);
+}
+[data-theme="dark"] #topo{
+  --deck:#2a3a43; --deck-edge:#3b4f59; --lane:#4d636e;
+  --f1025:#f0a531; --f1024:#35c2d4; --flpr:#a98bf0; --fg:#9aabb4; --fip:#f06292;
+  --ok:#4ade80; --off:#f87171; --alerta:#fbbf24; --cone-op:.2; --ch-ink:#10181c;
+}
+#topo *,#topo *::before,#topo *::after{box-sizing:border-box}
+#topo button,#topo input{font:inherit;color:inherit}
+#topo :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#topo .tp-top{display:flex;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#topo .tp-search{position:relative;flex:1 1 280px;max-width:440px}
+#topo .tp-search input{width:100%;padding:8px 36px 8px 12px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface2);font-size:13px}
+#topo .tp-search input:focus{border-color:var(--focus);outline:none}
+#topo .tp-search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:600 11px var(--mono);color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+#topo .tp-resumo{display:flex;gap:12px;font-size:12.5px;color:var(--ink-2);align-items:center}
+#topo .tp-resumo b{font-weight:700;color:var(--ink)}
+#topo .tp-acoes{display:flex;align-items:center;gap:12px;margin-left:auto;flex-wrap:wrap}
+#topo .tog{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink-2);cursor:pointer;user-select:none}
+#topo .btn{border:1px solid var(--border2);background:var(--surface);border-radius:var(--radius);padding:6px 11px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+#topo .btn:hover{border-color:var(--focus);color:var(--focus)}
+#topo .btn:disabled{opacity:.45;cursor:default;border-color:var(--border2);color:inherit}
+#topo .btn.prim{background:var(--accent);border-color:var(--accent);color:#fff}
+#topo .btn.prim:hover{filter:brightness(1.08);color:#fff}
+#topo .btn.prim:disabled{filter:none}
+#topo .btn.small{padding:3px 8px;font-size:12px}
+#topo .btn svg{width:14px;height:14px}
+#topo .tp-main{flex:1;display:flex;min-height:0}
+#topo .map{position:relative;flex:1;min-width:0;overflow:hidden;touch-action:none;background:var(--paper)}
+#topo #svg{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+#topo #svg.panning{cursor:grabbing}
+#topo .zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:4px}
+#topo .zoom button{width:36px;height:32px;border:1px solid var(--line);background:var(--surface);border-radius:7px;cursor:pointer;font-weight:700;font-size:16px}
+#topo .zoom button.fit{font-size:10.5px}
+#topo .legend{position:absolute;left:12px;bottom:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12px;display:flex;gap:12px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+#topo .legend span{display:flex;align-items:center;gap:6px;color:var(--ink-2)}
+#topo .legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+#topo .legend .sep{width:1px;height:14px;background:var(--line)}
+#topo .tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow2);padding:9px 12px;font-size:12.5px;min-width:180px;z-index:20}
+#topo .tip .code{font:700 19px/1.1 var(--display)}
+#topo .tip .row{color:var(--ink-2)}
+#topo .tip b{color:var(--ink);font-weight:600}
+/* svg */
+#topo .deck{fill:var(--deck);stroke:var(--deck-edge)}
+#topo .median{fill:var(--surface-2);stroke:var(--deck-edge)}
+#topo .lane-mark{stroke:var(--lane);stroke-width:1.4;stroke-dasharray:10 9}
+#topo .pole{fill:var(--ink-3)}
+#topo .pole-n{font:600 9px var(--sans);fill:var(--ink-2);text-anchor:middle}
+#topo .lane-lbl{font:700 12px var(--display);fill:var(--ink-2);letter-spacing:.04em}
+#topo .end-lbl{font:700 16px var(--display);fill:var(--ink)}
+#topo .end-sub{font:500 11px var(--sans);fill:var(--ink-2)}
+#topo .pylon{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.2}
+#topo .house{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.5}
+#topo .lane-arrow{fill:none;stroke:var(--lane);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#topo .cable{fill:none;stroke-width:1;opacity:.35}
+#topo .cable.hi{opacity:1;stroke-width:1.8}
+#topo .cone{opacity:var(--cone-op);stroke:none}
+#topo .cone.hi{opacity:calc(var(--cone-op) + .2)}
+#topo .dvr rect{fill:var(--surface);stroke-width:1.6}
+#topo .dvr .c{font:700 14px var(--display);text-anchor:middle}
+#topo .dvr .r{font:500 9px var(--sans);fill:var(--ink-2);text-anchor:middle}
+#topo .dvr{cursor:pointer}
+#topo .dvr.hi rect{stroke-width:3}
+#topo .dvr .st{stroke:var(--surface);stroke-width:1.5}
+#topo .dvr.s-off rect{fill:color-mix(in srgb,var(--off) 12%,var(--surface))}
+#topo .cam circle.body{stroke:var(--surface);stroke-width:1.5}
+#topo .cam .ch{font:700 9px var(--sans);fill:var(--ch-ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#topo .cam .dir{stroke-width:2.2;stroke-linecap:round}
+#topo .cam .sel{fill:none;stroke:var(--focus);stroke-width:2.2}
+#topo .cam .xoff{stroke:var(--off);stroke-width:1.8}
+#topo .cam{cursor:pointer}
+#topo .dim{opacity:.13}
+#topo .fip{--c:var(--fip)} #topo .f1025{--c:var(--f1025)} #topo .f1024{--c:var(--f1024)} #topo .flpr{--c:var(--flpr)} #topo .fg{--c:var(--fg)}
+#topo .cam .body{fill:var(--c)} #topo .cam .dir{stroke:var(--c)}
+#topo .cone{fill:var(--c)} #topo .cable{stroke:var(--c)} #topo .dvr rect{stroke:var(--c)} #topo .dvr .c{fill:var(--c)}
+#topo .cam.semsinal .body{fill:var(--off)} #topo .cam.semsinal .dir{stroke:var(--off)}
+#topo .cam.off .body{fill:var(--ink-3)} #topo .cam.off .dir{stroke:var(--ink-3)} #topo .cone.off{fill:var(--ink-3)}
+#topo .s-ok{--s:var(--ok)} #topo .s-off{--s:var(--off)} #topo .s-alerta{--s:var(--alerta)} #topo .s-nd{--s:var(--ink-3)}
+#topo .st{fill:var(--s)}
+/* painel */
+#topo .panel{width:370px;flex:none;border-left:1px solid var(--line);background:var(--surface);overflow:auto;padding:14px 16px 24px}
+#topo .panel h2{margin:0 0 2px;font:700 22px/1.1 var(--display)}
+#topo .panel h3{margin:16px 0 8px;font:600 12px var(--sans);color:var(--ink-2);letter-spacing:.06em;text-transform:uppercase}
+#topo .panel .sub{color:var(--ink-2);font-size:13px;margin:0 0 10px}
+#topo .filters{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+#topo .chip{border:1px solid var(--border2);background:var(--surface-2);border-radius:16px;padding:2px 10px;font-size:12px;font-weight:600;cursor:pointer}
+#topo .chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+#topo .chip.l{width:26px;text-align:center;padding:2px 0}
+#topo .list{list-style:none;margin:0;padding:0}
+#topo .list li{border-top:1px solid var(--line);display:flex;align-items:center;gap:6px}
+#topo .list .row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;flex:1;padding:7px 4px;cursor:pointer;min-width:0}
+#topo .list .row:hover{background:var(--surface-2)}
+#topo .list .row:focus-visible{outline:2px solid var(--focus)}
+#topo .play{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--accent)}
+#topo .play:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+#topo .play:disabled{opacity:.35;cursor:default;background:var(--surface);color:var(--ink-3)}
+#topo .play svg{width:12px;height:12px}
+#topo .tag{font:700 15px/1 var(--display);color:var(--c);min-width:58px;display:flex;align-items:center;gap:6px}
+#topo .dot{width:8px;height:8px;border-radius:50%;background:var(--s);flex:none;display:inline-block}
+#topo .meta{font-size:12.5px;color:var(--ink-2)}
+#topo .cnt{font-size:12px;color:var(--ink-2);text-align:right}
+#topo .mini{font-size:11.5px;color:var(--ink-3)}
+#topo dl.kv{display:grid;grid-template-columns:112px 1fr;gap:5px 10px;margin:10px 0;font-size:13px}
+#topo dl.kv dt{color:var(--ink-2)}
+#topo dl.kv dd{margin:0;font-weight:500;word-break:break-word}
+#topo .badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:10px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--s) 15%,transparent);color:var(--s)}
+#topo .warn{color:var(--off);font-size:12.5px;margin:6px 0}
+#topo .ss{font-size:10.5px;font-weight:700;color:var(--off);border:1px solid var(--off);border-radius:8px;padding:0 6px;white-space:nowrap}
+#topo .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#topo .back{all:unset;cursor:pointer;color:var(--focus);font-size:13px;font-weight:600;margin-bottom:8px;display:inline-block}
+#topo .empty{color:var(--ink-2);font-size:13px;padding:10px 0}
+#topo .bar{height:4px;background:var(--surface-2);border-radius:2px;margin-top:3px;overflow:hidden;display:flex}
+#topo .bar i{display:block;height:100%}
+#topo .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#topo .thumb{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000;position:relative;aspect-ratio:16/10}
+#topo .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#topo .thumb span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:10.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+#topo .thumb:hover{border-color:var(--focus)}
+/* modais */
+.tp-modal{position:fixed;inset:0;z-index:1000;background:rgba(5,10,20,.72);display:flex;align-items:center;justify-content:center;padding:24px}
+.tp-modal[hidden]{display:none}
+.tp-box{background:var(--surface);color:var(--text);border-radius:var(--radius2);box-shadow:var(--shadow2);width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;font-family:var(--sans)}
+.tp-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.tp-head h4{margin:0;font:700 17px var(--display);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-head .btn{border:1px solid var(--border2);background:var(--surface);border-radius:var(--radius);padding:5px 10px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--text)}
+.tp-head .btn:hover{border-color:var(--accent);color:var(--accent)}
+.tp-head .btn:disabled{opacity:.4;cursor:default}
+.tp-head .btn.q{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono)}
+.tp-head .btn.q svg{width:15px;height:15px}
+.tp-head .btn.q.is-main{background:var(--accent);border-color:var(--accent);color:#fff}
+.tp-body{position:relative;background:#000;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.tp-body video{width:100%;max-height:calc(100vh - 160px);aspect-ratio:16/9;background:#000;display:block}
+.tp-msg[hidden]{display:none}
+.tp-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:13px;font-family:var(--mono);pointer-events:none;text-align:center;padding:20px}
+.tp-foot{padding:7px 14px;font-size:12px;color:var(--text2);border-top:1px solid var(--border);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.tp-foot a{color:var(--accent)}
+.tp-img{position:relative;display:inline-block;max-width:100%;max-height:calc(100vh - 170px)}
+.tp-img img{display:block;max-width:100%;max-height:calc(100vh - 170px)}
+.tp-hl{position:absolute;border:3px solid #facc15;box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none;border-radius:2px}
+.tp-hl[hidden]{display:none}
+.tp-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tp-tabs button{border:1px solid var(--border2);background:var(--surface2);border-radius:14px;padding:2px 10px;font-size:11.5px;cursor:pointer;color:var(--text)}
+.tp-tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* edicao (admin) */
+#topo .tp-ed{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
+#topo .tp-ed[hidden]{display:none}
+#topo .ed-msg{font-size:12px;color:var(--ink-2);flex:1;min-width:180px}
+#topo .ed-msg.err{color:var(--off);font-weight:600}
+#topo .ed-msg.ok{color:var(--ok);font-weight:600}
+#topo.editando .tp-top{background:color-mix(in srgb,var(--alerta) 10%,var(--surface))}
+#topo .ed-pill{font:700 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--alerta);border:1px solid var(--alerta);border-radius:10px;padding:1px 8px}
+#topo.editando .cam{cursor:move}
+#topo .cam .rot{fill:var(--surface);stroke:var(--focus);stroke-width:2;cursor:grab}
+#topo .cam .rotl{stroke:var(--focus);stroke-width:1.2;stroke-dasharray:3 2}
+#topo .form{display:grid;grid-template-columns:1fr 1fr;gap:9px 10px;margin:10px 0}
+#topo .form label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-2);font-weight:600}
+#topo .form label.w{grid-column:1/-1}
+#topo .form input,#topo .form select,#topo .form textarea{font:inherit;font-size:13px;font-weight:400;color:var(--ink);background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);padding:5px 8px;width:100%}
+#topo .form input[type=range]{padding:0;accent-color:var(--accent)}
+#topo .form textarea{min-height:56px;resize:vertical}
+#topo .form input:focus,#topo .form select:focus,#topo .form textarea:focus{outline:none;border-color:var(--focus)}
+#topo .form .hint{font-weight:400;font-size:11px;color:var(--ink-3)}
+#topo .btn.danger{color:var(--off);border-color:color-mix(in srgb,var(--off) 45%,var(--border2))}
+#topo .btn.danger:hover{background:var(--off);color:#fff;border-color:var(--off)}
+@media (max-width: 900px){
+  #topo{height:auto;min-height:calc(100vh - 124px)}
+  #topo .tp-main{flex-direction:column}
+  #topo .map{height:55vh;flex:none}
+  #topo .panel{width:auto;border-left:0;border-top:1px solid var(--line)}
+}
+</style>
+
+<div id="topo" data-slug="{{ slug }}" data-stream="{{ '1' if stream_habilitado else '0' }}"{% if pode_editar %} data-editar="1" data-base="{{ base_hash }}" data-csrf="{{ csrf_token() }}"{% endif %}>
+  <div class="tp-top">
+    <div class="tp-search"><input id="q" type="search" placeholder="Buscar: 1025-C, letra G, poste 48, CH3, IP (Enter aproxima)" autocomplete="off" aria-label="Buscar câmeras"><kbd>/</kbd></div>
+    <div class="tp-resumo" id="resumo">Carregando status…</div>
+    <div class="tp-acoes">
+      <label class="tog"><input type="checkbox" id="cov" checked> Cobertura</label>
+      <label class="tog"><input type="checkbox" id="cab" checked> Cabos</label>
+      <button class="btn small" id="btnAtualizar" title="Recarregar status e prints">Atualizar</button>
+      {% if pode_editar %}<button class="btn small" id="btnEditar" title="Mover, girar e editar câmeras e DVRs do croqui">Editar croqui</button>{% endif %}
+    </div>
+    {% if pode_editar %}
+    <div class="tp-ed" id="edBar" hidden>
+      <span class="ed-pill">Modo edição</span>
+      <span class="ed-msg" id="edMsg"></span>
+      <button class="btn small" id="btnDesfazer" title="Desfazer (Ctrl+Z)" disabled>Desfazer</button>
+      <button class="btn small" id="btnDescartar" disabled>Descartar</button>
+      <button class="btn small prim" id="btnSalvar" disabled>Salvar</button>
+      <button class="btn small" id="btnSairEd">Sair da edição</button>
+    </div>
+    {% endif %}
+  </div>
+  <div class="tp-main">
+    <section class="map" id="map">
+      <svg id="svg" role="img" aria-label="Esquema com DVRs e câmeras"></svg>
+      <div class="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zfit" class="fit">Ajustar</button></div>
+      <div class="legend">
+        <span><i style="background:var(--f1025)"></i>DVRs 1025</span>
+        <span><i style="background:var(--f1024)"></i>DVRs 1024</span>
+        <span><i style="background:var(--fg)"></i>Guaritas</span>
+        <span><i style="background:var(--fip)"></i>Câmera IP</span>
+        <span><i style="background:var(--flpr)"></i>LPR</span>
+        <span class="sep"></span>
+        <span><i style="background:var(--ok)"></i>Online</span>
+        <span><i style="background:var(--alerta)"></i>Alerta</span>
+        <span><i style="background:var(--off)"></i>Offline</span>
+        <span><i style="background:var(--off);box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--off)"></i>Câmera sem sinal</span>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+    </section>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</div>
+
+<div class="tp-modal" id="mLive" hidden role="dialog" aria-modal="true" aria-labelledby="mLiveT">
+  <div class="tp-box">
+    <div class="tp-head">
+      <h4 id="mLiveT">Ao vivo</h4>
+      <button class="btn q" id="liveQual" title="Alternar substream / mainstream"></button>
+      <button class="btn" id="liveAnt" title="Canal anterior deste DVR">‹ Anterior</button>
+      <button class="btn" id="liveProx" title="Próximo canal deste DVR">Próximo ›</button>
+      <button class="btn" data-fechar="mLive">Fechar (Esc)</button>
+    </div>
+    <div class="tp-body"><video id="liveVid" muted autoplay playsinline></video><div class="tp-msg" id="liveMsg"></div></div>
+    <div class="tp-foot" id="liveFoot"></div>
+  </div>
+</div>
+
+<div class="tp-modal" id="mPrint" hidden role="dialog" aria-modal="true" aria-labelledby="mPrintT">
+  <div class="tp-box">
+    <div class="tp-head">
+      <h4 id="mPrintT">Print salvo</h4>
+      <label style="font-size:12.5px;display:flex;gap:5px;align-items:center;cursor:pointer"><input type="checkbox" id="prDest" checked> Destacar canal</label>
+      <button class="btn" data-fechar="mPrint">Fechar (Esc)</button>
+    </div>
+    <div class="tp-body"><div class="tp-img"><img id="prImg" alt=""><div class="tp-hl" id="prHl" hidden></div></div><div class="tp-msg" id="prMsg"></div></div>
+    <div class="tp-foot"><div class="tp-tabs" id="prTabs"></div><span id="prInfo"></span><a id="prOrig" href="#" target="_blank" rel="noopener">Abrir original</a></div>
+  </div>
+</div>
+
+<script type="application/json" id="croqui">{{ croqui|tojson }}</script>
+<script src="{{ static_v('js/hls-1.7.4.min.js') }}"></script>
+{% raw %}
+<script>
+(function(){
+"use strict";
+const ROOT=document.getElementById('topo');
+const SLUG=ROOT.dataset.slug, STREAM_ON=ROOT.dataset.stream==='1';
+let S=JSON.parse(document.getElementById('croqui').textContent);
+const PODE_EDITAR=ROOT.dataset.editar==='1';
+const ED={base:ROOT.dataset.base||'',csrf:ROOT.dataset.csrf||'',orig:JSON.stringify(S),hist:[],dirty:false,salvando:false};
+let E={};            // estado do Hermes por code do mapa (status, dvr_id, prints)
+let estadoEm=null;
+const Y={p1Cam:200,p1Pole:222,road1:[246,292],median:[292,308],road2:[308,354],p2Pole:378,p2Cam:400,p1Bus:152,p2Bus:448};
+const VB_FIT={x:-90,y:60,w:1850,h:480};
+let vb={...VB_FIT};
+let st={sel:null,selDvr:null,hoverDvr:null,q:'',pref:'all',letter:null,cov:true,cab:true,edit:false};
+const $=s=>ROOT.querySelector(s);
+const $d=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=Math.PI/180;
+const ICO_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const ICO_IMG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>';
+
+/* ---------- helpers ---------- */
+const fam=code=>code.startsWith('NVR')?'flpr':/-X$/.test(code)?'fg':code.startsWith('1025')?'f1025':code.startsWith('1024')?'f1024':'fg';
+const camFam=c=>c.tipo==='IP'?'fip':fam(c.dvr);
+const letterOf=code=>{const m=/^\d{4}-([A-Z])$/.exec(code);return m?m[1]:null};
+const dvrOf=code=>S.dvrs.find(d=>d.code===code);
+const camOf=id=>S.cameras.find(c=>c.id===id);
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
+const pistaName=p=>p==='P1'?'Sentido Cidade B → Cidade A':'Sentido Cidade A → Cidade B';
+const pistaCurta=p=>p==='P1'?'sent. Cidade B → Cidade A':'sent. Cidade A → Cidade B';
+const dvrLabel=d=>d.code==='NVR-LPR'?'NVR LPR':/-X$/.test(d.code)?'DVR '+d.code+' (guarita)':'DVR '+d.code;
+const tagOf=code=>code==='NVR-LPR'?'LPR':code;
+
+/* status do monitor: ok | off | alerta | nd */
+function monSt(code){
+  const e=E[code];
+  if(!e)return 'nd';
+  if(!e.encontrado)return 'nd';
+  const s=String(e.status||'').toUpperCase();
+  if(s==='ONLINE')return 'ok';
+  if(s==='OFFLINE')return 'off';
+  if(s==='SEM DADOS')return 'nd';
+  return 'alerta';
+}
+/* DVR online mas com camera sem sinal no diagnostico -> alerta */
+function stOf(code){const m=monSt(code);const e=E[code];return (m==='ok'&&e&&e.sem_sinal_qtd>0)?'alerta':m;}
+const semSinalQtd=code=>{const e=E[code];return e&&e.sem_sinal_qtd||0;};
+const stTxt=code=>{const e=E[code];if(!e)return 'carregando';if(!e.encontrado)return 'não cadastrado no Hermes';
+  const q=semSinalQtd(code);return e.status+(q?` · ${q} câm. sem sinal`:'');};
+/* camera: 'semsinal' (canal na lista do diagnostico) | 'off' (DVR offline) | '' */
+function camSt(c){
+  const e=E[c.dvr];
+  if(monSt(c.dvr)==='off')return 'off';
+  if(e&&Array.isArray(e.sem_sinal)&&e.sem_sinal.includes(c.ch))return 'semsinal';
+  return '';
+}
+function camProb(c){
+  const e=E[c.dvr]||{};
+  return camSt(c)!==''||!['ok','nd'].includes(monSt(c.dvr))||(e.sem_sinal_qtd>0&&!Array.isArray(e.sem_sinal));
+}
+function fmtData(s){if(!s)return '';const m=/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(s);return m?`${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}`:s;}
+function liveOk(c){const e=E[c.dvr];return STREAM_ON&&e&&e.encontrado&&monSt(c.dvr)!=='off'&&(!e.canais||c.ch<=e.canais);}
+function liveMotivo(c){
+  const e=E[c.dvr];
+  if(!STREAM_ON)return 'Stream desabilitado em Configurações';
+  if(!e||!e.encontrado)return 'DVR não encontrado no cadastro';
+  if(monSt(c.dvr)==='off')return 'DVR offline';
+  if(e.canais&&c.ch>e.canais)return `O cadastro tem ${e.canais} canais; CH ${c.ch} não existe no Hermes`;
+  return '';
+}
+
+function tokMatch(c,t){
+  const d=dvrOf(c.dvr)||{};
+  let m;
+  if((m=/^(\d{4})-?([A-Z])$/.exec(t))) return c.dvr===m[1]+'-'+m[2];
+  if(/^[A-Z]$/.test(t)) return letterOf(c.dvr)===t;
+  if(/^\d{4}$/.test(t)) return c.dvr.includes(t);
+  if((m=/^(?:CH|CANAL|C)(\d+)$/.exec(t))) return c.ch===+m[1];
+  if((m=/^(?:P|POSTE)?(\d{1,3})$/.exec(t))) return String(c.poste)===String(+m[1]);
+  if(t.includes('.')) return (c.ip||'').includes(t)||(d.ip||'').includes(t)||(d.switch||'').includes(t);
+  return norm([c.dvr,d.rack,c.obs,c.tipo,c.poste,pistaName(c.pista),stTxt(c.dvr)].join(' ')).includes(t);
+}
+function camMatch(c){
+  if(st.pref==='1025'&&!c.dvr.startsWith('1025'))return false;
+  if(st.pref==='1024'&&!c.dvr.startsWith('1024'))return false;
+  if(st.pref==='G'&&!/-X$/.test(c.dvr))return false;
+  if(st.pref==='LPR'&&c.dvr!=='NVR-LPR')return false;
+  if(st.pref==='PROB'&&!camProb(c))return false;
+  if(st.letter&&letterOf(c.dvr)!==st.letter)return false;
+  if(!st.q)return true;
+  const toks=norm(st.q).replace(/\bPOSTE\s+/g,'P').replace(/\bCANAL\s+/g,'CH').replace(/\bCH\s+/g,'CH').split(/[\s,]+/).filter(Boolean);
+  return toks.every(t=>tokMatch(c,t));
+}
+const filtering=()=>!!(st.q||st.pref!=='all'||st.letter);
+
+/* ---------- svg ---------- */
+const svg=$('#svg');
+function setVB(){svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);}
+function baseLayer(){
+  let s='';
+  const L=-10,R=1620;
+  s+=`<rect class="deck" x="${L}" y="${Y.road1[0]}" width="${R-L}" height="${Y.road2[1]-Y.road1[0]}" rx="4"/>`;
+  s+=`<rect class="median" x="${L}" y="${Y.median[0]}" width="${R-L}" height="${Y.median[1]-Y.median[0]}"/>`;
+  s+=`<line class="lane-mark" x1="${L}" x2="${R}" y1="${(Y.road1[0]+Y.road1[1])/2}" y2="${(Y.road1[0]+Y.road1[1])/2}"/>`;
+  s+=`<line class="lane-mark" x1="${L}" x2="${R}" y1="${(Y.road2[0]+Y.road2[1])/2}" y2="${(Y.road2[0]+Y.road2[1])/2}"/>`;
+  s+=`<rect class="pylon" x="843" y="${Y.road1[0]-14}" width="24" height="${Y.road2[1]-Y.road1[0]+28}" rx="3"/>`;
+  s+=`<text class="end-sub" x="855" y="${Y.median[0]+12}" text-anchor="middle">pilar</text>`;
+  s+=`<text class="lane-lbl" x="${L+8}" y="${Y.road1[0]+17}">← SENTIDO CIDADE B-CIDADE A</text><text class="lane-lbl" x="${L+8}" y="${Y.road2[1]-8}">SENTIDO CIDADE A-CIDADE B →</text>`;
+  s+=`<text class="lane-lbl" x="${R-8}" y="${Y.road1[0]+17}" text-anchor="end">← SENTIDO CIDADE B-CIDADE A</text><text class="lane-lbl" x="${R-8}" y="${Y.road2[1]-8}" text-anchor="end">SENTIDO CIDADE A-CIDADE B →</text>`;
+  const arrow=(x,y,dir)=>`<path class="lane-arrow" d="M${x-14*dir},${y}H${x+14*dir}M${x+6*dir},${y-6}L${x+14*dir},${y}L${x+6*dir},${y+6}"/>`;
+  for(const x of [330,560,1080,1290]){
+    s+=arrow(x,(Y.road1[0]*3+Y.road1[1])/4+1,-1)+arrow(x,(Y.road1[0]+Y.road1[1]*3)/4,-1);
+    s+=arrow(x,(Y.road2[0]*3+Y.road2[1])/4,1)+arrow(x,(Y.road2[0]+Y.road2[1]*3)/4-1,1);
+  }
+  s+=`<text class="end-lbl" x="-40" y="${Y.median[0]+4}" text-anchor="middle">Cidade A</text>`;
+  s+=`<text class="end-lbl" x="1700" y="${Y.median[0]+4}" text-anchor="middle">Cidade B</text>`;
+  s+=`<path class="house" d="M-56,195 h32 v-22 l-16,-12 l-16,12 z"/><text class="end-sub" x="-40" y="226" text-anchor="middle">Guarita</text>`;
+  s+=`<path class="house" d="M1684,410 h32 v-22 l-16,-12 l-16,12 z"/><text class="end-sub" x="1700" y="424" text-anchor="middle">Guarita</text>`;
+  for(const p of ['P1','P2']){
+    const py=p==='P1'?Y.p1Pole:Y.p2Pole, ny=p==='P1'?py+12:py-6;
+    for(const [x,n] of (S.postes[p]||[])){
+      s+=`<rect class="pole" x="${x-3}" y="${py-3}" width="6" height="6" rx="1"/><text class="pole-n" x="${x}" y="${ny}">${n}</text>`;
+    }
+  }
+  return s;
+}
+function conePath(c){
+  const r=+c.alc, a1=(c.ang-c.fov/2)*D, a2=(+c.ang+c.fov/2)*D;
+  const x1=c.x+r*Math.cos(a1),y1=c.y+r*Math.sin(a1),x2=c.x+r*Math.cos(a2),y2=c.y+r*Math.sin(a2);
+  return `M${c.x},${c.y}L${x1.toFixed(1)},${y1.toFixed(1)}A${r},${r} 0 ${c.fov>180?1:0} 1 ${x2.toFixed(1)},${y2.toFixed(1)}Z`;
+}
+function cablePath(c){
+  const d=dvrOf(c.dvr); if(!d)return '';
+  const top=d.y<300, ry=top?d.y+18:d.y-18, bus=top?Y.p1Bus:Y.p2Bus;
+  return `M${d.x},${ry}V${bus}H${c.x}V${c.y}`;
+}
+function isHi(c){
+  if(st.sel)return c.id===st.sel;
+  const g=st.hoverDvr||st.selDvr; if(g)return c.dvr===g;
+  return false;
+}
+function isDim(c){
+  if(st.selDvr&&!st.sel&&c.dvr!==st.selDvr)return true;
+  if(st.hoverDvr&&c.dvr!==st.hoverDvr)return true;
+  return filtering()&&!camMatch(c);
+}
+function dynLayer(){
+  let cones='',cables='',cams='',dvrs='';
+  const grp=st.hoverDvr||st.selDvr||(st.sel&&camOf(st.sel)?.dvr);
+  for(const c of S.cameras){
+    const f=fam(c.dvr), cf=camFam(c), dim=isDim(c), hi=isHi(c)||c.dvr===grp, cs=camSt(c), off=cs!=='';
+    if(st.cov) cones+=`<path class="cone ${cf}${off?' off':''}${hi?' hi':''}${dim?' dim':''}" d="${conePath(c)}"/>`;
+    if((st.cab||hi)&&!/-X$/.test(c.dvr)) cables+=`<path class="cable ${f}${hi?' hi':''}${dim?' dim':''}" d="${cablePath(c)}"/>`;
+    const dx=(Math.cos(c.ang*D)*12).toFixed(1),dy=(Math.sin(c.ang*D)*12).toFixed(1);
+    cams+=`<g class="cam ${cf}${off?' off':''}${cs==='semsinal'?' semsinal':''}${dim?' dim':''}" data-cam="${c.id}" transform="translate(${c.x},${c.y})" tabindex="0" role="button" aria-label="${esc(c.dvr)} canal ${c.ch}, poste ${esc(c.poste)}">
+      <line class="dir" x1="0" y1="0" x2="${dx}" y2="${dy}"/>
+      <circle class="body" r="7.5"/><text class="ch">${c.ch}</text>
+      ${off?'<path class="xoff" d="M5,-9l5,5M10,-9l-5,5"/>':''}
+      ${st.sel===c.id?'<circle class="sel" r="13.5"/>':''}
+      ${st.edit&&st.sel===c.id?`<line class="rotl" x1="${(dx*1.15).toFixed(1)}" y1="${(dy*1.15).toFixed(1)}" x2="${(dx*2.4).toFixed(1)}" y2="${(dy*2.4).toFixed(1)}"/><circle class="rot" data-rot="${c.id}" cx="${(dx*2.4).toFixed(1)}" cy="${(dy*2.4).toFixed(1)}" r="5.5"/>`:''}</g>`;
+  }
+  for(const d of S.dvrs){
+    const f=fam(d.code), hi=grp===d.code, s=stOf(d.code);
+    const dim=(st.selDvr&&st.selDvr!==d.code&&!st.sel)||(filtering()&&!S.cameras.some(c=>c.dvr===d.code&&camMatch(c)));
+    const lbl=d.code==='NVR-LPR'?'NVR LPR':d.code;
+    dvrs+=`<g class="dvr ${f} s-${s}${hi?' hi':''}${dim?' dim':''}" data-dvr="${d.code}" transform="translate(${d.x},${d.y})" tabindex="0" role="button" aria-label="${esc(dvrLabel(d))}, ${esc(stTxt(d.code))}">
+      <rect x="-36" y="-18" width="72" height="36" rx="5"/><text class="c" y="1">${esc(lbl)}</text><text class="r" y="13">${esc(d.rack)}</text>
+      <circle class="st" cx="31" cy="-13" r="5.5"/></g>`;
+  }
+  return `<g>${cones}</g><g>${cables}</g><g>${dvrs}</g><g>${cams}</g>`;
+}
+let baseCache=null;
+function renderMap(){
+  if(!baseCache)baseCache=baseLayer();
+  svg.innerHTML=`<g id="tpBase">${baseCache}</g><g id="tpDyn">${dynLayer()}</g>`;
+}
+const redrawDyn=()=>{const g=$('#tpDyn');if(g)g.innerHTML=dynLayer();};
+
+/* ---------- painel ---------- */
+function filtersHTML(){
+  const pref=[['all','Todos'],['1025','1025'],['1024','1024'],['G','Guaritas'],['LPR','LPR'],['PROB','Com problema']];
+  let s=`<div class="filters" role="group" aria-label="Prefixo">${pref.map(([k,l])=>`<button class="chip${st.pref===k?' on':''}" data-pref="${k}">${l}</button>`).join('')}</div>`;
+  s+=`<div class="filters" role="group" aria-label="Letra do DVR">${'ABCDEFGHIJX'.split('').map(l=>`<button class="chip l${st.letter===l?' on':''}" data-letter="${l}">${l}</button>`).join('')}</div>`;
+  return s;
+}
+function playBtn(c){
+  const ok=liveOk(c);
+  return `<button class="play" data-live="${c.id}" ${ok?'':'disabled'} title="${ok?'Ao vivo':esc(liveMotivo(c))}" aria-label="Ao vivo ${esc(c.dvr)} CH ${c.ch}">${ICO_PLAY}</button>`;
+}
+function camRow(c,noDvr){
+  const tipo=c.tipo==='IP'?' IP':c.tipo==='LPR'?' LPR':'';
+  if(noDvr)return `<li><button data-cam="${c.id}" class="row ${camFam(c)}"><span class="tag">CH ${c.ch}${tipo}</span>
+    <span class="meta">poste ${esc(c.poste)}, ${pistaCurta(c.pista)}</span><span class="cnt">${camSt(c)==='semsinal'?'<span class="ss">SEM SINAL</span>':''}</span></button>${playBtn(c)}</li>`;
+  return `<li><button data-cam="${c.id}" class="row ${camFam(c)}"><span class="tag s-${stOf(c.dvr)}"><i class="dot"></i>${esc(tagOf(c.dvr))}</span>
+    <span><b>CH ${c.ch}${tipo}</b> <span class="meta">poste ${esc(c.poste)}, ${pistaCurta(c.pista)}</span></span>
+    <span class="cnt">${camSt(c)==='semsinal'?'<span class="ss">SEM SINAL</span>':''}</span></button>${playBtn(c)}</li>`;
+}
+function resumo(){
+  const cont={ok:0,off:0,alerta:0,nd:0};
+  for(const d of S.dvrs)cont[stOf(d.code)]++;
+  return cont;
+}
+function renderResumo(){
+  const r=resumo();
+  const hora=estadoEm?estadoEm.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+  $('#resumo').innerHTML=estadoEm
+    ?`<span class="s-ok" style="display:flex;gap:5px;align-items:center"><i class="dot"></i><b>${r.ok}</b> online</span>
+      <span class="s-alerta" style="display:flex;gap:5px;align-items:center"><i class="dot"></i><b>${r.alerta}</b> alerta</span>
+      <span class="s-off" style="display:flex;gap:5px;align-items:center"><i class="dot"></i><b>${r.off}</b> offline</span>
+      ${(()=>{const n=S.cameras.filter(c=>camSt(c)==='semsinal').length;return n?`<span class="s-off" style="display:flex;gap:5px;align-items:center"><b>${n}</b> câm. sem sinal</span>`:'';})()}
+      ${r.nd?`<span class="s-nd" style="display:flex;gap:5px;align-items:center"><i class="dot"></i><b>${r.nd}</b> sem dados</span>`:''}
+      <span class="mini">às ${hora}</span>`
+    :'Carregando status…';
+}
+function renderPanel(){
+  const p=$('#panel'); let s='';
+  const c=st.sel&&camOf(st.sel);
+  if(c){ s=camPanel(c); }
+  else if(st.selDvr){ s=dvrPanel(dvrOf(st.selDvr)); }
+  else if(filtering()){
+    const res=S.cameras.filter(camMatch).sort((a,b)=>a.dvr.localeCompare(b.dvr)||a.ch-b.ch);
+    s=`<h2>${res.length} ${res.length===1?'câmera':'câmeras'}</h2><p class="sub">${st.q?'Busca: “'+esc(st.q)+'”':'Filtro ativo'}</p>${filtersHTML()}
+       ${res.length?`<ul class="list">${res.map(c=>camRow(c)).join('')}</ul>`:`<p class="empty">Nenhuma câmera encontrada. Tente o código (1025-C), a letra (C), o poste (48) ou o canal (CH3).</p>`}
+       <div class="rowbtns"><button class="btn small" data-act="clear">Limpar busca e filtros</button></div>`;
+  } else {
+    const r=resumo(), tot=S.dvrs.length;
+    s=`<h2>${esc(S.titulo)}</h2><p class="sub">${S.cameras.length} câmeras em ${tot} equipamentos. Clique em um DVR ou câmera para ver ao vivo e os prints salvos.</p>
+       <div class="bar"><i style="width:${r.ok/tot*100}%;background:var(--ok)"></i><i style="width:${r.alerta/tot*100}%;background:var(--alerta)"></i><i style="width:${r.off/tot*100}%;background:var(--off)"></i></div>
+       <div style="height:10px"></div>${filtersHTML()}`;
+    const groups=[['DVRs 1025 (lado Cidade A)',d=>d.code.startsWith('1025')&&!/-X$/.test(d.code)],['DVRs 1024 (lado Cidade B)',d=>d.code.startsWith('1024')&&!/-X$/.test(d.code)],['Guaritas (X) e LPR',d=>/-X$|^NVR/.test(d.code)]];
+    for(const [t,fn] of groups){
+      const ds=S.dvrs.filter(fn).sort((a,b)=>a.code.localeCompare(b.code));
+      s+=`<h3>${t}</h3><ul class="list">`+ds.map(d=>{
+        const n=S.cameras.filter(c=>c.dvr===d.code).length;
+        return `<li><button data-dvr="${d.code}" class="row ${fam(d.code)}"><span class="tag s-${stOf(d.code)}"><i class="dot"></i>${esc(d.code==='NVR-LPR'?'NVR LPR':d.code)}</span>
+          <span class="meta">${esc(d.rack)}<br><span class="mini">${esc(d.ip)}</span></span><span class="cnt">${n} câm.<br><span class="mini">${esc(stTxt(d.code))}</span></span></button></li>`;}).join('')+`</ul>`;
+    }
+  }
+  p.innerHTML=s;
+}
+function statusKV(code){
+  const e=E[code], s=monSt(code);
+  if(!e)return '<p class="sub">Carregando status…</p>';
+  if(!e.encontrado)return `<p class="warn">Este equipamento não foi encontrado no cadastro do Hermes (código ou IP).</p>`;
+  return `<dl class="kv">
+    <dt>Status</dt><dd><span class="badge s-${s}"><i class="dot"></i>${esc(e.status)}</span></dd>
+    ${e.verificado_em?`<dt>Verificado em</dt><dd>${esc(fmtData(e.verificado_em))}</dd>`:''}
+    ${e.offline_desde&&s!=='ok'?`<dt>Offline desde</dt><dd>${esc(fmtData(e.offline_desde))}</dd>`:''}
+    ${e.detalhe_hd?`<dt>HD</dt><dd>${esc(e.detalhe_hd)}</dd>`:''}
+    ${e.diag_em!==undefined?`<dt>Câm. sem sinal</dt><dd>${semSinalTxt(e)}</dd>`:''}
+    <dt>Cadastro</dt><dd>${esc(e.codigo)} · ${e.canais||'?'} canais</dd></dl>`;
+}
+function semSinalTxt(e){
+  const q=e.sem_sinal_qtd||0, quando=e.diag_em?` <span class="mini">(diagnóstico ${esc(fmtData(e.diag_em))})</span>`:'';
+  if(!q)return 'nenhuma'+quando;
+  const l=Array.isArray(e.sem_sinal)?e.sem_sinal:null;
+  return `<span style="color:var(--off);font-weight:700">${q}</span>`+(l&&l.length?` · CH ${l.join(', ')}`:' · canais identificados no próximo diagnóstico')+quando;
+}
+function printsHTML(code,ch){
+  const e=E[code];
+  if(!e||!e.encontrado)return '';
+  const ps=e.prints||[];
+  if(!ps.length)return `<h3>Prints salvos</h3><p class="empty">Nenhum print salvo para este DVR.</p>`;
+  return `<h3>Prints salvos${ch?` · mosaico, CH ${ch} destacado`:''}</h3><div class="thumbs">`+ps.map((p,i)=>
+    `<button class="thumb" data-print="${i}" data-code="${esc(code)}" ${ch?`data-ch="${ch}"`:''}><img loading="lazy" src="${esc(p.url)}" alt=""><span>${p.categoria==='imagem_noturna'?'Noturna':'Print'} · ${esc(fmtData(p.criado_em))}</span></button>`).join('')+`</div>`;
+}
+function dvrPanel(d){
+  if(!d){st.selDvr=null;return '';}
+  if(st.edit)return dvrPanelEd(d);
+  const cs=S.cameras.filter(c=>c.dvr===d.code).sort((a,b)=>a.ch-b.ch);
+  let s=`<button class="back" data-act="home">‹ Todos os equipamentos</button><h2 class="${fam(d.code)}" style="color:var(--c)">${esc(dvrLabel(d))}</h2><p class="sub">${esc(d.rack)}, ${esc(pistaName(d.pista))}</p>`;
+  s+=statusKV(d.code);
+  s+=`<dl class="kv"><dt>IP do ${d.tipo}</dt><dd>${esc(d.ip)}</dd>${d.switch?`<dt>Switch</dt><dd>${esc(d.switch)}</dd>`:''}</dl>`;
+  s+=`<h3>Câmeras (${cs.length})</h3><ul class="list">${cs.map(c=>camRow(c,true)).join('')||'<li class="empty">Nenhuma câmera.</li>'}</ul>`;
+  s+=printsHTML(d.code,null);
+  return s;
+}
+function camPanel(c){
+  if(st.edit)return camPanelEd(c);
+  const d=dvrOf(c.dvr)||{};
+  const ok=liveOk(c);
+  let s=`<button class="back" data-act="todvr">‹ ${esc(dvrLabel(d))}</button>
+    <h2 class="${camFam(c)}"><span style="color:var(--c)">${esc(tagOf(c.dvr))}</span> CH ${c.ch}${c.tipo==='IP'?' <span style="color:var(--c)">IP</span>':''}</h2>
+    <p class="sub">Poste ${esc(c.poste)}, ${esc(pistaName(c.pista))}</p>
+    <div class="rowbtns" style="margin-top:4px"><button class="btn prim" data-live="${c.id}" ${ok?'':'disabled'}>${ICO_PLAY} Ao vivo</button>
+    ${(E[c.dvr]?.prints||[]).length?`<button class="btn" data-act="verprint">${ICO_IMG} Último print</button>`:''}</div>
+    ${camSt(c)==='semsinal'?`<p class="warn"><b>Câmera sem sinal</b> no último diagnóstico (${esc(fmtData(E[c.dvr].diag_em))}). Use o ao vivo para confirmar.</p>`:''}
+    ${ok?'':`<p class="warn">${esc(liveMotivo(c))}</p>`}`;
+  s+=statusKV(c.dvr);
+  s+=`<dl class="kv">
+      <dt>Rack</dt><dd>${esc(d.rack)}</dd><dt>IP do ${d.tipo||'DVR'}</dt><dd>${esc(d.ip)}</dd>
+      ${d.switch?`<dt>Switch</dt><dd>${esc(d.switch)}</dd>`:''}
+      <dt>Tipo</dt><dd>${esc(c.tipo)}</dd>${c.ip?`<dt>IP da câmera</dt><dd>${esc(c.ip)}</dd>`:''}
+      <dt>Direção</dt><dd>${Math.round(c.ang)}°, abertura ${c.fov}°</dd>
+      ${c.obs?`<dt>Observação</dt><dd>${esc(c.obs)}</dd>`:''}</dl>`;
+  s+=printsHTML(c.dvr,c.ch);
+  return s;
+}
+/* ---------- edicao (admin) ---------- */
+const TIPOS=['Analógica','IP','LPR','Speed dome'];
+const DICA_ED='Arraste uma câmera para mover; arraste a alça azul para girar.';
+const opt=(v,l,cur)=>`<option value="${esc(v)}"${String(v)===String(cur)?' selected':''}>${esc(l)}</option>`;
+function dupChannels(code){const n={};for(const c of S.cameras)if(c.dvr===code)n[c.ch]=(n[c.ch]||0)+1;return Object.keys(n).filter(k=>n[k]>1).map(k=>'CH '+k);}
+function dvrPanelEd(d){
+  const cs=S.cameras.filter(c=>c.dvr===d.code).sort((a,b)=>a.ch-b.ch), dup=dupChannels(d.code), e=E[d.code];
+  let s=`<button class="back" data-act="home">‹ Todos os equipamentos</button><h2 class="${fam(d.code)}" style="color:var(--c)">${esc(dvrLabel(d))}</h2><p class="sub">${esc(pistaName(d.pista))}</p>
+    <div class="form" data-form="dvr">
+      <label class="w">Código no cadastro Hermes<input data-k="codigo" value="${esc(d.codigo)}" placeholder="ex.: 1025 - A"><span class="hint">${e?(e.encontrado?'Hoje ligado a: '+esc(e.codigo)+' · '+(e.canais||'?')+' canais':'Não encontrado no cadastro (status e ao vivo dependem disto)'):'Liga status, ao vivo e prints ao cadastro'}</span></label>
+      <label>Rack / local<input data-k="rack" value="${esc(d.rack)}"></label>
+      <label>Câmeras no croqui<input data-k="qtd" type="number" min="0" max="64" value="${d.qtd}"></label>
+      <label>IP do ${esc(d.tipo)}<input data-k="ip" value="${esc(d.ip)}"></label>
+      <label>Switch<input data-k="switch" value="${esc(d.switch)}"></label>
+    </div>`;
+  if(+d.qtd!==cs.length)s+=`<p class="warn">O croqui indica ${d.qtd} câmeras e o mapa tem ${cs.length}.</p>`;
+  if(dup.length)s+=`<p class="warn">Canal repetido: ${dup.join(', ')}.</p>`;
+  s+=`<h3>Câmeras (${cs.length})</h3><ul class="list">${cs.map(c=>`<li><button data-cam="${c.id}" class="row ${camFam(c)}"><span class="tag">CH ${c.ch}</span><span class="meta">poste ${esc(c.poste)||'—'}, ${pistaCurta(c.pista)}</span><span class="cnt">${c.status==='a confirmar'?'<span class="mini">a confirmar</span>':''}</span></button></li>`).join('')||'<li class="empty">Nenhuma câmera.</li>'}</ul>
+    <div class="rowbtns"><button class="btn small" data-act="add">Adicionar câmera a este ${esc(d.tipo)}</button></div>`;
+  return s;
+}
+function camPanelEd(c){
+  const d=dvrOf(c.dvr)||{}, dupl=S.cameras.some(o=>o!==c&&o.dvr===c.dvr&&o.ch===c.ch);
+  let s=`<button class="back" data-act="todvr">‹ ${esc(dvrLabel(d))}</button>
+    <h2 class="${camFam(c)}"><span style="color:var(--c)">${esc(tagOf(c.dvr))}</span> CH ${c.ch}</h2>
+    <p class="sub">Arraste no mapa para mover; a alça azul gira a câmera.</p>`;
+  if(dupl)s+=`<p class="warn">Outra câmera já usa o CH ${c.ch} deste ${esc(d.tipo||'DVR')}.</p>`;
+  s+=`<div class="form" data-form="cam">
+    <label>DVR / NVR<select data-k="dvr">${S.dvrs.map(o=>opt(o.code,tagOf(o.code),c.dvr)).join('')}</select></label>
+    <label>Canal<input data-k="ch" type="number" min="1" max="64" value="${c.ch}"></label>
+    <label>Poste<input data-k="poste" value="${esc(c.poste)}"></label>
+    <label>Pista<select data-k="pista">${opt('P1','Cidade B → Cidade A',c.pista)}${opt('P2','Cidade A → Cidade B',c.pista)}</select></label>
+    <label>Tipo<select data-k="tipo">${TIPOS.map(t=>opt(t,t,c.tipo)).join('')}</select></label>
+    <label>IP da câmera<input data-k="ip" value="${esc(c.ip)}" placeholder="opcional"></label>
+    <label class="w">Direção: <span data-out="ang">${Math.round(c.ang)}°</span><input data-k="ang" type="range" min="0" max="359" value="${Math.round(c.ang)}"></label>
+    <label>Abertura: <span data-out="fov">${c.fov}°</span><input data-k="fov" type="range" min="10" max="180" value="${c.fov}"></label>
+    <label>Alcance: <span data-out="alc">${c.alc}</span><input data-k="alc" type="range" min="5" max="120" value="${c.alc}"></label>
+    <label>Status<select data-k="status">${opt('confirmada','confirmada',c.status)}${opt('a confirmar','a confirmar',c.status)}</select></label>
+    <label class="w">Observação<textarea data-k="obs">${esc(c.obs)}</textarea></label>
+  </div>
+  <div class="rowbtns"><button class="btn small" data-act="dup">Duplicar</button><button class="btn small danger" data-act="del">Excluir</button></div>`;
+  return s;
+}
+function snapshot(){ED.hist.push(JSON.stringify(S));if(ED.hist.length>80)ED.hist.shift();}
+function edBotoes(){
+  if(!PODE_EDITAR)return;
+  $('#btnDesfazer').disabled=!ED.hist.length;
+  $('#btnDescartar').disabled=!ED.dirty; $('#btnSalvar').disabled=!ED.dirty||ED.salvando;
+}
+function edMsg(txt,cls){const m=$('#edMsg');if(!m)return;m.textContent=txt;m.className='ed-msg'+(cls?' '+cls:'');}
+function changed(painel){ED.dirty=JSON.stringify(S)!==ED.orig;edBotoes();redrawDyn();if(painel)renderPanel();
+  edMsg(ED.dirty?'Alterações não salvas.':DICA_ED);}
+function undo(){if(!ED.hist.length)return;S=JSON.parse(ED.hist.pop());if(st.sel&&!camOf(st.sel))st.sel=null;changed(true);}
+function newId(){let m=0;for(const c of S.cameras){const n=+String(c.id).replace(/\D/g,'');if(n>m)m=n;}return 'c'+String(m+1).padStart(3,'0');}
+function nextCh(code){const u=new Set(S.cameras.filter(c=>c.dvr===code).map(c=>c.ch));let i=1;while(u.has(i))i++;return i;}
+function setEdit(on){
+  st.edit=on; ROOT.classList.toggle('editando',on);
+  $('#edBar').hidden=!on; $('#btnEditar').style.display=on?'none':'';
+  if(on)edMsg(DICA_ED);
+  edBotoes(); renderAll();
+}
+function descartar(){S=JSON.parse(ED.orig);ED.hist=[];ED.dirty=false;if(st.sel&&!camOf(st.sel))st.sel=null;edBotoes();edMsg(DICA_ED);renderAll();}
+async function salvar(){
+  if(!ED.dirty||ED.salvando)return;
+  ED.salvando=true; edBotoes(); edMsg('Salvando…');
+  try{
+    const r=await fetch(`/topologia/${encodeURIComponent(SLUG)}/salvar`,{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRFToken':ED.csrf},
+      body:JSON.stringify({base:ED.base,dados:{dvrs:S.dvrs,cameras:S.cameras}})});
+    let j=null; try{j=await r.json();}catch(_){}
+    if(!j){edMsg('Sessão expirada ou token vencido: clique em Atualizar e salve de novo (nada foi perdido).','err');return;}
+    if(!j.ok){edMsg(j.msg||('Não foi salvo ('+j.error+').'),'err');return;}
+    ED.base=j.base; ED.orig=JSON.stringify(S); ED.hist=[]; ED.dirty=false;
+    edMsg('Salvo às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' ('+j.resumo+').','ok');
+    carregarEstado();
+  }catch(e){edMsg('Falha de rede ao salvar. Tente de novo.','err');}
+  finally{ED.salvando=false;edBotoes();}
+}
+if(PODE_EDITAR){
+  $('#btnEditar').onclick=()=>setEdit(true);
+  $('#btnSairEd').onclick=()=>{if(ED.dirty&&!confirm('Descartar as alterações não salvas?'))return;if(ED.dirty)descartar();setEdit(false);};
+  $('#btnDescartar').onclick=()=>{if(confirm('Descartar todas as alterações não salvas?'))descartar();};
+  $('#btnDesfazer').onclick=undo;
+  $('#btnSalvar').onclick=salvar;
+  window.addEventListener('beforeunload',ev=>{if(ED.dirty){ev.preventDefault();ev.returnValue='';}});
+  const pan=$('#panel');
+  pan.addEventListener('focusin',ev=>{const el=ev.target.closest('[data-k]');if(el)el.dataset.snap='';});
+  pan.addEventListener('input',ev=>{
+    const el=ev.target.closest('[data-k]'); if(!el||!st.edit)return;
+    const form=el.closest('[data-form]').dataset.form, k=el.dataset.k;
+    const obj=form==='cam'?camOf(st.sel):dvrOf(st.selDvr); if(!obj)return;
+    if(!el.dataset.snap){snapshot();el.dataset.snap='1';}
+    let v=el.value;
+    if(['ch','qtd','ang','fov','alc'].includes(k)){v=parseInt(v,10);if(isNaN(v))return;}
+    obj[k]=v;
+    const out=pan.querySelector(`[data-out="${k}"]`); if(out)out.textContent=v+(k==='alc'?'':'°');
+    changed(el.tagName==='SELECT');
+  });
+  pan.addEventListener('change',ev=>{const el=ev.target.closest('[data-k]');if(el&&el.tagName!=='SELECT'&&['ch','qtd','codigo'].includes(el.dataset.k))renderPanel();});
+}
+function renderAll(){renderMap();renderPanel();renderResumo();}
+
+/* ---------- tooltip ---------- */
+const tip=$('#tip');
+function showTip(html,ev){
+  tip.innerHTML=html;tip.hidden=false;
+  const r=$('#map').getBoundingClientRect();
+  let x=ev.clientX-r.left+14,y=ev.clientY-r.top+14;
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  if(x+w>r.width-8)x=ev.clientX-r.left-w-14; if(y+h>r.height-8)y=ev.clientY-r.top-h-14;
+  tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';
+}
+function camTip(c){
+  const d=dvrOf(c.dvr)||{};
+  return `<div class="code ${camFam(c)}" style="color:var(--c)">${esc(tagOf(c.dvr))}${c.tipo==='IP'?' CAM IP':''}</div>
+   <div class="row"><b>Canal ${c.ch}</b>, poste <b>${esc(c.poste)}</b></div>
+   <div class="row">${esc(d.rack)}, ${pistaCurta(c.pista)}</div>
+   <div class="row s-${stOf(c.dvr)}"><i class="dot"></i> ${esc(stTxt(c.dvr))}</div>${camSt(c)==='semsinal'?'<div class="row" style="color:var(--off);font-weight:700">Câmera sem sinal</div>':''}`;
+}
+function dvrTip(d){
+  const n=S.cameras.filter(c=>c.dvr===d.code).length;
+  return `<div class="code ${fam(d.code)}" style="color:var(--c)">${esc(dvrLabel(d))}</div><div class="row">${esc(d.rack)} · IP ${esc(d.ip)}</div><div class="row">${n} câmeras</div><div class="row s-${stOf(d.code)}"><i class="dot"></i> ${esc(stTxt(d.code))}</div>`;
+}
+
+/* ---------- pan / zoom ---------- */
+let drag=null; const pts=new Map(); let pinch=null;
+function toSvg(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+svg.addEventListener('pointerdown',ev=>{
+  pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),vb:{...vb}};drag=null;return;}
+  const g=ev.target.closest('.cam'), h=ev.target.closest('.rot');
+  if(st.edit&&h){const c=camOf(h.dataset.rot);if(c){drag={type:'rot',c,moved:false,snap:false};svg.setPointerCapture(ev.pointerId);}return;}
+  if(st.edit&&g){const c=camOf(g.dataset.cam);if(!c)return;const p=toSvg(ev);
+    if(st.sel!==c.id){st.sel=c.id;st.selDvr=null;renderAll();}
+    drag={type:'cam',c,ox:p.x-c.x,oy:p.y-c.y,sx:ev.clientX,sy:ev.clientY,moved:false,snap:false};svg.setPointerCapture(ev.pointerId);return;}
+  if(!g&&!ev.target.closest('.dvr')){drag={type:'pan',sx:ev.clientX,sy:ev.clientY,vb:{...vb},moved:false};svg.classList.add('panning');svg.setPointerCapture(ev.pointerId);}
+});
+svg.addEventListener('pointermove',ev=>{
+  if(pts.has(ev.pointerId))pts.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+  if(pinch&&pts.size===2){const [a,b]=[...pts.values()];const k=pinch.d/Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));zoomAt(pinch.vb,k,(a.x+b.x)/2,(a.y+b.y)/2);return;}
+  if(!drag){hover(ev);return;}
+  tip.hidden=true;
+  if(drag.type==='cam'){
+    if(!drag.moved&&Math.abs(ev.clientX-drag.sx)+Math.abs(ev.clientY-drag.sy)<=3)return;
+    if(!drag.snap){snapshot();drag.snap=true;}
+    const p=toSvg(ev);drag.c.x=Math.round(p.x-drag.ox);drag.c.y=Math.round(p.y-drag.oy);drag.moved=true;redrawDyn();return;}
+  if(drag.type==='rot'){
+    if(!drag.snap){snapshot();drag.snap=true;}
+    const p=toSvg(ev);drag.c.ang=(Math.round(Math.atan2(p.y-drag.c.y,p.x-drag.c.x)/D)+360)%360;drag.moved=true;redrawDyn();
+    const o=$('#panel [data-out="ang"]'),i=$('#panel [data-k="ang"]');if(o)o.textContent=drag.c.ang+'°';if(i)i.value=drag.c.ang;return;}
+  const r=svg.getBoundingClientRect(),k=Math.max(vb.w/r.width,vb.h/r.height);
+  const dx=ev.clientX-drag.sx,dy=ev.clientY-drag.sy; if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;
+  vb.x=drag.vb.x-dx*k;vb.y=drag.vb.y-dy*k;setVB();
+});
+function endPtr(ev){
+  pts.delete(ev.pointerId); if(pts.size<2)pinch=null;
+  svg.classList.remove('panning');
+  if(!drag)return;
+  const d=drag;drag=null;
+  if(d.type==='cam'||d.type==='rot'){if(d.moved)changed(false);return;}
+  if(!d.moved&&(st.sel||st.selDvr)){st.sel=null;st.selDvr=null;renderAll();}
+}
+svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',endPtr);
+svg.addEventListener('pointerleave',()=>{tip.hidden=true;if(st.hoverDvr){st.hoverDvr=null;redrawDyn();}});
+function hover(ev){
+  const g=ev.target.closest('.cam'),dv=ev.target.closest('.dvr');
+  const hd=dv?dv.dataset.dvr:null;
+  if(hd!==st.hoverDvr){st.hoverDvr=hd;redrawDyn();}
+  if(g){const c=camOf(g.dataset.cam);if(c)showTip(camTip(c),ev);}
+  else if(dv){showTip(dvrTip(dvrOf(dv.dataset.dvr)),ev);}
+  else tip.hidden=true;
+}
+svg.addEventListener('click',ev=>{
+  const g=ev.target.closest('.cam'),dv=ev.target.closest('.dvr');
+  if(g){st.sel=g.dataset.cam;st.selDvr=null;renderAll();}
+  else if(dv){st.selDvr=dv.dataset.dvr;st.sel=null;st.hoverDvr=null;renderAll();}
+});
+svg.addEventListener('dblclick',ev=>{
+  const g=ev.target.closest('.cam'); if(!g)return;
+  const c=camOf(g.dataset.cam); if(c&&liveOk(c))abrirLive(c);
+});
+svg.addEventListener('keydown',ev=>{
+  const g=ev.target.closest('.cam'),dv=ev.target.closest('.dvr');
+  if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();if(g){st.sel=g.dataset.cam;st.selDvr=null;}else if(dv){st.selDvr=dv.dataset.dvr;st.sel=null;}renderAll();}
+});
+function zoomAt(base,k,cx,cy){
+  const r=svg.getBoundingClientRect();
+  const nw=Math.min(4000,Math.max(120,base.w*k));const kk=nw/base.w;
+  const fx=(cx-r.left)/r.width,fy=(cy-r.top)/r.height;
+  vb={x:base.x+(base.w-base.w*kk)*fx,y:base.y+(base.h-base.h*kk)*fy,w:base.w*kk,h:base.h*kk};setVB();
+}
+svg.addEventListener('wheel',ev=>{ev.preventDefault();zoomAt({...vb},ev.deltaY>0?1.15:1/1.15,ev.clientX,ev.clientY);},{passive:false});
+$('#zin').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt({...vb},1/1.4,r.left+r.width/2,r.top+r.height/2);};
+$('#zout').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt({...vb},1.4,r.left+r.width/2,r.top+r.height/2);};
+$('#zfit').onclick=()=>{vb={...VB_FIT};setVB();};
+function focusOn(x,y){const w=Math.min(vb.w,520),h=vb.h*(w/vb.w);vb={x:x-w/2,y:y-h/2,w,h};setVB();}
+function fitTo(list){const xs=list.map(c=>c.x),ys=list.map(c=>c.y);const x0=Math.min(...xs)-70,x1=Math.max(...xs)+70,y0=Math.min(...ys,250)-60,y1=Math.max(...ys,350)+60;const r=svg.getBoundingClientRect();let w=Math.max(260,x1-x0),h=Math.max(y1-y0,w*r.height/r.width);w=Math.max(w,h*r.width/r.height);vb={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};setVB();}
+
+/* ---------- eventos do painel ---------- */
+$('#panel').addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b)return;
+  if(b.dataset.live){const c=camOf(b.dataset.live);if(c)abrirLive(c);return;}
+  if(b.dataset.print!==undefined){abrirPrint(b.dataset.code,+b.dataset.print,b.dataset.ch?+b.dataset.ch:null);return;}
+  if(b.dataset.pref){st.pref=st.pref===b.dataset.pref?'all':b.dataset.pref;st.sel=null;st.selDvr=null;renderAll();return;}
+  if(b.dataset.letter){st.letter=st.letter===b.dataset.letter?null:b.dataset.letter;st.sel=null;st.selDvr=null;renderAll();return;}
+  if(b.dataset.cam){st.sel=b.dataset.cam;st.selDvr=null;const c=camOf(st.sel);focusOn(c.x,c.y);renderAll();return;}
+  if(b.dataset.dvr){st.selDvr=b.dataset.dvr;st.sel=null;const l=S.cameras.filter(c=>c.dvr===st.selDvr);if(l.length)fitTo(l.concat([dvrOf(st.selDvr)]));renderAll();return;}
+  const a=b.dataset.act, c=st.sel&&camOf(st.sel);
+  if(a==='home'){st.selDvr=null;st.sel=null;}
+  else if(a==='clear'){st.q='';st.pref='all';st.letter=null;$('#q').value='';}
+  else if(a==='todvr'&&c){st.selDvr=c.dvr;st.sel=null;}
+  else if(a==='verprint'&&c){abrirPrint(c.dvr,0,c.ch);return;}
+  else if(st.edit&&a==='del'&&c){if(!confirm(`Excluir ${tagOf(c.dvr)} CH ${c.ch} do croqui?`))return;snapshot();S.cameras=S.cameras.filter(o=>o!==c);st.selDvr=c.dvr;st.sel=null;changed(true);return;}
+  else if(st.edit&&a==='dup'&&c){snapshot();const n={...c,id:newId(),ch:nextCh(c.dvr),x:c.x+16,status:'a confirmar'};S.cameras.push(n);st.sel=n.id;changed(true);return;}
+  else if(st.edit&&a==='add'&&st.selDvr){const d=dvrOf(st.selDvr);snapshot();const p1=d.pista==='P1';
+    const n={dvr:d.code,ch:nextCh(d.code),poste:'',pista:d.pista,x:d.x,y:p1?Y.p1Cam:Y.p2Cam,ang:p1?90:270,fov:60,alc:36,tipo:'Analógica',ip:'',status:'a confirmar',obs:'',id:newId()};
+    S.cameras.push(n);st.sel=n.id;st.selDvr=null;focusOn(n.x,n.y);changed(true);return;}
+  renderAll();
+});
+
+/* ---------- topo ---------- */
+let qT;
+$('#q').addEventListener('input',ev=>{clearTimeout(qT);qT=setTimeout(()=>{st.q=ev.target.value.trim();st.sel=null;st.selDvr=null;renderAll();},120);});
+$('#q').addEventListener('keydown',ev=>{if(ev.key==='Enter'){clearTimeout(qT);st.q=ev.target.value.trim();const r=S.cameras.filter(camMatch);if(r.length===1){st.sel=r[0].id;focusOn(r[0].x,r[0].y);}else if(r.length)fitTo(r);renderAll();}});
+document.addEventListener('keydown',ev=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if(ev.key==='Escape'){
+    if(!$d('#mLive').hidden){fecharLive();return;}
+    if(!$d('#mPrint').hidden){$d('#mPrint').hidden=true;return;}
+    if(st.edit&&typing){document.activeElement.blur();return;}
+    st.sel=null;st.selDvr=null;renderAll();
+  }
+  else if(ev.key==='/'&&!typing){ev.preventDefault();$('#q').focus();}
+  else if(st.edit&&!typing&&(ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();undo();}
+});
+$('#cov').onchange=e=>{st.cov=e.target.checked;renderMap();};
+$('#cab').onchange=e=>{st.cab=e.target.checked;renderMap();};
+$('#btnAtualizar').onclick=()=>carregarEstado();
+
+/* ---------- estado do Hermes ---------- */
+let carregando=false;
+async function carregarEstado(){
+  if(carregando)return; carregando=true;
+  try{
+    const r=await fetch(`/topologia/${encodeURIComponent(SLUG)}/estado`,{headers:{'Accept':'application/json'},credentials:'same-origin'});
+    const j=await r.json();
+    if(j.ok){E=j.dvrs||{};if(j.csrf)ED.csrf=j.csrf;estadoEm=new Date();
+      if(drag&&drag.type!=='pan')return;       /* nao redesenha no meio de um arraste */
+      renderMap();if(!st.edit)renderPanel();renderResumo();}
+  }catch(e){ $('#resumo').textContent='Falha ao carregar o status (sessão expirada?)'; }
+  finally{carregando=false;}
+}
+
+/* ---------- ao vivo (usa /stream/start|ping|stop do painel) ---------- */
+const L={cam:null,sid:null,hls:null,ping:null,ctrl:null,qual:'sub'};   // sub = padrao
+const ICO_Q='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M7 15V9l2.5 3L12 9v6M15 9v6h2.5"/></svg>';
+function pintarQual(){const b=$d('#liveQual');b.innerHTML=ICO_Q+(L.qual==='main'?'Main':'Sub');b.classList.toggle('is-main',L.qual==='main');
+  b.title=L.qual==='main'?'Mainstream (1280x720). Clique para voltar ao substream':'Substream (854x480). Clique para mainstream';}
+pintarQual();
+const liveVid=$d('#liveVid'), liveMsg=$d('#liveMsg');
+function liveCams(){return L.cam?S.cameras.filter(c=>c.dvr===L.cam.dvr).sort((a,b)=>a.ch-b.ch):[];}
+async function pararLive(){
+  if(L.ctrl){L.ctrl.abort();L.ctrl=null;}
+  if(L.ping){clearInterval(L.ping);L.ping=null;}
+  if(L.hls){try{L.hls.destroy();}catch(_){} L.hls=null;}
+  try{liveVid.pause();liveVid.removeAttribute('src');liveVid.load();}catch(_){}
+  const sid=L.sid; L.sid=null;
+  if(sid){try{await fetch('/stream/stop/'+sid,{method:'POST',credentials:'same-origin'});}catch(_){}}
+}
+async function abrirLive(c){
+  await pararLive();
+  L.cam=c;
+  const e=E[c.dvr]||{}, d=dvrOf(c.dvr)||{};
+  $d('#mLive').hidden=false;
+  $d('#mLiveT').textContent=`${tagOf(c.dvr)} · CH ${c.ch} · poste ${c.poste} · ${pistaCurta(c.pista)}`;
+  $d('#liveFoot').innerHTML=`<span>${esc(e.codigo||'')} · ${esc(d.ip||'')}</span><span>${L.qual==='main'?'Mainstream':'Substream'}</span><span id="liveSt">Conectando…</span>`;
+  const cs=liveCams(), i=cs.indexOf(c);
+  $d('#liveAnt').disabled=i<=0; $d('#liveProx').disabled=i<0||i>=cs.length-1;
+  liveMsg.textContent=L.qual==='main'?'Iniciando mainstream…':'Iniciando substream…'; liveMsg.hidden=false;
+  if(!liveOk(c)){liveMsg.textContent=liveMotivo(c)||'Indisponível';return;}
+  const ctrl=new AbortController(); L.ctrl=ctrl;
+  let r=null;
+  try{
+    for(let t=0;t<6;t++){
+      r=await fetch(`/stream/start/${e.dvr_id}?canal=${c.ch}${L.qual==='main'?'&stream=main':''}`,{method:'POST',credentials:'same-origin',signal:ctrl.signal}).then(x=>x.json());
+      if(r.ok||!['limite_conexoes','iniciando'].includes(r.error))break;
+      liveMsg.textContent=r.error==='iniciando'?'Canal subindo em outra sessão, aguardando…':'Limite de streams simultâneos, tentando de novo…';
+      await new Promise(ok=>setTimeout(ok,1500));
+      if(L.ctrl!==ctrl)return;
+    }
+  }catch(err){ if(err.name!=='AbortError')liveMsg.textContent='Erro ao iniciar o stream.'; return; }
+  if(L.ctrl!==ctrl){ if(r&&r.sid)fetch('/stream/stop/'+r.sid,{method:'POST'}).catch(()=>{}); return; }
+  L.ctrl=null;
+  if(!r||!r.ok||!r.sid){
+    const msgs={stream_desabilitado:'Stream desabilitado em Configurações.',limite_conexoes:'Limite de streams simultâneos atingido. Feche outra transmissão e tente de novo.',
+      limite_sessoes:'Limite de clientes neste canal.',stream_indisponivel:'O DVR não respondeu no RTSP.',ffmpeg_nao_encontrado:'ffmpeg não encontrado no servidor.',dvr_nao_encontrado:'DVR não encontrado ou inativo.'};
+    liveMsg.textContent=msgs[r&&r.error]||('Indisponível ('+(r&&r.error||'erro')+')');
+    $d('#liveSt').textContent='Falhou';
+    return;
+  }
+  L.sid=r.sid;
+  if(window.Hls&&Hls.isSupported()){
+    L.hls=new Hls({lowLatencyMode:true,backBufferLength:0,maxBufferLength:4});
+    L.hls.loadSource(r.playlist); L.hls.attachMedia(liveVid);
+    L.hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal){liveMsg.hidden=false;liveMsg.textContent='Transmissão interrompida.';}});
+  } else if(liveVid.canPlayType('application/vnd.apple.mpegurl')){ liveVid.src=r.playlist; }
+  else { liveMsg.textContent='Navegador sem suporte a HLS (hls.js não carregou).'; return; }
+  const sidAtual=L.sid;
+  const tocando=()=>{if(L.sid!==sidAtual)return;liveMsg.hidden=true;const s=$d('#liveSt');if(s&&s.textContent==='Conectando…')s.textContent='Ao vivo';};
+  liveVid.addEventListener('playing',tocando,{once:true});
+  liveVid.addEventListener('loadeddata',tocando,{once:true});
+  liveVid.play().catch(()=>{});
+  L.ping=setInterval(()=>{
+    if(!L.sid)return;
+    fetch('/stream/ping/'+L.sid,{method:'POST',credentials:'same-origin'}).then(x=>x.json()).then(d=>{
+      const s=$d('#liveSt');
+      if(!d.ok){clearInterval(L.ping);L.ping=null;liveMsg.hidden=false;liveMsg.textContent='Sessão encerrada pelo servidor (tempo máximo). Abra de novo.';if(s)s.textContent='Encerrado';}
+      else if(s){s.textContent=`Ao vivo · ${Math.floor(d.restante/60)}:${String(d.restante%60).padStart(2,'0')} restantes${d.clientes>1?` · ${d.clientes} assistindo`:''}`;}
+    }).catch(()=>{});
+  },10000);
+}
+function fecharLive(){ $d('#mLive').hidden=true; pararLive(); L.cam=null; L.qual='sub'; pintarQual(); }
+$d('#liveQual').onclick=()=>{L.qual=L.qual==='main'?'sub':'main';pintarQual();if(L.cam)abrirLive(L.cam);};
+$d('#liveAnt').onclick=()=>{const cs=liveCams(),i=cs.indexOf(L.cam);if(i>0)abrirLive(cs[i-1]);};
+$d('#liveProx').onclick=()=>{const cs=liveCams(),i=cs.indexOf(L.cam);if(i>=0&&i<cs.length-1)abrirLive(cs[i+1]);};
+window.addEventListener('pagehide',()=>{if(L.sid&&navigator.sendBeacon)navigator.sendBeacon('/stream/stop/'+L.sid);});
+
+/* ---------- prints (mosaico do DVR, com o canal destacado) ---------- */
+const P={code:null,idx:0,ch:null};
+const prImg=$d('#prImg'), prHl=$d('#prHl');
+function abrirPrint(code,idx,ch){
+  const ps=(E[code]&&E[code].prints)||[]; if(!ps.length)return;
+  P.code=code;P.idx=Math.min(idx,ps.length-1);P.ch=ch;
+  $d('#mPrint').hidden=false;
+  $d('#prDest').parentElement.style.display=ch?'flex':'none';
+  $d('#prTabs').innerHTML=ps.map((p,i)=>`<button data-i="${i}" class="${i===P.idx?'on':''}">${p.categoria==='imagem_noturna'?'Noturna':'Print'} ${esc(fmtData(p.criado_em).slice(0,10))}</button>`).join('');
+  mostrarPrint();
+}
+function mostrarPrint(){
+  const ps=E[P.code].prints, p=ps[P.idx];
+  $d('#mPrintT').textContent=`${tagOf(P.code)}${P.ch?` · CH ${P.ch}`:''} · ${p.categoria==='imagem_noturna'?'Imagem noturna':'Print'} de ${fmtData(p.criado_em)}`;
+  $d('#prOrig').href=p.url; $d('#prInfo').textContent='';
+  prHl.hidden=true; $d('#prMsg').textContent='Carregando…';
+  prImg.onload=()=>{$d('#prMsg').textContent='';destacar();};
+  prImg.onerror=()=>{$d('#prMsg').textContent='Arquivo do print não encontrado no disco.';};
+  prImg.src=p.url;
+  ROOT.ownerDocument.querySelectorAll('#prTabs button').forEach(b=>b.classList.toggle('on',+b.dataset.i===P.idx));
+}
+/* grade igual ao mosaico_comum.obter_grade_mosaico: cols=ceil(sqrt(n)), rows=ceil(n/cols),
+   ordem por linha. Celula 16:9 (640x360); se nao couber, divide a altura (formato antigo 4:3). */
+function destacar(){
+  const e=E[P.code]||{};
+  if(!P.ch||!$d('#prDest').checked||!prImg.naturalWidth){prHl.hidden=true;return;}
+  const n=Math.max(e.canais||0,P.ch), cols=Math.ceil(Math.sqrt(n)), rows=Math.ceil(n/cols);
+  const W=prImg.naturalWidth, H=prImg.naturalHeight;
+  const cw=W/cols; let chh=cw*9/16; if(chh*rows>H+2)chh=H/rows;
+  const i=P.ch-1, cx=(i%cols)*cw, cy=Math.floor(i/cols)*chh;
+  const k=prImg.clientWidth/W;
+  Object.assign(prHl.style,{left:cx*k+'px',top:cy*k+'px',width:cw*k+'px',height:chh*k+'px'});
+  prHl.hidden=false;
+  $d('#prInfo').textContent=`Grade ${cols}x${rows} · posição do CH ${P.ch} estimada`;
+}
+$d('#prDest').onchange=destacar;
+window.addEventListener('resize',()=>{if(!$d('#mPrint').hidden)destacar();});
+$d('#prTabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;P.idx=+b.dataset.i;mostrarPrint();});
+
+/* ---------- fechar modais ---------- */
+document.querySelectorAll('[data-fechar]').forEach(b=>b.onclick=()=>{const id=b.dataset.fechar;if(id==='mLive')fecharLive();else $d('#'+id).hidden=true;});
+['mLive','mPrint'].forEach(id=>$d('#'+id).addEventListener('click',ev=>{if(ev.target.id===id){if(id==='mLive')fecharLive();else ev.target.hidden=true;}}));
+
+/* ---------- init ---------- */
+setVB();renderAll();carregarEstado();
+setInterval(()=>{if(!document.hidden)carregarEstado();},60000);
+})();
+</script>
+{% endraw %}
+{% endblock %}

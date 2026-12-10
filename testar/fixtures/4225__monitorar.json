@@ -1,0 +1,68 @@
+{
+ "codigo": "4225",
+ "funcao": "monitorar",
+ "agora": "2026-10-29T09:02:46.525506",
+ "dvr_raw": {
+  "codigo_original": "4225",
+  "ip": "10.99.7.230",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DS-7208HGHI-K1/CVBS",
+  "canais": 8,
+  "tipo_stream": "hikvision",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-23 15:57:17",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "hikvision",
+  "modelo_detectado": "DS-7208HGHI-K1/CVBS",
+  "canais_detectados": 8,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 4225",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "PING ALTO"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [],
+ "pings": [
+  {
+   "addr": [
+    "10.99.7.230",
+    8080
+   ],
+   "ok": false,
+   "erro": "ConnectionRefusedError",
+   "msg": "[WinError 10061] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente",
+   "dur": 2.084
+  },
+  {
+   "addr": [
+    "10.99.7.230",
+    80
+   ],
+   "ok": false,
+   "erro": "ConnectionRefusedError",
+   "msg": "[WinError 10061] Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente",
+   "dur": 2.089
+  },
+  {
+   "addr": [
+    "10.99.7.230",
+    554
+   ],
+   "ok": true,
+   "dur": 0.011
+  }
+ ],
+ "saida_gravada": "",
+ "retorno": "{'codigo': '4225', 'ip': '10.99.7.230', 'tipo': 'hikvision', 'modelo': 'DS-7208HGHI-K1/CVBS', 'status_anterior': 'PING ALTO', 'senha_ok': None, 'detalhe_hd': 'porta 8080 inacessivel, RTSP 554 ok', 'detalhe_datetime': None, 'verificado_em': '2026-10-29 09:02:46', 'status': 'PING ALTO'}"
+}

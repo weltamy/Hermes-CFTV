@@ -1,0 +1,316 @@
+{% extends "mobile/base_m.html" %}
+{% block title %}Hermes · DVR{% endblock %}
+{% block css %}
+.main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.st-card{padding:16px;border-radius:16px;border:1px solid;display:flex;flex-direction:column;gap:6px}
+.st-big{font-family:var(--display);font-weight:700;font-size:28px;color:#fff;letter-spacing:-.02em}
+.player{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#05080d;border:1px solid var(--border);
+        display:flex;align-items:center;justify-content:center}
+.player video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.player .ov{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text2);text-align:center;padding:0 20px}
+.player .tag{position:absolute;top:10px;left:10px;z-index:3;padding:3px 8px;border-radius:6px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;display:none}
+.canais{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.canal{min-height:44px;border-radius:8px;border:1px solid var(--border2);background:var(--bg);color:var(--text-soft);font-family:var(--mono);font-size:12px;cursor:pointer}
+.canal[aria-pressed="true"]{border:2px solid var(--cyan);color:#fff}
+.linhas{list-style:none;margin:0;padding:0}
+.linhas li{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--border)}
+.linhas .nome{flex:1;display:flex;flex-direction:column}
+.dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dl div{padding:10px 14px;border-top:1px solid var(--border);min-width:0}
+.dl div:nth-child(odd){border-right:1px solid var(--border)}
+.dl dt{font-size:12px;color:var(--text2)}
+.dl dd{margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tool{min-height:72px;padding:10px 8px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);
+      display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;cursor:pointer}
+.tool b{font-size:13px}.tool small{font-size:11px;color:var(--text2)}
+.tool.perigo{color:#f87171;border-color:rgba(248,113,113,.4)}
+.tool:disabled{opacity:.55}
+.saida{margin:0;padding:12px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:12px;
+       color:var(--text-soft);background:#05080d;border-radius:0 0 16px 16px;border-top:1px solid var(--border)}
+.leitura{margin:0 14px 14px;padding:12px;border-radius:12px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.2);color:#cffafe;font-size:13px}
+.rodape{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(120,170,255,.12)}
+{% endblock %}
+
+{% block topo %}
+<header class="top bar" style="display:flex;align-items:center;gap:6px;padding-left:6px">
+  <a href="{{ url_for('mobile.painel') }}" class="icon-btn" style="border:0;background:none;color:#fff" aria-label="Voltar ao painel">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  </a>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2">
+    <span class="mono" id="t-cod" style="font-weight:500;font-size:17px;color:#fff">—</span>
+    <span id="t-local" style="font-size:12px;color:var(--nav-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+  </div>
+  <span id="t-pill" style="display:none;align-items:center;gap:6px;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid"></span>
+  <img class="logo" src="{{ static_v('img/hermes-mark-sm.png') }}" alt="Hermes" style="width:38px;height:auto;margin-left:4px">
+</header>
+{% endblock %}
+
+{% block conteudo %}
+<section class="st-card" id="st-card" style="border-color:var(--border)">
+  <div style="display:flex;align-items:center;gap:8px">
+    <span class="dot" id="st-dot"></span>
+    <span id="st-rot" style="font-size:13px;font-weight:700;letter-spacing:.04em"></span>
+    <span style="flex:1"></span>
+    <span class="mono" id="st-desde" style="font-size:12px;color:var(--text-soft)"></span>
+  </div>
+  <div class="st-big" id="st-big">Carregando…</div>
+  <div id="st-sub" style="font-size:13px;color:var(--text-soft)"></div>
+</section>
+
+{% if stream_habilitado %}
+<section id="sec-vivo" style="display:none;flex-direction:column;gap:10px" aria-label="Visualização ao vivo">
+  <div class="player" id="player">
+    <video id="video" muted playsinline webkit-playsinline></video>
+    <span class="tag" id="vivo-tag">AO VIVO</span>
+    <div class="ov" id="vivo-ov">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#30363d" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5-3v10l-5-3z"/><rect x="2" y="6" width="13" height="12" rx="2"/></svg>
+      <span id="vivo-msg">Toque em um canal para ver ao vivo</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn" id="btn-fs" style="flex:1" disabled>Tela cheia</button>
+    <button class="btn" id="btn-parar" style="flex:1" disabled>Parar vídeo</button>
+  </div>
+  <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 class="h2">Canais</h2><span id="cam-resumo" style="font-size:13px;font-weight:600"></span>
+    </div>
+    <div class="canais" id="canais"></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="card" style="overflow:hidden">
+  <div style="display:flex;align-items:center;gap:10px;padding:14px 14px 10px">
+    <h2 class="h2" style="flex:1">Diagnóstico de conexão</h2>
+    <button class="btn btn-outline-cyan" id="btn-diag">Rodar testes</button>
+  </div>
+  <ul class="linhas" id="diag-lista"><li class="muted" style="font-size:13px">Testa gateway, ping e portas do DVR a partir do servidor.</li></ul>
+  <div class="leitura" id="diag-leitura" style="display:none"></div>
+</section>
+
+<section class="card" style="overflow:hidden">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 14px">
+    <div style="flex:1;display:flex;flex-direction:column">
+      <span class="muted" style="font-size:12px">Endereço</span>
+      <span class="mono" id="i-ip" style="font-size:15px;color:#fff">—</span>
+    </div>
+    <button class="btn" id="btn-copiar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Copiar
+    </button>
+  </div>
+  <dl class="dl">
+    <div><dt>Marca</dt><dd id="i-marca">—</dd></div>
+    <div><dt>Modelo</dt><dd id="i-modelo">—</dd></div>
+    <div><dt>Cliente</dt><dd id="i-cliente">—</dd></div>
+    <div><dt>Zona · Bairro</dt><dd id="i-zona">—</dd></div>
+  </dl>
+</section>
+
+<section class="card" style="overflow:hidden">
+  <h2 class="h2" style="padding:14px 14px 6px">Saúde do equipamento</h2>
+  <ul class="linhas" id="saude"></ul>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:8px">
+  <h2 class="h2" style="padding:0 4px">Ferramentas de suporte</h2>
+  <div class="tools">
+    {% if pode_reiniciar %}<button class="tool" data-acao="ajustar_datahora"><b>Sincronizar hora</b><small>data/hora do DVR</small></button>{% endif %}
+    <button class="tool" data-acao="testar"><b>Testar DVR</b><small>teste completo</small></button>
+    {% if pode_print and stream_habilitado %}<button class="tool" data-acao="print"><b>Capturar imagens</b><small>mosaico no histórico</small></button>{% endif %}
+    <button class="tool" data-acao="copiar"><b>Copiar IP</b><small id="tool-ip">—</small></button>
+    {% if pode_reiniciar %}<button class="tool perigo" data-acao="reiniciar"><b>Reiniciar DVR</b><small>pede confirmação</small></button>{% endif %}
+  </div>
+</section>
+
+<section class="card" id="sec-saida" style="display:none">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 14px">
+    <h2 class="h2" style="flex:1" id="saida-tit">Resultado</h2>
+    <button class="btn" id="btn-saida-fechar" style="min-height:36px">Fechar</button>
+  </div>
+  <pre class="saida" id="saida"></pre>
+</section>
+{% endblock %}
+
+{% block nav %}
+<footer class="rodape bar">
+  <button class="btn btn-cyan" id="btn-verificar" style="flex:1;min-height:50px;font-size:15px;border-radius:14px">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+    <span id="verificar-lbl">Verificar agora</span>
+  </button>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+{% if stream_habilitado %}<script src="{{ static_v('js/hls-1.7.4.min.js') }}"></script>{% endif %}
+<script>
+const DVR_ID={{ dvr_id }};
+const STREAM_ON={{ "true" if stream_habilitado else "false" }};
+let dvr=null, diagAuto=false;
+
+function okTxt(s){return !s||s==="ok"||s.startsWith("ok");}
+function pintar(){
+  const d=dvr,g=grupo(d),cor=COR[g];
+  document.title="Hermes · "+d.codigo;
+  document.getElementById("t-cod").textContent=d.codigo;
+  document.getElementById("t-local").textContent=d.nome_local||d.bairro||"";
+  const pill=document.getElementById("t-pill");
+  pill.style.display="inline-flex";pill.style.color=cor;pill.style.borderColor=cor+"55";pill.style.background=cor+"1f";
+  pill.innerHTML=`<span class="dot" style="background:${cor}"></span>${esc(rotulo(d))}`;
+
+  const card=document.getElementById("st-card");
+  card.style.borderColor=cor+"48";card.style.background=cor+"14";
+  document.getElementById("st-dot").style.background=cor;
+  const rot=document.getElementById("st-rot");rot.textContent=rotulo(d);rot.style.color=cor;
+  const ds=d.offline_desde||d.hd_erro_desde;
+  const fora=(g==="offline"||g==="ping"||g==="desconf");
+  document.getElementById("st-desde").textContent=(fora||g==="hd")&&ds?"desde "+ds.substring(8,10)+"/"+ds.substring(5,7)+" "+hhmm(ds):"";
+  document.getElementById("st-big").textContent=fora&&d.offline_desde?duracao(d.offline_desde):(g==="hd"&&d.hd_erro_desde?"Erro há "+duracao(d.hd_erro_desde):(g==="ok"?"Online":infoLinha(d)));
+  document.getElementById("st-sub").textContent=(fora?infoLinha(d)+" · ":"")+(d.verificado_em?"Última verificação "+hhmm(d.verificado_em):"Ainda não verificado");
+
+  const ipTxt=d.ip+":8080";
+  document.getElementById("i-ip").innerHTML=esc(d.ip)+'<span class="muted">:8080</span>';
+  document.getElementById("tool-ip").textContent=ipTxt;
+  document.getElementById("i-marca").textContent=d.marca||"—";
+  document.getElementById("i-modelo").textContent=d.modelo||"—";
+  document.getElementById("i-cliente").textContent=d.cliente||"—";
+  document.getElementById("i-zona").textContent=[d.zona,d.bairro].filter(Boolean).join(" · ")||"—";
+
+  const acess=!fora&&d.status;
+  const linhas=[
+    ["HD",acess?(d.detalhe_hd||"—"):"sem leitura",acess?okTxt(d.detalhe_hd):null],
+    ["Data/Hora",acess?(d.detalhe_dt||"—"):"sem leitura",acess?okTxt(d.detalhe_dt):null],
+    ["Gravação",acess?(d.detalhe_grav||"—"):"sem leitura",acess?okTxt(d.detalhe_grav):null],
+    ["Câmeras",d.cameras_sem_sinal>0?d.cameras_sem_sinal+" sem sinal de "+d.canais:d.canais+" canais",d.cameras_sem_sinal>0?false:(acess?true:null)]
+  ];
+  document.getElementById("saude").innerHTML=linhas.map(l=>{
+    const c=l[2]===null?"#8b949e":(l[2]?"#4ade80":"#f87171");
+    return`<li><span class="dot" style="background:${c}"></span><span class="nome" style="font-size:14px">${l[0]}</span><span style="font-size:13px;color:var(--text-soft);text-align:right;max-width:60%">${esc(l[1])}</span></li>`;
+  }).join("");
+
+  if(STREAM_ON){
+    const sec=document.getElementById("sec-vivo");
+    sec.style.display=acess?"flex":"none";
+    if(acess&&!document.getElementById("canais").children.length){
+      document.getElementById("canais").innerHTML=Array.from({length:d.canais},(_,i)=>
+        `<button class="canal" data-canal="${i+1}" aria-pressed="false" aria-label="Canal ${i+1}">${String(i+1).padStart(2,"0")}</button>`).join("");
+    }
+    const cr=document.getElementById("cam-resumo");
+    cr.textContent=d.cameras_sem_sinal>0?(d.canais-d.cameras_sem_sinal)+"/"+d.canais+" com sinal":d.canais+" canais";
+    cr.style.color=d.cameras_sem_sinal>0?"#f87171":"var(--text2)";
+  }
+  if(fora&&!diagAuto){diagAuto=true;rodarDiag();}
+}
+async function carregar(){
+  const r=await apiFetch("/m/api/dvr/"+DVR_ID);
+  if(!r.ok){document.getElementById("st-big").textContent=r.error==="DVR nao encontrado"?"DVR não encontrado":"Falha ao carregar";return;}
+  dvr=r.dvr;pintar();
+}
+
+/* ── diagnostico ── */
+async function rodarDiag(){
+  const b=document.getElementById("btn-diag");b.disabled=true;b.textContent="Testando…";
+  document.getElementById("diag-lista").innerHTML=["Gateway da unidade","Ping no DVR","Porta HTTP","Porta RTSP"].map(n=>
+    `<li><span class="dot" style="background:#8b949e"></span><span class="nome" style="font-size:14px">${n}</span><span class="muted" style="font-size:13px">testando…</span></li>`).join("");
+  const r=await apiFetch("/m/api/dvr/"+DVR_ID+"/diagnostico",{method:"POST"});
+  b.disabled=false;b.textContent="Testar de novo";
+  if(!r.ok){document.getElementById("diag-lista").innerHTML=`<li style="color:#f87171;font-size:13px">Falha no diagnóstico: ${esc(r.error)}</li>`;return;}
+  document.getElementById("diag-lista").innerHTML=r.testes.map(t=>{const c=t.ok?"#4ade80":"#f87171";
+    return`<li><span class="dot" style="background:${c}"></span><span class="nome"><span style="font-size:14px">${esc(t.nome)}</span><span class="mono muted" style="font-size:12px">${esc(t.alvo)}</span></span><span style="font-size:13px;font-weight:600;color:${c}">${esc(t.res)}</span></li>`;}).join("");
+  const l=document.getElementById("diag-leitura");l.style.display="block";
+  l.innerHTML='<strong style="color:var(--cyan)">Leitura do Hermes:</strong> '+esc(r.leitura);
+}
+document.getElementById("btn-diag").addEventListener("click",rodarDiag);
+
+/* ── verificar agora ── */
+document.getElementById("btn-verificar").addEventListener("click",async e=>{
+  const b=e.currentTarget,lbl=document.getElementById("verificar-lbl");
+  b.disabled=true;lbl.textContent="Verificando…";
+  const r=await apiFetch("/api/dashboard/check/"+DVR_ID,{method:"POST"});
+  b.disabled=false;lbl.textContent="Verificar agora";
+  if(r.ok){toast("Verificado: "+r.status);diagAuto=true;await carregar();}
+  else toast("Falha na verificação: "+(r.error||""));
+});
+
+/* ── ferramentas ── */
+function mostrarSaida(tit,txt){
+  document.getElementById("saida-tit").textContent=tit;
+  document.getElementById("saida").textContent=txt||"(sem saída)";
+  const s=document.getElementById("sec-saida");s.style.display="block";s.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("btn-saida-fechar").addEventListener("click",()=>document.getElementById("sec-saida").style.display="none");
+async function copiarIp(){if(!dvr)return;const ok=await copiarTexto(dvr.ip+":8080");toast(ok?"IP copiado: "+dvr.ip+":8080":"Não foi possível copiar. IP: "+dvr.ip+":8080");}
+document.getElementById("btn-copiar").addEventListener("click",copiarIp);
+const TITULOS={ajustar_datahora:"Sincronizar hora",testar:"Testar DVR",reiniciar:"Reiniciar DVR"};
+document.querySelectorAll(".tool").forEach(t=>t.addEventListener("click",async()=>{
+  const a=t.dataset.acao;
+  if(a==="copiar"){copiarIp();return;}
+  if(a==="reiniciar"&&!confirm("Reiniciar o DVR "+(dvr?dvr.codigo:"")+"? A gravação para durante o reboot."))return;
+  const sm=t.querySelector("small"),old=sm.textContent;t.disabled=true;sm.textContent="executando…";
+  if(a==="print"){
+    await pararVideo();
+    const r=await apiFetch("/stream/print/"+DVR_ID,{method:"POST"});
+    const n=(r.salvos||[]).length,tot=r.total_canais||(dvr?dvr.canais:0);
+    toast(r.ok?(n>=tot?"Mosaico salvo no histórico ("+n+" canais).":"Mosaico salvo com "+n+"/"+tot+" canais."):
+      (r.error==="sem_permissao"?"Sem permissão para capturar.":"Falha ao capturar imagens."));
+  }else{
+    const r=await apiFetch("/api/dashboard/action/"+DVR_ID+"/"+a,{method:"POST"});
+    mostrarSaida(TITULOS[a],(r.ok?"":"ERRO: "+(r.error||"")+"\n\n")+(r.output||""));
+    if(a!=="testar")setTimeout(carregar,1500);
+  }
+  t.disabled=false;sm.textContent=old;
+}));
+
+/* ── ao vivo (HLS do /stream, um canal por vez) ── */
+let vivo=null;
+const ERRS={stream_desabilitado:"Vídeo desabilitado nas configurações",limite_conexoes:"Limite de conexões de vídeo atingido",
+  limite_sessoes:"Limite de visualizações deste canal",stream_indisponivel:"Canal indisponível",ffmpeg_nao_encontrado:"ffmpeg não encontrado no servidor",
+  dvr_nao_encontrado:"DVR não encontrado"};
+function msgVivo(t,mostrar){const ov=document.getElementById("vivo-ov");ov.style.display=mostrar?"flex":"none";document.getElementById("vivo-msg").textContent=t;}
+async function pararVideo(){
+  if(!vivo)return;const v=vivo;vivo=null;
+  clearInterval(v.ping);if(v.hls){try{v.hls.destroy();}catch(e){}}
+  const video=document.getElementById("video");video.pause();video.removeAttribute("src");video.load();
+  document.getElementById("vivo-tag").style.display="none";
+  document.getElementById("btn-fs").disabled=true;document.getElementById("btn-parar").disabled=true;
+  await fetch("/stream/stop/"+v.sid,{method:"POST",keepalive:true}).catch(()=>{});
+}
+async function tocar(canal){
+  document.querySelectorAll(".canal").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.canal===canal)));
+  await pararVideo();
+  msgVivo("Conectando ao canal "+canal+"…",true);
+  let r=null;
+  for(let t=0;t<5;t++){
+    try{r=await (await fetch("/stream/start/"+DVR_ID+"?canal="+canal,{method:"POST"})).json();}catch(e){r={ok:false,error:"rede"};}
+    if(r.ok||(r.error!=="limite_conexoes"&&r.error!=="iniciando"))break;
+    await new Promise(ok=>setTimeout(ok,1500));
+  }
+  if(!r||!r.ok||!r.sid){msgVivo(ERRS[r&&r.error]||"Não foi possível abrir o vídeo",true);return;}
+  const video=document.getElementById("video");let hls=null;
+  if(window.Hls&&Hls.isSupported()){
+    hls=new Hls({lowLatencyMode:true,backBufferLength:0,maxBufferLength:4});
+    hls.loadSource(r.playlist);hls.attachMedia(video);
+    hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)msgVivo("Vídeo interrompido. Toque no canal de novo.",true);});
+  }else if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=r.playlist;}   /* iPhone: HLS nativo */
+  else{msgVivo("Navegador sem suporte a vídeo HLS",true);fetch("/stream/stop/"+r.sid,{method:"POST"});return;}
+  video.play().catch(()=>{});
+  video.addEventListener("playing",()=>{msgVivo("",false);document.getElementById("vivo-tag").style.display="block";},{once:true});
+  const ping=setInterval(()=>{fetch("/stream/ping/"+r.sid,{method:"POST"}).then(x=>x.json()).then(d=>{if(!d.ok){clearInterval(ping);msgVivo("Sessão de vídeo encerrada. Toque no canal de novo.",true);}}).catch(()=>{});},10000);
+  vivo={sid:r.sid,hls:hls,ping:ping,canal:canal};
+  document.getElementById("btn-fs").disabled=false;document.getElementById("btn-parar").disabled=false;
+}
+if(STREAM_ON){
+  document.getElementById("canais").addEventListener("click",e=>{const b=e.target.closest(".canal");if(b)tocar(+b.dataset.canal);});
+  document.getElementById("btn-parar").addEventListener("click",()=>{pararVideo();msgVivo("Toque em um canal para ver ao vivo",true);
+    document.querySelectorAll(".canal").forEach(b=>b.setAttribute("aria-pressed","false"));});
+  document.getElementById("btn-fs").addEventListener("click",()=>{const v=document.getElementById("video"),p=document.getElementById("player");
+    if(v.webkitEnterFullscreen&&!p.requestFullscreen)v.webkitEnterFullscreen();else if(p.requestFullscreen)p.requestFullscreen().catch(()=>{if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();});});
+  /* sair da pagina / app em segundo plano: libera o slot de stream do gravador */
+  window.addEventListener("pagehide",()=>{if(vivo&&navigator.sendBeacon)navigator.sendBeacon("/stream/stop/"+vivo.sid);});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&vivo){pararVideo();msgVivo("Vídeo pausado. Toque no canal para retomar.",true);}});
+}
+carregar();
+setInterval(()=>{if(!document.hidden)carregar();},30000);
+</script>
+{% endblock %}

@@ -1,0 +1,78 @@
+{
+ "codigo": "4185 - X",
+ "funcao": "verificar_gravacao_hoje",
+ "agora": "2026-10-29T08:22:45.577963",
+ "dvr_raw": {
+  "codigo_original": "4185 - X",
+  "ip": "10.99.6.19",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "IPX-NVR3008DP",
+  "canais": 8,
+  "tipo_stream": "inpex",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "admin",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-29 08:21:33",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "inpex",
+  "modelo_detectado": "IPX-NVR3008DP",
+  "canais_detectados": 8,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 4185 - X",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "",
+  "status_monitoramento": "ONLINE"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha2",
+  "senha3"
+ ],
+ "trocas": [
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 404,
+   "headers": {
+    "Content-Length": "14",
+    "Content-Type": "text/plain"
+   },
+   "corpo_b64": "NDA0IE5vdCBGb3VuZAo=",
+   "encoding": "ISO-8859-1"
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 404,
+   "headers": {
+    "Content-Length": "14",
+    "Content-Type": "text/plain"
+   },
+   "corpo_b64": "NDA0IE5vdCBGb3VuZAo=",
+   "encoding": "ISO-8859-1"
+  },
+  {
+   "req": "POST /RPC2_Login global.login",
+   "status": 404,
+   "headers": {
+    "Content-Length": "14",
+    "Content-Type": "text/plain"
+   },
+   "corpo_b64": "NDA0IE5vdCBGb3VuZAo=",
+   "encoding": "ISO-8859-1"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.6.19",
+    8080
+   ],
+   "ok": true
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  GRAVACOES HOJE  |  4185 - X  |  10.99.6.19\n──────────────────────────────────────────────────────────────\n  Modelo  : IPX-NVR3008DP\n  Tipo    : inpex\n  Canais  : 8\n  Periodo : 2026-10-29 00:00 ate agora (08:22:45)\n  [RPC2_Login] Passo 1: HTTP 404\n  [RPC2_Login] Passo 1: HTTP 404\n  [RPC2_Login] Passo 1: HTTP 404\n  FALHA  Autenticacao ou busca falhou\n",
+ "retorno": "None"
+}

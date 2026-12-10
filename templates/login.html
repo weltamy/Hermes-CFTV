@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — Hermes CFTV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{{ static_v('img/favicon-64.png') }}">
+  <style>
+    :root {
+      --bg:       #f4f5f7;
+      --surface:  #ffffff;
+      --border:   #e5e7eb;
+      --accent:   #2563eb;
+      --accent-lt:#eff4ff;
+      --danger:   #dc2626;
+      --danger-lt:#fef2f2;
+      --success:  #16a34a;
+      --text:     #111827;
+      --text2:    #4b5563;
+      --text3:    #9ca3af;
+      --sans:     'DM Sans', sans-serif;
+      --display:  'Space Grotesk', sans-serif;
+      --radius:   8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      font-family: var(--sans);
+      font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-wrap {
+      width: 100%;
+      max-width: 360px;
+      padding: 16px;
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 32px 32px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .login-logo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 26px;
+    }
+    .login-logo img { width: 190px; height: auto; display: block; }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: var(--accent);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .logo-text {
+      font-family: var(--display);
+      font-style: italic;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .logo-sub {
+      font-family: var(--sans);
+      font-style: normal;
+      font-size: 11px;
+      color: var(--text3);
+      font-weight: 400;
+      display: block;
+    }
+    .form-group { margin-bottom: 16px; }
+    .lembrar { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); cursor: pointer; }
+    .lembrar input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color .15s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 10px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background .15s;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .flash-list { margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .flash {
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      border: 1px solid;
+    }
+    .flash-err { background: var(--danger-lt); border-color: #fecaca; color: #b91c1c; }
+    .flash-ok  { background: #f0fdf4; border-color: #bbf7d0; color: var(--success); }
+    .flash-def { background: var(--accent-lt); border-color: #bfccfd; color: var(--accent); }
+  </style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="{{ static_v('img/hermes-lockup-sm.png') }}" alt="Hermes — Gestão Inteligente e Suporte para CFTV">
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, msg in messages %}
+            {% if category == 'danger' or 'erro' in msg.lower() or 'inválid' in msg.lower() %}
+              <div class="flash flash-err">✕ {{ msg }}</div>
+            {% elif category == 'success' or 'sucesso' in msg.lower() %}
+              <div class="flash flash-ok">✓ {{ msg }}</div>
+            {% else %}
+              <div class="flash flash-def">ℹ {{ msg }}</div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label class="form-label" for="username">Usuário</label>
+        <input type="text" id="username" name="username" class="form-control"
+               autocomplete="username" autofocus required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" class="form-control"
+               autocomplete="current-password" required>
+      </div>
+
+      <div class="form-group">
+        <label class="lembrar" for="lembrar">
+          <input type="checkbox" id="lembrar" name="lembrar" value="1" checked>
+          Manter conectado
+        </label>
+      </div>
+
+      <button type="submit" class="btn-primary">Entrar</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

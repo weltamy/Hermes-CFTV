@@ -1,0 +1,367 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Consumo do sistema{% endblock %}
+{% block page_path %}Logs / Consumo do sistema{% endblock %}
+
+{% block content %}
+<style>
+  .cs{display:flex;flex-direction:column;gap:18px;
+    --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;
+    --grade:#e7e7e7;--eixo:#c2c2c2;--ok:#0aac23;--ruim:#dc3c3d;--alerta:#b45309}
+  [data-theme="dark"] .cs{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;
+    --grade:#303030;--eixo:#474747;--alerta:#fbbf24}
+  .cs-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .cs-sub{color:var(--text2);font-size:13px}
+  .cs-coleta{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
+  .cs-per{display:inline-flex;background:var(--surface2);border:1px solid var(--border);padding:3px;border-radius:9px;gap:2px}
+  .cs-per button{border:0;font:inherit;font-size:13px;font-weight:600;min-height:34px;padding:0 12px;border-radius:7px;
+    cursor:pointer;background:transparent;color:var(--text2)}
+  .cs-per button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+  .cs-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .cs-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+  .cs-card .r{color:var(--text2);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .cs-card b{font-family:var(--display);font-size:28px}
+  .cs-card b small{font-size:16px;color:var(--text2);font-weight:500}
+  .cs-card .d{color:var(--text2);font-size:12px;display:inline-flex;align-items:center;gap:6px}
+  .cs-card .d.alerta{color:var(--alerta);font-weight:600}
+  .cs-box{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+  .cs-box h2{margin:0;font-family:var(--display);font-size:16px;font-weight:600}
+  .cs-tab{overflow-x:auto}
+  .cs-tab table{width:100%;border-collapse:collapse;min-width:980px}
+  .cs-tab th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--text2);font-weight:600;
+    padding:12px 16px;border-bottom:1px solid var(--border)}
+  .cs-tab td{padding:11px 16px;border-bottom:1px solid var(--border)}
+  .cs-tab tr:last-child td{border-bottom:0}
+  .cs-tab .n{text-align:right;font-family:var(--mono)}
+  .cs-tab .fraco{color:var(--text2)}
+  .cs-nome{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+  .cs-sw{width:10px;height:10px;border-radius:3px;flex:none}
+  .cs-sit{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+  .cs-sit.ok{color:var(--success)} .cs-sit.ruim{color:var(--danger)}
+  .cs-leg{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+  .cs-leg .t{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text2)}
+  .cs-leg button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:999px;font:inherit;
+    font-size:13px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+  .cs-leg button[aria-pressed="false"]{background:var(--surface2);color:var(--text3);text-decoration:line-through}
+  .cs-leg .lin{width:14px;height:3px;border-radius:2px}
+  .cs-graf{padding:16px 18px 10px;display:flex;flex-direction:column;gap:6px}
+  .cs-graf .cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .cs-graf .cab span{color:var(--text2);font-size:12px}
+  .cs-plot{position:relative}
+  .cs-plot svg{width:100%;height:240px;display:block}
+  .cs-ylab{position:absolute;left:0;width:44px;text-align:right;font-size:11px;color:var(--text2);transform:translateY(-50%)}
+  .cs-xlab{display:flex;justify-content:space-between;padding:2px 8px 0 52px;color:var(--text2);font-size:11px}
+  .cs-tip{position:absolute;top:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow2);
+    padding:8px 10px;display:none;flex-direction:column;gap:4px;pointer-events:none;z-index:2;min-width:170px}
+  .cs-tip .h{font-size:12px;color:var(--text2);font-weight:600}
+  .cs-tip .l{display:flex;align-items:center;gap:8px;font-size:12px}
+  .cs-tip .l b{font-family:var(--mono);min-width:64px;text-align:right}
+  .cs-tip .l span{color:var(--text2)}
+  .cs-vazio{padding:40px;text-align:center;color:var(--text2)}
+  .cs-duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+  .cs-lista .cab{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border);gap:10px}
+  .cs-lista .cab span{color:var(--text2);font-size:12px}
+  .cs-lista .itens{max-height:520px;overflow:auto}
+  .cs-ev{display:flex;gap:12px;padding:11px 18px;border-bottom:1px solid var(--border);align-items:flex-start}
+  .cs-ev .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .cs-ev .tx b{font-weight:600}
+  .cs-ev .tx span{color:var(--text2);font-size:13px;word-break:break-word}
+  .cs-ev .q{margin-left:auto;color:var(--text2);font-size:12px;font-family:var(--mono);white-space:nowrap}
+  .cs-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;flex:none}
+  .cs-tag.erro{background:var(--danger-lt);color:var(--danger)}
+  .cs-tag.aviso{background:var(--warn-lt);color:var(--alerta)}
+  .cs-tag.info{background:var(--accent-lt);color:var(--accent)}
+  .cs-er{display:flex;flex-direction:column;gap:4px;padding:10px 18px;border-bottom:1px solid var(--border)}
+  .cs-er .l1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .cs-er code{font-family:var(--mono);font-size:12px;color:var(--text);word-break:break-word;white-space:pre-wrap}
+  .cs-nota{color:var(--text2);font-size:12px;margin:0}
+</style>
+
+<div class="cs" id="cs">
+  <div class="cs-topo">
+    <div>
+      <div class="cs-sub">CPU e memória dos serviços do Hermes e do croqui, medidos a cada {{ intervalo }} s pelo Hermes-Worker (histórico de {{ retencao }} dias).</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span class="cs-coleta" id="cs-coleta">Carregando…</span>
+      <div class="cs-per" role="group" aria-label="Período">
+        {% for p, rot in (('1h','1 hora'),('6h','6 horas'),('24h','24 horas'),('7d','7 dias')) %}
+        <button type="button" data-per="{{ p }}" aria-pressed="{{ 'true' if p == '1h' else 'false' }}">{{ rot }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <section class="cs-cards" aria-label="Máquina">
+    <div class="cs-card"><span class="r">CPU da máquina</span><b id="m-cpu">–</b><span class="d" id="m-cpu-d"></span></div>
+    <div class="cs-card"><span class="r">Memória da máquina</span><b id="m-mem">–</b><span class="d" id="m-mem-d"></span></div>
+    <div class="cs-card"><span class="r">Disco livre</span><b id="m-disco">–</b><span class="d" id="m-disco-d"></span></div>
+    <div class="cs-card"><span class="r">Problemas (24 h)</span><b id="m-prob">–</b><span class="d" id="m-prob-d"></span></div>
+  </section>
+
+  <section class="cs-box cs-tab" aria-label="Serviços">
+    <table>
+      <thead><tr>
+        <th>Serviço</th><th>Situação</th><th class="n">CPU agora</th><th class="n">Pico CPU</th><th class="n">Memória</th>
+        <th class="n">Pico mem.</th><th>No ar desde</th><th class="n">Reinícios</th><th class="n">Erros / avisos no log</th>
+      </tr></thead>
+      <tbody id="cs-serv"></tbody>
+    </table>
+  </section>
+
+  <div class="cs-leg" id="cs-leg"><span class="t">Mostrar</span></div>
+
+  <section class="cs-box cs-graf">
+    <div class="cab"><h2>CPU por serviço</h2><span>% de um núcleo (média do intervalo) · alerta acima de {{ limites.cpu_servico|int }}% por 2 min</span></div>
+    <div class="cs-plot" id="g-cpu"></div>
+  </section>
+  <section class="cs-box cs-graf">
+    <div class="cab"><h2>Memória por serviço</h2><span>MB · alerta acima de {{ limites.mem_servico_mb|int }} MB ou subindo {{ limites.mem_subida_mb|int }} MB em 6 h</span></div>
+    <div class="cs-plot" id="g-mem"></div>
+  </section>
+
+  <div class="cs-duas">
+    <section class="cs-box cs-lista">
+      <div class="cab"><h2>Problemas detectados</h2><span>últimos {{ retencao }} dias</span></div>
+      <div class="itens" id="cs-ev"></div>
+    </section>
+    <section class="cs-box cs-lista">
+      <div class="cab"><h2>Erros e avisos nos logs</h2><a href="{{ url_for('logs.visualizar_logs') }}">Abrir logs completos</a></div>
+      <div class="itens" id="cs-er"></div>
+    </section>
+  </div>
+
+  <p class="cs-nota">CPU e memória somadas do serviço inteiro (python, conhost e ffmpeg do vídeo ao vivo); 100% = um núcleo inteiro, a máquina tem vários. Os alertas de memória olham só o processo principal, porque o vídeo ao vivo sobe e desce com quem está assistindo. Se o Hermes-Worker parar, a coleta para junto e aparece "coleta parada" no topo.</p>
+</div>
+
+<script>
+(function () {
+  var SERV = {{ servicos|tojson }};
+  var LINKS = {{ links_log|tojson }};
+  var COR = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)"];
+  var periodo = "1h", ultimo = null, ocultos = {};
+  try { ocultos = JSON.parse(localStorage.getItem("hermes_consumo_ocultos") || "{}"); } catch (e) {}
+
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function svgEl(tag, at) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
+  function num(v, d) { return v == null ? "–" : Number(v).toFixed(d).replace(".", ","); }
+  function pct(v) { return v == null ? "–" : num(v, 1) + "%"; }
+  function mb(v) { return v == null ? "–" : Math.round(v) + " MB"; }
+  function hora(ts, comData) {
+    var d = new Date(ts * 1000), p = function (n) { return String(n).padStart(2, "0"); };
+    var h = p(d.getHours()) + ":" + p(d.getMinutes());
+    return comData ? p(d.getDate()) + "/" + p(d.getMonth() + 1) + " " + h : h;
+  }
+  function icone(tipo) {
+    var s = svgEl("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+    var d = { ok: "M8 12l3 3 5-6", erro: "M8 8l8 8M16 8l-8 8", aviso: "M12 8v5M12 17h.01", info: "M12 16v-5M12 7h.01" }[tipo];
+    s.appendChild(svgEl("circle", { cx: 12, cy: 12, r: 9 })); s.appendChild(svgEl("path", { d: d }));
+    return s;
+  }
+
+  function cards(d) {
+    var m = d.maquina || {};
+    document.getElementById("m-cpu").textContent = m.cpu == null ? "–" : Math.round(m.cpu) + "%";
+    document.getElementById("m-cpu-d").textContent = d.maquina_pico_cpu == null ? "" :
+      "pico " + Math.round(d.maquina_pico_cpu) + "%" + (d.maquina_pico_ts ? " às " + hora(d.maquina_pico_ts, periodo !== "1h" && periodo !== "6h") : "");
+    var mem = document.getElementById("m-mem"); mem.textContent = "";
+    if (m.mem_usada_mb != null) {
+      mem.appendChild(document.createTextNode(num(m.mem_usada_mb / 1024, 1) + " "));
+      mem.appendChild(el("small", null, "de " + num(m.mem_total_mb / 1024, 1) + " GB"));
+    } else mem.textContent = "–";
+    var md = document.getElementById("m-mem-d"); md.textContent = m.mem_pct == null ? "" : Math.round(m.mem_pct) + "% em uso";
+    md.className = "d" + (m.mem_pct > d.limites.mem_maquina ? " alerta" : "");
+    var di = document.getElementById("m-disco"); di.textContent = "";
+    if (m.disco_livre_gb != null) {
+      di.appendChild(document.createTextNode(Math.round(m.disco_livre_gb) + " "));
+      di.appendChild(el("small", null, "de " + Math.round(m.disco_total_gb) + " GB"));
+      var pl = m.disco_livre_gb * 100 / m.disco_total_gb, dd = document.getElementById("m-disco-d");
+      dd.textContent = ""; dd.className = "d" + (pl < 15 ? " alerta" : "");
+      if (pl < 15) dd.appendChild(icone("aviso"));
+      dd.appendChild(document.createTextNode(Math.round(pl) + "% livre · alerta abaixo de " + d.limites.disco_livre_pct + "%"));
+    } else di.textContent = "–";
+    var p = d.problemas_24h || {};
+    var pb = document.getElementById("m-prob"); pb.textContent = (p.erros || 0) + (p.avisos || 0);
+    pb.style.color = p.erros ? "var(--danger)" : (p.avisos ? "var(--alerta)" : "");
+    document.getElementById("m-prob-d").textContent = (p.erros || 0) + " erro(s) · " + (p.avisos || 0) + " aviso(s)";
+  }
+
+  function tabela(d) {
+    var tb = document.getElementById("cs-serv"); tb.textContent = "";
+    d.servicos.forEach(function (s, i) {
+      var tr = el("tr");
+      var t1 = el("td"), nm = el("span", "cs-nome"), sw = el("span", "cs-sw"); sw.style.background = COR[i];
+      nm.appendChild(sw); nm.appendChild(document.createTextNode(s.nome)); t1.appendChild(nm); tr.appendChild(t1);
+      var t2 = el("td"), roda = s.status === "running", sit = el("span", "cs-sit " + (roda ? "ok" : "ruim"));
+      sit.appendChild(icone(roda ? "ok" : "erro"));
+      sit.appendChild(document.createTextNode(roda ? "Rodando" : (s.status === "sem_dados" ? "Sem dados" : "Parado (" + s.status + ")")));
+      t2.appendChild(sit); tr.appendChild(t2);
+      tr.appendChild(el("td", "n", pct(s.cpu)));
+      tr.appendChild(el("td", "n fraco", pct(s.cpu_pico)));
+      var tm = el("td", "n", mb(s.mem_mb));
+      if (s.ffmpeg) {   // ffmpeg do video ao vivo entra no total; os alertas olham so o processo principal
+        var vv = el("div", "fraco", s.ffmpeg + (s.ffmpeg === 1 ? " vídeo ao vivo" : " vídeos ao vivo"));
+        vv.style.cssText = "font-size:11px;font-family:var(--sans)";
+        tm.title = "Processo principal: " + mb(s.mem_principal) + " · o resto é do ffmpeg do vídeo ao vivo";
+        tm.appendChild(vv);
+      }
+      tr.appendChild(tm);
+      tr.appendChild(el("td", "n fraco", mb(s.mem_pico)));
+      tr.appendChild(el("td", "fraco", s.inicio ? hora(s.inicio, true) : "–"));
+      tr.appendChild(el("td", "n", String(s.reinicios || 0)));
+      var t9 = el("td", "n"), a = el("a", null, (s.erros || 0) + " / " + (s.avisos || 0));
+      a.href = LINKS[s.nome] || "#"; if (/^http/.test(a.href) && a.href.indexOf(location.host) < 0) a.target = "_blank";
+      a.title = "Erros / avisos no período · abrir o log";
+      if (s.erros) a.style.color = "var(--danger)";
+      t9.appendChild(a); tr.appendChild(t9);
+      tb.appendChild(tr);
+    });
+  }
+
+  function legenda() {
+    var lg = document.getElementById("cs-leg");
+    while (lg.children.length > 1) lg.removeChild(lg.lastChild);
+    SERV.forEach(function (n, i) {
+      var b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", ocultos[n] ? "false" : "true");
+      var l = el("span", "lin"); l.style.background = ocultos[n] ? "var(--text3)" : COR[i];
+      b.appendChild(l); b.appendChild(document.createTextNode(n));
+      b.addEventListener("click", function () {
+        ocultos[n] = !ocultos[n];
+        try { localStorage.setItem("hermes_consumo_ocultos", JSON.stringify(ocultos)); } catch (e) {}
+        legenda(); if (ultimo) { grafico("g-cpu", ultimo, 1, "%"); grafico("g-mem", ultimo, 3, "MB"); }
+      });
+      lg.appendChild(b);
+    });
+  }
+
+  function teto(v, u) {
+    var passos = u === "%" ? [5, 10, 20, 25, 50, 100, 200, 400, 800] : [25, 50, 100, 200, 250, 500, 1000, 2000, 4000];
+    for (var i = 0; i < passos.length; i++) if (v <= passos[i]) return passos[i];
+    return Math.ceil(v / 1000) * 1000;
+  }
+
+  function grafico(id, d, idx, u) {
+    var box = document.getElementById(id); box.textContent = "";
+    var L = 52, R = 992, T = 14, B = 210, W = 1000, H = 240;
+    var series = SERV.map(function (n, i) { return { n: n, i: i, p: (d.serie[n] || []) }; }).filter(function (s) { return !ocultos[s.n] && s.p.length; });
+    if (!series.length) { box.appendChild(el("div", "cs-vazio", d.sem_dados ? "Ainda sem medições: a coleta começa quando o Hermes-Worker reinicia." : "Nenhum serviço selecionado ou sem medições no período.")); return; }
+    var max = 0;
+    series.forEach(function (s) { s.p.forEach(function (pt) { if (pt[idx] != null && pt[idx] > max) max = pt[idx]; }); });
+    max = teto(Math.max(max, u === "%" ? 5 : 25), u);
+    var t0 = d.inicio, t1 = d.fim;
+    function x(ts) { return L + (ts - t0) / (t1 - t0) * (R - L); }
+    function y(v) { return T + (1 - Math.min(v, max) / max) * (B - T); }
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", role: "img", "aria-label": id === "g-cpu" ? "CPU por serviço" : "Memória por serviço" });
+    for (var k = 1; k <= 4; k++) svg.appendChild(svgEl("line", { x1: L, x2: R, y1: y(max * k / 4), y2: y(max * k / 4), stroke: "var(--grade)", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }));
+    svg.appendChild(svgEl("line", { x1: L, x2: R, y1: B, y2: B, stroke: "var(--eixo)", "stroke-width": 1, "vector-effect": "non-scaling-stroke" }));
+    var lacuna = d.balde * 3;
+    series.forEach(function (s) {
+      var cmd = "", ant = null;
+      s.p.forEach(function (pt) {
+        if (pt[idx] == null) { ant = null; return; }
+        cmd += (ant == null || pt[0] - ant > lacuna ? "M" : "L") + x(pt[0]).toFixed(1) + " " + y(pt[idx]).toFixed(1) + " ";
+        ant = pt[0];
+      });
+      svg.appendChild(svgEl("path", { d: cmd, fill: "none", stroke: COR[s.i], "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }));
+    });
+    var mira = svgEl("line", { x1: 0, x2: 0, y1: T, y2: B, stroke: "var(--text3)", "stroke-width": 1, "vector-effect": "non-scaling-stroke", visibility: "hidden" });
+    svg.appendChild(mira);
+    box.appendChild(svg);
+    for (k = 0; k <= 4; k++) {
+      var yl = el("span", "cs-ylab", (u === "%" ? Math.round(max * k / 4) + "%" : Math.round(max * k / 4)));
+      yl.style.top = (y(max * k / 4) / H * 240) + "px"; box.appendChild(yl);
+    }
+    var xl = el("div", "cs-xlab"), longo = (t1 - t0) > 86400;
+    for (k = 0; k <= 4; k++) xl.appendChild(el("span", null, hora(t0 + (t1 - t0) * k / 4, longo)));
+    box.appendChild(xl);
+    var tip = el("div", "cs-tip"); box.appendChild(tip);
+    var todos = {}; series.forEach(function (s) { s.p.forEach(function (pt) { todos[pt[0]] = 1; }); });
+    var tempos = Object.keys(todos).map(Number).sort(function (a, b) { return a - b; });
+    function mover(ev) {
+      var r = svg.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width * W;
+      if (fx < L - 10 || fx > R + 10 || !tempos.length) return esconder();
+      var alvo = t0 + (fx - L) / (R - L) * (t1 - t0), melhor = tempos[0];
+      tempos.forEach(function (t) { if (Math.abs(t - alvo) < Math.abs(melhor - alvo)) melhor = t; });
+      var px = x(melhor);
+      mira.setAttribute("x1", px); mira.setAttribute("x2", px); mira.setAttribute("visibility", "visible");
+      tip.textContent = ""; tip.appendChild(el("span", "h", hora(melhor, longo)));
+      series.forEach(function (s) {
+        var pt = null; s.p.forEach(function (q) { if (q[0] === melhor) pt = q; });
+        var l = el("span", "l"), sw = el("span", "cs-sw"); sw.style.cssText = "width:10px;height:2px;border-radius:2px;background:" + COR[s.i];
+        l.appendChild(sw);
+        var v = pt && pt[idx] != null ? (u === "%" ? pct(pt[idx]) + (pt[2] != null && idx === 1 ? " (máx " + pct(pt[2]) + ")" : "") : mb(pt[idx])) : "–";
+        l.appendChild(el("b", null, v));
+        l.appendChild(el("span", null, s.n + (pt && pt[4] ? " · " + pt[4] + (pt[4] === 1 ? " vídeo" : " vídeos") : "")));
+        tip.appendChild(l);
+      });
+      var p = px / W * 100;
+      tip.style.display = "flex";
+      if (p > 65) { tip.style.left = ""; tip.style.right = "calc(" + (100 - p) + "% + 12px)"; }
+      else { tip.style.right = ""; tip.style.left = "calc(" + p + "% + 12px)"; }
+    }
+    function esconder() { mira.setAttribute("visibility", "hidden"); tip.style.display = "none"; }
+    svg.addEventListener("pointermove", mover);
+    svg.addEventListener("pointerleave", esconder);
+  }
+
+  function listas(d) {
+    var ev = document.getElementById("cs-ev"); ev.textContent = "";
+    if (!d.eventos || !d.eventos.length) ev.appendChild(el("div", "cs-vazio", "Nenhum problema registrado."));
+    (d.eventos || []).forEach(function (e) {
+      var row = el("div", "cs-ev"), tag = el("span", "cs-tag " + e.nivel);
+      tag.appendChild(icone(e.nivel === "erro" ? "erro" : e.nivel === "aviso" ? "aviso" : "info"));
+      tag.appendChild(document.createTextNode({ erro: "Erro", aviso: "Aviso", info: "Info" }[e.nivel] || e.nivel));
+      var tx = el("div", "tx"); tx.appendChild(el("b", null, e.titulo)); if (e.detalhe) tx.appendChild(el("span", null, e.detalhe));
+      row.appendChild(tag); row.appendChild(tx); row.appendChild(el("span", "q", hora(e.ts, true))); ev.appendChild(row);
+    });
+    var er = document.getElementById("cs-er"); er.textContent = "";
+    if (!d.erros_log || !d.erros_log.length) er.appendChild(el("div", "cs-vazio", "Nenhum erro ou aviso nos logs neste período."));
+    (d.erros_log || []).forEach(function (r) {
+      var row = el("div", "cs-er"), l1 = el("div", "l1"), nm = el("span", "cs-nome"), sw = el("span", "cs-sw");
+      sw.style.background = COR[SERV.indexOf(r.servico)] || "var(--text3)";
+      nm.appendChild(sw); nm.appendChild(document.createTextNode(r.servico)); l1.appendChild(nm);
+      var nv = r.nivel === "WARNING" ? "aviso" : "erro";
+      l1.appendChild(el("span", "cs-tag " + nv, r.nivel));
+      l1.appendChild(el("span", "q", hora(r.ts, true))); l1.lastChild.style.cssText = "margin-left:auto;color:var(--text2);font-size:12px;font-family:var(--mono)";
+      row.appendChild(l1); row.appendChild(el("code", null, r.msg)); er.appendChild(row);
+    });
+  }
+
+  function coleta(d) {
+    var c = document.getElementById("cs-coleta"); c.textContent = "";
+    if (d.sem_dados || !d.ultima_coleta) {
+      c.appendChild(icone("aviso")); c.style.color = "var(--alerta)";
+      c.appendChild(document.createTextNode("Sem medições ainda: reinicie o Hermes-Worker")); return;
+    }
+    c.style.color = d.coleta_ok ? "" : "var(--danger)";
+    var ic = icone(d.coleta_ok ? "ok" : "erro"); ic.style.color = d.coleta_ok ? "var(--ok)" : "var(--danger)"; c.appendChild(ic);
+    c.appendChild(document.createTextNode((d.coleta_ok ? "Coleta ativa" : "Coleta parada") + " · última às " + hora(d.ultima_coleta) +
+      (d.coleta_ok ? "" : " (o Hermes-Worker está rodando?)")));
+  }
+
+  function carregar() {
+    fetch("{{ url_for('logs.consumo_dados') }}?periodo=" + encodeURIComponent(periodo), { credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw new Error(d.error || "falha");
+        ultimo = d; coleta(d);
+        if (!d.sem_dados) { cards(d); tabela(d); listas(d); }
+        grafico("g-cpu", d, 1, "%"); grafico("g-mem", d, 3, "MB");
+      })
+      .catch(function (e) {
+        var c = document.getElementById("cs-coleta"); c.textContent = "Erro ao carregar: " + e.message; c.style.color = "var(--danger)";
+      });
+  }
+
+  document.querySelectorAll(".cs-per button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      periodo = b.getAttribute("data-per");
+      document.querySelectorAll(".cs-per button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      carregar();
+    });
+  });
+  legenda(); carregar();
+  setInterval(function () { if (!document.hidden) carregar(); }, {{ intervalo }} * 1000);
+})();
+</script>
+{% endblock %}

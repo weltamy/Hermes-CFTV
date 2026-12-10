@@ -1,0 +1,177 @@
+{% extends "mobile/base_m.html" %}
+{% block title %}Hermes · Painel{% endblock %}
+{% block css %}
+.resumo-top{display:flex;align-items:baseline;justify-content:space-between}
+.total{font-family:var(--display);font-weight:700;font-size:32px;letter-spacing:-.02em;color:#fff}
+.barra{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin-top:12px}
+.barra span{min-width:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.kpi{display:flex;flex-direction:column;padding:10px;border-radius:12px;border:1px solid;cursor:pointer;text-align:left;background:none}
+.kpi b{font-family:var(--display);font-size:22px}
+.kpi span{font-size:12px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--border2);background:var(--surface);
+      color:var(--text-soft);font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
+.chip .mono{font-size:12px;opacity:.85}
+.busca{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--border2);border-radius:12px;background:var(--surface)}
+.busca input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font-size:16px;font-family:var(--sans);outline:none}
+.lista{list-style:none;margin:0;padding:0;overflow:hidden}
+.lista li+li{border-top:1px solid var(--border)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;color:var(--text)}
+.item .faixa{width:4px;align-self:stretch;border-radius:2px}
+.item .corpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.item .cod{font-family:var(--mono);font-weight:500;font-size:14px;color:#fff}
+.item .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.item .local{font-size:13px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .info{font-size:12px;color:var(--text-soft);font-weight:500}
+{% endblock %}
+
+{% block topo %}
+<header class="top bar" style="display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;gap:10px">
+    <img class="logo" src="{{ static_v('img/hermes-mark-sm.png') }}" alt="Hermes" style="width:50px;height:auto">
+    <div style="flex:1;display:flex;flex-direction:column;line-height:1.15">
+      <span style="font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.08em;color:#fff">HERMES</span>
+      <span style="font-size:11px;color:var(--nav-sub)">Gestão Inteligente · CFTV</span>
+    </div>
+    <button class="icon-btn" id="btn-rodada" aria-label="Rodar verificação geral agora" title="Rodar verificação agora">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+    </button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--nav-sub)">
+    <span class="dot" id="rodada-dot" style="background:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.22)"></span>
+    <span id="rodada-txt">Carregando…</span>
+  </div>
+</header>
+{% endblock %}
+
+{% block conteudo %}
+<section class="card" style="padding:16px" aria-label="Resumo">
+  <div class="resumo-top">
+    <div style="display:flex;align-items:baseline;gap:6px"><span class="total" id="r-total">—</span><span class="muted">DVRs monitorados</span></div>
+    <span class="mono" id="r-pct" style="font-size:13px;color:var(--ok)"></span>
+  </div>
+  <div class="barra" id="r-barra" aria-hidden="true"></div>
+  <div class="kpis">
+    <button class="kpi" data-f="offline" style="background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.22)"><b style="color:#f87171" id="k-offline">–</b><span style="color:#fca5a5">Offline</span></button>
+    <button class="kpi" data-f="hd" style="background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.22)"><b style="color:#fbbf24" id="k-hd">–</b><span style="color:#fcd34d">Erro HD/Hora</span></button>
+    <button class="kpi" data-f="cam" style="background:rgba(88,166,255,.10);border-color:rgba(88,166,255,.22)"><b style="color:#58a6ff" id="k-cam">–</b><span style="color:#93c5fd">Câm. apagadas</span></button>
+  </div>
+</section>
+
+<div class="busca" id="buscar">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b949e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  <label for="q" class="sr">Buscar DVR por código, unidade ou IP</label>
+  <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Código, unidade ou IP (todos os DVRs)">
+</div>
+
+<nav class="chips" id="chips" aria-label="Filtrar por status"></nav>
+
+<div style="display:flex;align-items:center;justify-content:space-between">
+  <h2 class="h2" id="titulo-lista">Precisam de atenção</h2>
+  <span class="mono muted" id="qtd-lista" style="font-size:12px"></span>
+</div>
+<ul class="lista card" id="lista"><li class="vazio">Carregando…</li></ul>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const FILTROS=[
+  {id:"todos",label:"Alertas",cor:"#22d3ee",tx:"#081325"},
+  {id:"offline",label:"Offline",cor:"#f87171",tx:"#1f0707"},
+  {id:"hd",label:"Erro HD/Hora",cor:"#fbbf24",tx:"#1c1a05"},
+  {id:"cam",label:"Câm. apagadas",cor:"#58a6ff",tx:"#081325"},
+  {id:"ping",label:"Ping alto",cor:"#c084fc",tx:"#1a0533"},
+  {id:"desconf",label:"Desconf.",cor:"#94a3b8",tx:"#0d1117"}
+];
+const PRIO={offline:0,ping:1,desconf:2,hd:3,cam:4,ok:5,nd:6};
+let filtro="todos", dados=[], busca="", buscaT=null;
+try{filtro=sessionStorage.getItem("m_filtro")||"todos";}catch(e){}
+
+function desde(d){return d.offline_desde||d.hd_erro_desde||"";}
+function ordenar(a){
+  return a.sort((x,y)=>{
+    const gx=PRIO[grupo(x)],gy=PRIO[grupo(y)];if(gx!==gy)return gx-gy;
+    const dx=desde(x),dy=desde(y);if(dx&&dy&&dx!==dy)return dx<dy?-1:1;
+    return x.codigo<y.codigo?-1:1;
+  });
+}
+function contar(){const c={offline:0,hd:0,cam:0,ping:0,desconf:0};dados.forEach(d=>{const g=grupo(d);if(g in c)c[g]++;});return c;}
+
+function pintarChips(){
+  const c=contar(),tot=dados.length;
+  document.getElementById("chips").innerHTML=FILTROS.map(f=>{
+    const n=f.id==="todos"?tot:c[f.id];const on=f.id===filtro;
+    const st=on?`background:${f.cor};color:${f.tx};border-color:${f.cor}`:"";
+    return`<button class="chip" data-f="${f.id}" aria-pressed="${on}" style="${st}">${f.label} <span class="mono">${n}</span></button>`;
+  }).join("");
+}
+function pintarLista(){
+  const ul=document.getElementById("lista");
+  const lst=busca?dados:dados.filter(d=>filtro==="todos"||grupo(d)===filtro);
+  const f=FILTROS.find(x=>x.id===filtro);
+  document.getElementById("titulo-lista").textContent=busca?"Resultado da busca":(filtro==="todos"?"Precisam de atenção":f.label);
+  document.getElementById("qtd-lista").textContent=lst.length+(busca&&lst.length>=40?"+":"");
+  if(!lst.length){ul.innerHTML=`<li class="vazio">${busca?"Nenhum DVR encontrado.":"Nada neste filtro."}</li>`;return;}
+  ul.innerHTML=ordenar(lst.slice()).map(d=>{
+    const g=grupo(d),cor=COR[g];
+    return`<li><a class="item" href="/m/dvr/${d.id}">
+      <span class="faixa" style="background:${cor}"></span>
+      <span class="corpo">
+        <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="cod">${esc(d.codigo)}</span>
+          <span class="tag" style="color:${cor};background:${cor}22">${esc(rotulo(d))}</span>
+        </span>
+        <span class="local">${esc(d.nome_local||d.bairro||d.ip)}</span>
+        <span class="info">${esc(infoLinha(d))}</span>
+      </span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6e7681" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a></li>`;
+  }).join("");
+}
+function pintarResumo(r,c){
+  const tot=r.total||0,on=r.online||0;
+  document.getElementById("r-total").textContent=tot.toLocaleString("pt-BR");
+  document.getElementById("r-pct").textContent=tot?(on/tot*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"% on":"";
+  document.getElementById("k-offline").textContent=c.offline;
+  document.getElementById("k-hd").textContent=c.hd;
+  document.getElementById("k-cam").textContent=c.cam;
+  const seg=[[on,"#22c55e"],[c.offline,"#f87171"],[c.hd,"#fbbf24"],[c.ping,"#c084fc"],[c.desconf,"#94a3b8"]].filter(s=>s[0]>0);
+  document.getElementById("r-barra").innerHTML=seg.map(s=>`<span style="flex:${s[0]} 1 0;background:${s[1]}"></span>`).join("");
+  const rd=r.rodada||{};
+  document.getElementById("rodada-txt").textContent=rd.em_andamento?"Rodada em andamento…":
+    ("Rodada "+(hhmm(rd.ultima)||"—")+(rd.proxima?" · próxima "+hhmm(rd.proxima):""));
+}
+let resumoCache=null;
+async function carregar(){
+  if(busca)return;
+  const r=await apiFetch("/m/api/alertas");
+  if(!r.ok){if(!dados.length)document.getElementById("lista").innerHTML='<li class="vazio">Falha ao carregar. Puxe para atualizar.</li>';return;}
+  dados=r.devices;resumoCache=r;pintarResumo(r,contar());pintarChips();pintarLista();
+}
+async function buscar(q){
+  busca=q.trim();
+  if(!busca){await carregar();return;}
+  const r=await apiFetch("/m/api/alertas?q="+encodeURIComponent(busca));
+  if(r.ok&&busca){dados=r.devices;pintarChips();pintarLista();}
+}
+document.getElementById("q").addEventListener("input",e=>{clearTimeout(buscaT);buscaT=setTimeout(()=>buscar(e.target.value),350);});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-f]");if(!b)return;
+  filtro=b.dataset.f;try{sessionStorage.setItem("m_filtro",filtro);}catch(_){}
+  if(busca){busca="";document.getElementById("q").value="";carregar();return;}
+  pintarChips();pintarLista();
+});
+document.getElementById("btn-rodada").addEventListener("click",async()=>{
+  const r=await apiFetch("/api/dashboard/run-now",{method:"POST"});
+  toast(r.ok?"Rodada de verificação iniciada.":(r.error==="rodada ja em andamento"?"Já existe uma rodada em andamento.":"Não foi possível iniciar: "+r.error));
+  setTimeout(carregar,1500);
+});
+if(location.hash==="#buscar")setTimeout(()=>document.getElementById("q").focus(),200);
+document.getElementById("nav-buscar").addEventListener("click",e=>{e.preventDefault();const q=document.getElementById("q");q.scrollIntoView({block:"center"});q.focus();});
+carregar();
+setInterval(()=>{if(!document.hidden)carregar();},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)carregar();});
+</script>
+{% endblock %}

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or 'Hermes — Painel CFTV' }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{{ static_v('img/favicon-64.png') }}">
+  <script>(function(){var t=localStorage.getItem('cftv_theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="{{ static_v('css/hermes.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img class="logo-mark color" src="{{ static_v('img/hermes-mark-sm.png') }}" alt="Hermes">
+    <img class="logo-mark white" src="{{ static_v('img/hermes-mark-white-sm.png') }}" alt="Hermes">
+    <div class="logo-text">
+      <div class="logo-label">HERMES</div>
+      <div class="logo-sub">Gestão Inteligente · CFTV</div>
+    </div>
+    <button class="sb-toggle" id="sb-toggle" onclick="toggleSidebar()" title="Recolher menu">☰</button>
+  </div>
+
+  <div class="sidebar-status">
+    <span class="status-dot"></span>
+    <span class="status-text">Sistema operacional</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+
+    {% if current_user.is_authenticated and not current_user.is_monitor %}
+    {% set cfg_ativo = request.endpoint and request.endpoint.startswith('configurar.') %}
+    <a href="{{ url_for('configurar.configurar') }}"
+       class="nav-item {% if cfg_ativo %}active{% endif %}"
+       id="nav-configurar-dvr">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="20" y2="8"/><circle cx="9" cy="8" r="2.4"/><line x1="4" y1="16" x2="20" y2="16"/><circle cx="15" cy="16" r="2.4"/></svg></span>
+      <span class="nav-text">Configurar DVR</span>
+    </a>
+    <div id="cfg-subitems" style="overflow:hidden;max-height:0;transition:max-height .25s ease">
+      <a href="{{ url_for('configurar.usuarios') }}"
+         class="nav-item nav-sub-item {% if request.endpoint == 'configurar.usuarios' %}active{% endif %}">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="18" cy="9.5" r="2.2"/><path d="M16 19a4 4 0 0 1 5.5-3.7"/></svg></span>
+        <span class="nav-text">Usuários DVR</span>
+      </a>
+      {% if current_user.is_admin %}
+      <a href="{{ url_for('configurar.lote') }}"
+         class="nav-item nav-sub-item {% if request.endpoint == 'configurar.lote' %}active{% endif %}">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.2"/><rect x="14" y="4" width="7" height="7" rx="1.2"/><rect x="3" y="15" width="7" height="5" rx="1.2"/><path d="M14 17h7"/><path d="M17.5 14.5l3 2.5-3 2.5"/></svg></span>
+        <span class="nav-text">Configurar em lote</span>
+      </a>
+      {% endif %}
+    </div>
+    <script>
+    (function(){
+      var open = {{ 'true' if cfg_ativo else 'false' }};
+      var sub  = document.getElementById('cfg-subitems');
+      if (open) sub.style.maxHeight = '200px';
+
+      var lnk = document.getElementById('nav-configurar-dvr');
+      lnk.addEventListener('click', function(e){
+        // Se sidebar colapsada, segue link normalmente
+        if (document.getElementById('sidebar') && document.getElementById('sidebar').classList.contains('col')) return;
+        // Toggle sub-menu — só quando clicar enquanto já está na página configurar
+        if (window.location.pathname === lnk.getAttribute('href')) {
+          e.preventDefault();
+          var isOpen = sub.style.maxHeight !== '0px' && sub.style.maxHeight !== '';
+          sub.style.maxHeight = isOpen ? '0' : '200px';
+        }
+      });
+    })();
+    </script>
+    {% endif %}
+
+    <a href="{{ url_for('monitoramento.relacao_offline') }}"
+       class="nav-item {% if request.endpoint == 'monitoramento.relacao_offline' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 19h19z"/><line x1="12" y1="10" x2="12" y2="13.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor" stroke="none"/></svg></span>
+      <span class="nav-text">DVRs para Atendimento</span>
+    </a>
+
+    <a href="{{ url_for('monitoramento.dashboard') }}"
+       class="nav-item {% if request.endpoint == 'monitoramento.dashboard' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4.5 4.5a11 11 0 0 0 0 15M19.5 4.5a11 11 0 0 1 0 15"/></svg></span>
+      <span class="nav-text">Monitoramento</span>
+    </a>
+
+    <a href="{{ url_for('topologia.ver') }}"
+       class="nav-item {% if request.endpoint and request.endpoint.startswith('topologia.') %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7.2 6h9.6M6.1 7.9l4.8 8.2M17.9 7.9l-4.8 8.2"/></svg></span>
+      <span class="nav-text">Topologia</span>
+    </a>
+
+    {% if current_user.is_authenticated and not current_user.is_monitor %}
+
+    {% set dvrs_open = request.endpoint and (request.endpoint.startswith('dvrs.') or request.endpoint in ['cliente_novo','cliente_editar','cliente_excluir']) %}
+    <a href="{{ url_for('dvrs.index') }}"
+       class="nav-item {% if request.endpoint == 'dvrs.index' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="1.6"/><rect x="3" y="13" width="18" height="7" rx="1.6"/><line x1="6.5" y1="7.5" x2="6.6" y2="7.5"/><line x1="6.5" y1="16.5" x2="6.6" y2="16.5"/></svg></span>
+      <span class="nav-text">DVRs</span>
+      <span class="nav-chevron {% if dvrs_open %}open{% endif %}" id="dvr-chevron" onclick="toggleDvrSub(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <div id="dvr-sub"{% if not dvrs_open %} style="display:none"{% endif %}>
+      <a href="{{ url_for('dvrs.clientes_lista') }}"
+         class="nav-item nav-sub-item {% if request.endpoint in ['dvrs.clientes_lista','cliente_novo','cliente_editar','cliente_excluir'] %}active{% endif %}">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.4"/><path d="M10 21v-3.5h4V21"/><line x1="9" y1="7" x2="9.1" y2="7"/><line x1="15" y1="7" x2="15.1" y2="7"/><line x1="9" y1="11" x2="9.1" y2="11"/><line x1="15" y1="11" x2="15.1" y2="11"/></svg></span>
+        <span class="nav-text">Clientes</span>
+      </a>
+    </div>
+
+    <a href="{{ url_for('dvrs.config') }}"
+       class="nav-item {% if request.endpoint == 'dvrs.config' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span>
+      <span class="nav-text">Configurações</span>
+    </a>
+
+    {% if current_user.is_admin %}
+    <div class="nav-section">Acesso</div>
+
+    <a href="{{ url_for('auth.painel_usuarios_lista') }}"
+       class="nav-item {% if request.endpoint == 'auth.painel_usuarios_lista' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9.4 12l1.8 1.8 3.4-3.8"/></svg></span>
+      <span class="nav-text">Usuários do Painel</span>
+    </a>
+
+    <a href="{{ url_for('usuarios.usuarios') }}"
+       class="nav-item {% if request.endpoint == 'usuarios.usuarios' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span>
+      <span class="nav-text">Usuários</span>
+    </a>
+
+    <a href="{{ url_for('usuarios.solicitacoes_acesso') }}"
+       class="nav-item {% if request.endpoint == 'usuarios.solicitacoes_acesso' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/><path d="M3 13h5l1.5 2.5h5L21 13"/></svg></span>
+      <span class="nav-text">Solicitações</span>
+      {% if total_solicitacoes is defined and total_solicitacoes %}
+        <span class="nav-badge">{{ total_solicitacoes }}</span>
+      {% endif %}
+    </a>
+    {% endif %}
+
+    <div class="nav-section">Mídia</div>
+
+    <a href="{{ url_for('midia.imagens') }}"
+       class="nav-item {% if request.endpoint in ['midia.imagens','midia.imagem_arquivo'] %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg></span>
+      <span class="nav-text">Banco de Imagens</span>
+    </a>
+
+    <a href="{{ url_for('midia.upload_imagem') }}"
+       class="nav-item {% if request.endpoint == 'midia.upload_imagem' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 17v2a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2"/></svg></span>
+      <span class="nav-text">Upload Manual</span>
+    </a>
+
+    <div class="nav-section">Relatórios</div>
+
+    <a href="{{ url_for('relatorios.disponibilidade') }}"
+       class="nav-item {% if request.endpoint and request.endpoint.startswith('relatorios.') %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="11"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="19" y1="20" x2="19" y2="14"/></svg></span>
+      <span class="nav-text">Relatórios</span>
+    </a>
+
+    <div class="nav-section">Logs</div>
+
+    <a href="{{ url_for('monitoramento.logs_aprendizado') }}"
+       class="nav-item {% if request.endpoint == 'monitoramento.logs_aprendizado' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1" fill="currentColor" stroke="none"/></svg></span>
+      <span class="nav-text">Aprendizado</span>
+    </a>
+
+    <a href="{{ url_for('logs.consumo') }}"
+       class="nav-item {% if request.endpoint == 'logs.consumo' %}active{% endif %}">
+      <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M19 9h3M19 15h3M2 9h3M2 15h3"/></svg></span>
+      <span class="nav-text">Consumo do sistema</span>
+    </a>
+
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-footer-inner">
+      <div class="footer-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></div>
+      <div class="footer-text">
+        <div class="fi-name">{{ current_user.username if current_user.is_authenticated else '—' }}</div>
+        <div class="fi-version">{% if current_user.is_authenticated %}{% if current_user.is_superadmin %}Superadmin{% elif current_user.is_admin %}Admin{% elif current_user.is_operador %}Operador{% else %}Monitor{% endif %}{% endif %} · SQLite</div>
+      </div>
+      <form id="form-logout" method="post" action="{{ url_for('auth.logout') }}" hidden></form>
+      <a href="#" onclick="document.getElementById('form-logout').submit();return false;" title="Sair" class="sb-logout"
+         style="color:var(--text3); text-decoration:none; flex-shrink:0; display:flex;"
+         onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text3)'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v8"/><path d="M7 7a7 7 0 1 0 10 0"/></svg></a>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">{% block page_title %}Painel{% endblock %}</div>
+      <div class="topbar-path">{% block page_path %}{% endblock %}</div>
+    </div>
+    <div class="topbar-actions">
+      {% block topbar_actions %}{% endblock %}
+      <button class="theme-btn" onclick="toggleTheme()" title="Alternar tema">
+      <span id="theme-icon-base"></span>
+      <span id="theme-label-base">Tema escuro</span>
+    </button>
+    </div>
+  </div>
+
+  <div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, msg in messages %}
+            {% if category == 'success' or 'sucesso' in msg.lower() or 'aprovad' in msg.lower() or 'cadastrad' in msg.lower() or 'atualizad' in msg.lower() or 'clonado' in msg.lower() or 'ativado' in msg.lower() %}
+              <div class="flash flash-ok">✓ {{ msg }}</div>
+            {% elif category == 'danger' or 'erro' in msg.lower() or 'inválid' in msg.lower() or 'não encontrad' in msg.lower() or 'excluíd' in msg.lower() or 'rejeitad' in msg.lower() or 'limite' in msg.lower() %}
+              <div class="flash flash-err">✕ {{ msg }}</div>
+            {% else %}
+              <div class="flash flash-def">ℹ {{ msg }}</div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script>
+(function(){
+  if (localStorage.getItem('cftv_sb') === 'col') {
+    document.querySelector('.sidebar').classList.add('col');
+    document.body.classList.add('sb-col');
+  }
+})();
+
+function toggleSidebar() {
+  var sb  = document.querySelector('.sidebar');
+  var col = sb.classList.toggle('col');
+  document.body.classList.toggle('sb-col', col);
+  localStorage.setItem('cftv_sb', col ? 'col' : 'open');
+}
+
+document.querySelectorAll('.flash').forEach(el => {
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.4s, transform 0.4s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-4px)';
+    setTimeout(() => el.remove(), 400);
+  }, 4500);
+});
+
+function toggleTheme(){
+  var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('cftv_theme',t);
+  _applyThemeBtn(t);
+}
+function _applyThemeBtn(t){
+  var icon=document.getElementById('theme-icon-base');
+  var lbl=document.getElementById('theme-label-base');
+  var moon=`<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.4 6.4 0 0 0 20 14.5Z"/></svg>`;
+  var sun=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>`;
+  if(icon) icon.innerHTML = t==='dark' ? sun : moon;
+  if(lbl)  lbl.textContent =t==='dark'?'Tema claro':'Tema escuro';
+}
+(function(){_applyThemeBtn(document.documentElement.getAttribute('data-theme')||'light');})();
+
+document.querySelectorAll('[data-confirm]').forEach(form => {
+  form.addEventListener('submit', e => {
+    if (!confirm(form.dataset.confirm)) e.preventDefault();
+  });
+});
+
+function toggleDvrSub(e) {
+  e.preventDefault(); e.stopPropagation();
+  var sub  = document.getElementById('dvr-sub');
+  var chev = document.getElementById('dvr-chevron');
+  var open = sub.style.display !== 'none';
+  sub.style.display = open ? 'none' : 'block';
+  chev.classList.toggle('open', !open);
+}
+</script>
+</body>
+</html>

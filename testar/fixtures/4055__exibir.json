@@ -1,0 +1,122 @@
+{
+ "codigo": "4055",
+ "funcao": "monitorar_exibir",
+ "agora": "2026-10-29T09:02:46.401652",
+ "dvr_raw": {
+  "codigo_original": "4055",
+  "ip": "10.99.5.230",
+  "rtsp_port": 554,
+  "http_port": 8080,
+  "modelo": "DS-7204HGHI-K1/CVBS",
+  "canais": 4,
+  "tipo_stream": "hikvision",
+  "tipo_equipamento": "dvr",
+  "usuario_login": "tecnico",
+  "senha_principal": "senha1",
+  "senhas_fallback": [],
+  "ultima_senha_valida": "senha1",
+  "ultimo_sucesso_em": "2026-10-27 16:49:55",
+  "ultima_falha_auth_em": "",
+  "falhas_auth_consecutivas": 0,
+  "tipo_stream_detectado": "hikvision",
+  "modelo_detectado": "DS-7204HGHI-K1/CVBS",
+  "canais_detectados": 4,
+  "status_validacao": "validado",
+  "nome_local": "LOCAL DE EXEMPLO 4055",
+  "zona": "ZONA EXEMPLO",
+  "bairro": "BAIRRO EXEMPLO",
+  "status_monitoramento": "ERRO DE HD"
+ },
+ "global_user": "tecnico",
+ "global_passwords": [
+  "senha1",
+  "senha2"
+ ],
+ "trocas": [
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "corpo_n": null,
+   "dur": 0.041,
+   "status": 401,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:02:46 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "138",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=99",
+    "WWW-Authenticate": "Digest realm=\"93640fd96460649702b465b0\", domain=\"::\", qop=\"auth\", nonce=\"785710c5c4c65fa202f45c367e7032a8:1793264566239\", opaque=\"\", algorithm=\"MD5\", stale=\"FALSE\""
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+Cjx1c2VyQ2hlY2s+CjxzdGF0dXNWYWx1ZT40MDE8L3N0YXR1c1ZhbHVlPgo8c3RhdHVzU3RyaW5nPlVuYXV0aG9yaXplZDwvc3RhdHVzU3RyaW5nPgo8L3VzZXJDaGVjaz4K",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/deviceInfo",
+   "corpo_n": null,
+   "dur": 0.031,
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:02:46 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "686",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=97"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxEZXZpY2VJbmZvIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8ZGV2aWNlTmFtZT5VTklEQURFIC0gNDA1NTwvZGV2aWNlTmFtZT4KPGRldmljZUlEPjFkZGU1MWYyLWUyZjYtN2EzZC03Y2YwLTUwNzU3OTZkOWNjMzwvZGV2aWNlSUQ+Cjxtb2RlbD5EUy03MjA0SEdISS1LMS9DVkJTPC9tb2RlbD4KPHNlcmlhbE51bWJlcj5EUy03MjA0SEdISS1LMS9DVkJTMDQyMDIxMDUwNUNDV1JGMDEyNzU1NTZXQ1ZVPC9zZXJpYWxOdW1iZXI+CjxtYWNBZGRyZXNzPjAwOjAwOjVlOjAwOjUzOjA0PC9tYWNBZGRyZXNzPgo8ZmlybXdhcmVWZXJzaW9uPlY0LjMwLjIwMTwvZmlybXdhcmVWZXJzaW9uPgo8ZmlybXdhcmVSZWxlYXNlZERhdGU+YnVpbGQgMjAwODE1PC9maXJtd2FyZVJlbGVhc2VkRGF0ZT4KPGVuY29kZXJWZXJzaW9uPlY1LjA8L2VuY29kZXJWZXJzaW9uPgo8ZW5jb2RlclJlbGVhc2VkRGF0ZT5idWlsZCAyMDA3MjE8L2VuY29kZXJSZWxlYXNlZERhdGU+CjxkZXZpY2VUeXBlPklQQzwvZGV2aWNlVHlwZT4KPHRlbGVjb250cm9sSUQ+MjU1PC90ZWxlY29udHJvbElEPgo8aGFyZHdhcmVWZXJzaW9uPjB4ZTk3MDA8L2hhcmR3YXJlVmVyc2lvbj4KPC9EZXZpY2VJbmZvPgo=",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/ContentMgmt/Storage",
+   "corpo_n": null,
+   "dur": 0.016,
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:02:46 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "448",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=96"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxzdG9yYWdlIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8aGRkTGlzdD4KPGhkZCB2ZXJzaW9uPSIxLjAiIHhtbG5zPSJodHRwOi8vd3d3Lmhpa3Zpc2lvbi5jb20vdmVyMjAvWE1MU2NoZW1hIj4KPGlkPjE8L2lkPgo8aGRkTmFtZT5oZGQxPC9oZGROYW1lPgo8aGRkUGF0aD48L2hkZFBhdGg+CjxoZGRUeXBlPlNBVEE8L2hkZFR5cGU+CjxzdGF0dXM+ZXJyb3I8L3N0YXR1cz4KPGNhcGFjaXR5Pjk1Mzg2OTwvY2FwYWNpdHk+CjxmcmVlU3BhY2U+MDwvZnJlZVNwYWNlPgo8cHJvcGVydHk+Ulc8L3Byb3BlcnR5Pgo8L2hkZD4KPC9oZGRMaXN0Pgo8bmFzTGlzdD4KPC9uYXNMaXN0Pgo8d29ya01vZGU+cXVvdGE8L3dvcmtNb2RlPgo8L3N0b3JhZ2U+Cg==",
+   "encoding": "UTF-8"
+  },
+  {
+   "req": "GET /ISAPI/System/time",
+   "corpo_n": null,
+   "dur": 0.023,
+   "status": 200,
+   "headers": {
+    "Date": "Thu, 29 Oct 2026 09:02:46 GMT",
+    "Server": "Webs",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Cache-Control": "no-cache",
+    "Content-Length": "225",
+    "Content-Type": "application/xml; charset=\"UTF-8\"",
+    "Connection": "keep-alive",
+    "Keep-Alive": "timeout=60, max=95"
+   },
+   "corpo_b64": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiID8+CjxUaW1lIHZlcnNpb249IjEuMCIgeG1sbnM9Imh0dHA6Ly93d3cuaGlrdmlzaW9uLmNvbS92ZXIyMC9YTUxTY2hlbWEiPgo8dGltZU1vZGU+TlRQPC90aW1lTW9kZT4KPGxvY2FsVGltZT4yMDI2LTEwLTI5VDA5OjAyOjQ2LTA0OjAwPC9sb2NhbFRpbWU+Cjx0aW1lWm9uZT5DU1QrNDowMDowMDwvdGltZVpvbmU+CjwvVGltZT4K",
+   "encoding": "UTF-8"
+  }
+ ],
+ "pings": [
+  {
+   "addr": [
+    "10.99.5.230",
+    8080
+   ],
+   "ok": true,
+   "dur": 0.008
+  }
+ ],
+ "saida_gravada": "\n──────────────────────────────────────────────────────────────\n  MONITORAMENTO  |  4055  |  10.99.5.230\n──────────────────────────────────────────────────────────────\n  Modelo   : DS-7204HGHI-K1/CVBS\n  Tipo     : hikvision\n\n  Status   : [✗] ERRO DE HD\n  Auth     : sen*****\n  HD       : HD com erro: hdd1(error)\n  Gravacao : pulado (ERRO DE HD)\n  Data/Hora: ok (diff=0s)\n  Checado  : 2026-10-29 09:02:46\n\n",
+ "retorno": "{'codigo': '4055', 'ip': '10.99.5.230', 'tipo': 'hikvision', 'modelo': 'DS-7204HGHI-K1/CVBS', 'status_anterior': 'ERRO DE HD', 'senha_ok': 'sen*****', 'detalhe_hd': 'HD com erro: hdd1(error)', 'detalhe_datetime': 'ok (diff=0s)', 'verificado_em': '2026-10-29 09:02:46', 'detalhe_gravacao': 'pulado (ERRO DE HD)', 'status': 'ERRO DE HD'}"
+}

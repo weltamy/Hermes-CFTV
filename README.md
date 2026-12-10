@@ -1,0 +1,110 @@
+<p align="center"><img src="static/img/hermes-lockup.png" alt="Hermes" width="320"></p>
+
+# Hermes — monitoramento e operação de frotas de DVRs
+
+O Hermes é um painel web para quem mantém dezenas ou milhares de DVRs e NVRs espalhados
+por vários locais. Ele não grava vídeo: ele vigia a saúde dos equipamentos que gravam.
+
+Hoje suporta **Hikvision/JFL (ISAPI)**, **Intelbras/Dahua (RPC2)** e **INPEX/Uniview (ONVIF + LAPI)**.
+
+![Monitoramento](docs/preview/monitoramento.png)
+
+| Relatório de disponibilidade | Topologia (croqui) | Mobile |
+| --- | --- | --- |
+| ![Disponibilidade](docs/preview/relatorio-disponibilidade.png) | ![Topologia](docs/preview/topologia.png) | ![Mobile](docs/preview/mobile.png) |
+
+> As capturas usam um banco de demonstração com dados 100% fictícios (IPs da faixa de
+> documentação, clientes e locais inventados). Para gerar o mesmo ambiente:
+> `python docs/preview/gerar_demo.py` e depois
+> `HERMES_DB_PATH=instance/demo.db HERMES_THREADS=worker python wsgi.py` (usuário e senha `demo`).
+
+## O que ele faz
+
+- **Disponibilidade:** online/offline, ping e porta, a cada 15 minutos.
+- **Diagnóstico profundo** a cada 2 horas: erro ou troca de HD, câmeras apagadas ou sem vídeo,
+  canal desconfigurado, data/hora errada, gravação de hoje e dos últimos 3 dias, serial e gateway.
+- **Retenção:** quantos dias de gravação o HD realmente guarda.
+- **Câmera presa em preto e branco** (IR travado): detecção diária por imagem, com
+  classificação opcional de ambiente interno/externo por um modelo CLIP em ONNX.
+- **Relatórios** de disponibilidade, câmeras, manutenção, equipamentos e interferência,
+  com exportação para Excel.
+- **Vídeo ao vivo** no navegador (RTSP → HLS via ffmpeg), versão mobile e croquis de topologia.
+- **Configuração remota:** usuários, NTP e importação de configuração por modelo.
+- **Bot Telegram** para a equipe de campo: mosaico de câmeras, histórico e consultas.
+
+## Requisitos
+
+- Python 3.13+
+- [ffmpeg](https://ffmpeg.org) no PATH (ou em `FFMPEG_BIN`) para vídeo ao vivo e mosaicos
+- Windows com [NSSM](https://nssm.cc) para rodar como serviço (opcional; em Linux use
+  `gunicorn wsgi:app` ou systemd)
+
+## Instalação
+
+```bash
+git clone https://github.com/<usuario>/hermes.git
+cd hermes
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env          # Linux/macOS: cp .env.example .env
+copy credentials.example.json credentials.json
+```
+
+Preencha `FLASK_SECRET_KEY` e `PANEL_API_TOKEN` no `.env` (valores longos e aleatórios) e as
+senhas padrão da frota no `credentials.json`. Depois:
+
+```bash
+python wsgi.py
+```
+
+Abra `http://localhost:5000`. No primeiro start o banco é criado em `instance/dvrs.db` e um
+usuário `admin` recebe uma senha aleatória, mostrada no console. Troque-a em `/painel-usuarios`.
+
+Para o bot, preencha `BOT_TOKEN` e rode `python bot.py`. Para separar as rotinas de fundo do
+painel, use `HERMES_THREADS=worker` e rode `python worker.py`.
+
+### Como serviço no Windows
+
+```powershell
+.\configurar_nssm_hermes.ps1        # Hermes-Painel e Hermes-Bot
+.\configurar_nssm_worker.ps1        # Hermes-Worker (opcional)
+.\agendar_backup_hermes.ps1         # backup diário (como Administrador)
+```
+
+## Testes
+
+Os testes não precisam de rede nem de DVR: usam respostas gravadas e anonimizadas.
+
+```bash
+python testar/test_status.py        # e os demais testar/test_*.py
+python testar/fixtures_dvr.py reproduzir
+```
+
+## Estrutura
+
+```
+app/          painel Flask (blueprints, rotinas de fundo, relatórios, stream)
+dvr_core/     acesso aos equipamentos: ISAPI, RPC2, ONVIF+LAPI
+bot_core/     bot Telegram
+templates/    páginas Jinja2          static/   CSS, imagens, hls.js
+ferramentas/  diagnósticos avulsos    testar/   testes e fixtures
+docs/         arquitetura e operação
+```
+
+Detalhes e convenções em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
+## Segurança
+
+O painel foi feito para rede interna. Veja [SECURITY.md](SECURITY.md) antes de implantar e
+para relatar vulnerabilidades.
+
+## Contribuindo
+
+Veja [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licença
+
+[MIT](LICENSE). Componentes de terceiros em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Hikvision, Intelbras, Dahua, JFL, INPEX e Uniview são marcas de seus donos; este projeto não
+é afiliado a eles.
