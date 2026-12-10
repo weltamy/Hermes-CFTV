@@ -1,0 +1,4 @@
+# Scripts avulsos
+-r requirements-base.txt
+pycryptodome>=3.20.0     # ativar_dvr.py / ativar_crypto.py / importar config cifrada
+gspread>=6.0.0           # agente_planilha_offline.py com Google Sheets

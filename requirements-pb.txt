@@ -1,0 +1,6 @@
+# Camera P/B: ambiente interno x externo (ambiente_pb.py).
+# Opcional: sem eles todo canal P/B conta. Modelo CLIP em instance/modelos/clip
+-r requirements-base.txt
+onnxruntime>=1.20.0
+tokenizers>=0.20.0
+numpy>=2.0.0

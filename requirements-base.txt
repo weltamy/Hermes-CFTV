@@ -1,0 +1,44 @@
+# ============================================================
+#  Hermes — requirements-base.txt (painel + worker, sem extras)
+#  Python: 3.13+
+#
+#  Instalar so o nucleo:
+#    pip install -r requirements-base.txt
+#  Extras: requirements-bot.txt, requirements-pb.txt, requirements-ferramentas.txt
+#  Tudo (como antes): pip install -r requirements.txt
+# ============================================================
+
+# ── Servidor Web ─────────────────────────────────────────────
+flask>=3.0.0
+waitress>=3.0.0
+
+# ── Extensões Flask ──────────────────────────────────────────
+flask-wtf>=1.2.0          # CSRF Protection
+flask-login>=0.6.3        # Autenticação / sessões
+flask-limiter>=3.5.0      # Rate limiting
+
+# ── HTTP / Requests ──────────────────────────────────────────
+requests>=2.32.0
+
+# ── Imagens (mosaico RTSP) ───────────────────────────────────
+pillow>=10.0.0
+
+# ── Segurança ────────────────────────────────────────────────
+bcrypt>=4.0.0              # Hash de senhas do painel
+cryptography>=42.0.0       # Criptografia Fernet para senhas de DVRs
+
+# ── Fuso horário ─────────────────────────────────────────────
+pytz>=2024.1
+
+# ── Variáveis de ambiente ────────────────────────────────────
+python-dotenv>=1.0.0       # Carrega o .env automaticamente
+
+# ── Dependência indireta (já instalada com flask) ────────────
+# werkzeug>=3.0.0          # instalado automaticamente com flask
+
+# ── Consumo dos servicos (pagina /logs/consumo, coleta no Hermes-Worker) ──
+psutil>=7.0.0
+
+# ── Relatorios Excel (exportacao) ────────────────────────────
+openpyxl>=3.1.0
+pandas>=2.2.0

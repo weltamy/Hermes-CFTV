@@ -68,6 +68,16 @@ usuário `admin` recebe uma senha aleatória, mostrada no console. Troque-a em `
 Para o bot, preencha `BOT_TOKEN` e rode `python bot.py`. Para separar as rotinas de fundo do
 painel, use `HERMES_THREADS=worker` e rode `python worker.py`.
 
+### Módulos opcionais
+
+Bot Telegram, topologia, versão mobile, consumo do sistema e cada rotina de fundo (monitor,
+diagnóstico, serial, retenção, P/B) podem ser desligados no `hermes.toml`, nas seções
+`[modulos]` e `[rotinas.<nome>]` (`ativo = false`). Módulo desligado não sobe e some do menu.
+
+`requirements.txt` instala tudo. Para instalar só o necessário: `requirements-base.txt`
+(painel e worker) mais os extras `requirements-bot.txt`, `requirements-pb.txt` (classificação
+de câmera P/B) e `requirements-ferramentas.txt` (scripts avulsos).
+
 ### Como serviço no Windows
 
 ```powershell

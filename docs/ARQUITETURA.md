@@ -61,6 +61,9 @@ O Hermes roda como três processos que compartilham o mesmo banco SQLite
     das rotinas e padrões do bot são lidos por `hermes_config.cfg("secao.chave")`; o padrão
     neutro fica em `hermes_config.PADROES` e o modelo comentado em `hermes.example.toml`.
     Os testes usam o perfil `testar/hermes.teste.toml`.
+11. **Rotina de fundo nova entra em `app/rotinas.py`** (lista única usada pelo painel e pelo
+    worker), e ganha `rotinas.<nome>.ativo`. Módulo opcional novo ganha uma chave em
+    `[modulos]`; o template testa `modulos.<nome>` antes de mostrar o item de menu.
 
 ## Testes
 

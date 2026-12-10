@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-app/consumo.py -- consumo dos servicos do Hermes e do croqui (sem Flask).
+app/consumo.py -- consumo dos servicos do Hermes (e do croqui externo, se ligado; sem Flask).
 
 Coleta (thread no Hermes-Worker, `iniciar_thread_consumo()`), a cada INTERVALO_S:
   - por servico Windows (SERVICOS): situacao, CPU (% de UM nucleo, soma do processo do NSSM e
@@ -11,7 +11,8 @@ Coleta (thread no Hermes-Worker, `iniciar_thread_consumo()`), a cada INTERVALO_S
 Grava em instance/consumo.db (separado do dvrs.db), guarda RETENCAO_DIAS, e cria "eventos"
 (problemas detectados) pelas regras de LIMITES. A pagina /logs/consumo le daqui (`dados()`).
 
-Croqui: pasta em CROQUI_DIR (.env) ou ../../Bot_croqui a partir da raiz do Hermes.
+Croqui externo (opcional, modulos.croqui_externo no hermes.toml): pasta em CROQUI_DIR (.env)
+ou croqui_externo.pasta, relativa a raiz do Hermes.
 """
 import logging
 import os
@@ -25,7 +26,10 @@ logger = logging.getLogger("hermes")
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.environ.get("HERMES_CONSUMO_DB") or os.path.join(BASE_DIR, "instance", "consumo.db")
-CROQUI_DIR = os.environ.get("CROQUI_DIR") or os.path.normpath(os.path.join(BASE_DIR, "..", "..", "Bot_croqui"))
+import hermes_config as _hc
+CROQUI_ATIVO = _hc.ativo("modulos.croqui_externo", False)
+CROQUI_DIR = os.environ.get("CROQUI_DIR") or os.path.normpath(
+    os.path.join(BASE_DIR, str(_hc.cfg("croqui_externo.pasta", "../../Bot_croqui"))))
 
 INTERVALO_S = 30
 RETENCAO_DIAS = 7
@@ -34,10 +38,12 @@ RETENCAO_DIAS = 7
 SERVICOS = {
     "Hermes-Painel": [os.path.join(BASE_DIR, "logs", "painel.log")],
     "Hermes-Worker": [os.path.join(BASE_DIR, "logs", "worker.log")],
-    "Hermes-Bot":    [os.path.join(BASE_DIR, "logs", "bot.log")],
-    "Croqui-Painel": [os.path.join(CROQUI_DIR, "logs", "painel.log")],
-    "Croqui-Bot":    [os.path.join(CROQUI_DIR, "logs", "bot.log")],
 }
+if _hc.ativo("modulos.bot_telegram"):
+    SERVICOS["Hermes-Bot"] = [os.path.join(BASE_DIR, "logs", "bot.log")]
+if CROQUI_ATIVO:
+    SERVICOS["Croqui-Painel"] = [os.path.join(CROQUI_DIR, "logs", "painel.log")]
+    SERVICOS["Croqui-Bot"] = [os.path.join(CROQUI_DIR, "logs", "bot.log")]
 
 LIMITES = {
     "cpu_servico": 80.0,       # % de um nucleo, por AMOSTRAS_SEGUIDAS (2 min)

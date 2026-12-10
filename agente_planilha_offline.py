@@ -52,12 +52,15 @@ DB_PATH     = os.path.join(PROJECT_DIR, "instance", "dvrs.db")
 STATE_PATH  = os.path.join(PROJECT_DIR, "agente_planilha_state.json")
 LOG_PATH    = os.path.join(PROJECT_DIR, "agente_planilha.log")
 
-DIAS_GERAL    = 2      # >= 2 dias offline -> aba GERAL
-DIAS_MAIS_DE5 = 5      # >  5 dias offline -> aba OFF A MAIS DE 05 DIAS
+# Nomes de abas e limites: hermes.toml, secao [planilha_offline].
+sys.path.insert(0, PROJECT_DIR)
+import hermes_config as _hc
+DIAS_GERAL    = int(_hc.cfg("planilha_offline.dias_geral"))     # >= N dias offline -> aba geral
+DIAS_MAIS_DE5 = int(_hc.cfg("planilha_offline.dias_mais_de"))   # >  N dias offline -> aba "a mais de"
 
-ABA_GERAL      = "GERAL"
-ABA_MAIS5_PREF = "OFF A MAIS DE"          # nome muda (ex.: "(1709)"), busca por prefixo
-SECAO_OFFLINE  = "DVRS OFFLINE"           # título da seção gerenciada na GERAL
+ABA_GERAL      = str(_hc.cfg("planilha_offline.aba_geral"))
+ABA_MAIS5_PREF = str(_hc.cfg("planilha_offline.aba_mais_dias_prefixo"))   # busca por prefixo
+SECAO_OFFLINE  = str(_hc.cfg("planilha_offline.secao_offline"))           # seção gerenciada na aba geral
 
 # Colunas (1-based): A=QTD B=CÓDIGO C=NOME D=BAIRRO E=ZONA F=OBS G=DIAS OFF
 COL_COD, COL_DIAS = 2, 7

@@ -109,20 +109,9 @@ def main():
         con.close()
 
     iniciado = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    log.info("Worker: iniciado (pid %d) -- rotinas: monitor, watchdog, diagnostico, serial, retencao, pb", os.getpid())
-
-    from app.monitor import iniciar_thread_monitor, iniciar_watchdog
-    from app.diagnostico import iniciar_thread_diagnostico
-    from app.serial_auto import iniciar_thread_serial
-    from app.retencao_auto import iniciar_thread_retencao
-    iniciar_thread_monitor(); iniciar_watchdog()
-    iniciar_thread_diagnostico()
-    iniciar_thread_serial()
-    iniciar_thread_retencao()
-    from app.pb_auto import iniciar_thread_pb        # canais P/B (camera presa no IR), 10h
-    iniciar_thread_pb()
-    from app.consumo import iniciar_thread_consumo   # CPU/memoria dos servicos (pagina /logs/consumo)
-    iniciar_thread_consumo()
+    from app.rotinas import iniciar as _iniciar_rotinas   # lista unica (app/rotinas.py)
+    rotinas = _iniciar_rotinas("worker")
+    log.info("Worker: iniciado (pid %d) -- rotinas: %s", os.getpid(), ", ".join(rotinas) or "nenhuma")
 
     parar = threading.Event()
     def _sair(*_a):
