@@ -7,6 +7,7 @@ from datetime import datetime
 
 from .sessao import _com_logout
 from .config import REQ_TIMEOUT, SERIE_ISAPI, SERIE_ONVIF, porta_http_de, porta_http_dvr
+from .config import PORTA_HTTP_PADRAO, PORTA_FABRICA  # noqa: F401
 from .http import _http
 from .util import _mascara, _xml_val, _xml_iter
 from .isapi import _autenticar_url
@@ -22,7 +23,7 @@ from .monitorar import _testar_onvif
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def testar(codigo, porta_http=8080, senha_forcada=None):
+def testar(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Diagnóstico completo do DVR — executa 6 testes em sequência:
       1. verificar_serial           — serial, modelo, firmware (MAC: so ISAPI/RPC2)

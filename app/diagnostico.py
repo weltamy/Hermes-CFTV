@@ -25,9 +25,12 @@ from .database import DB_PATH, BASE_DIR, conectar
 
 logger = logging.getLogger("hermes")
 
-DIAG_INTERVALO   = 2 * 60 * 60   # 2 horas em segundos
-DIAG_PORTA_HTTP  = 8080
-DIAG_WORKERS     = 4              # menos workers que o monitor (coleta e mais pesada)
+import hermes_config as _hc
+from dvr_core.config import PORTA_HTTP_PADRAO, PORTA_FABRICA
+
+DIAG_INTERVALO   = int(_hc.cfg("rotinas.diagnostico.intervalo_min")) * 60
+DIAG_PORTA_HTTP  = PORTA_HTTP_PADRAO
+DIAG_WORKERS     = int(_hc.cfg("rotinas.diagnostico.workers"))   # menos que o monitor (coleta mais pesada)
 
 # Statuses que indicam DVR inacessivel -- pular diagnostico
 STATUS_PULAR = {
@@ -190,7 +193,7 @@ def _coletar_dvr_body(mod, resultado, codigo, dvr_id):
         resultado["erro_coleta"] = f"carregar_dvr: {type(e).__name__}"
         return resultado
 
-    # Porta HTTP do cadastro (campo "Porta HTTP"); padrao 8080.
+    # Porta HTTP do cadastro (campo "Porta HTTP"); senao dvr.porta_http_padrao.
     porta_http = mod.porta_http_dvr(dvr, DIAG_PORTA_HTTP)
 
     try:
@@ -407,7 +410,7 @@ def _coletar_dvr_body(mod, resultado, codigo, dvr_id):
 
     # --- HD ----------------------------------------------------------------
     # Para ISAPI: usa _coletar_hd_isapi_local que controla auth + delay + logging.
-    # Tenta porta 8080 primeiro, fallback porta 80 se necessário.
+    # Tenta a porta do equipamento primeiro, fallback na porta de fabrica.
     try:
         if sem_arm:
             # Informativo, nunca alerta — os relatorios ignoram este valor.
@@ -449,13 +452,13 @@ def _coletar_dvr_body(mod, resultado, codigo, dvr_id):
         elif tipo in mod.SERIE_ISAPI:
             hds = _coletar_hd_isapi_local(ip_dvr, porta_http)
 
-            # Fallback porta 80 — alguns firmwares so expõem /Storage na porta 80.
-            # So quando a 8080 nao deu resposta util (None); 200 sem HD e definitivo.
-            if hds is None:
-                hds_alt = _coletar_hd_isapi_local(ip_dvr, 80)
+            # Fallback na porta de fabrica — alguns firmwares so expõem /Storage nela.
+            # So quando a porta normal nao deu resposta util (None); 200 sem HD e definitivo.
+            if hds is None and porta_http != PORTA_FABRICA:
+                hds_alt = _coletar_hd_isapi_local(ip_dvr, PORTA_FABRICA)
                 if hds_alt:
                     hds = hds_alt
-                    logger.info("Diagnostico: %s HD via porta 80 (fallback)", codigo)
+                    logger.info("Diagnostico: %s HD via porta %d (fallback)", codigo, PORTA_FABRICA)
 
             if hds:
                 cap_total = sum(h.get("cap_gb", 0.0) for h in hds)

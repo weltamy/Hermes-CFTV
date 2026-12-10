@@ -1,7 +1,9 @@
 # ---- Segredos (nunca versionar) ----
 .env
 .env.*
+!.env.example
 credentials.json
+hermes.toml
 admin_cache.json
 saida_bot.json
 

@@ -9,6 +9,7 @@ import time
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 _TMP = tempfile.mkdtemp(prefix="hermes_consumo_")
 os.environ["HERMES_CONSUMO_DB"] = os.path.join(_TMP, "consumo.db")
 

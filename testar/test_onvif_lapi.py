@@ -8,6 +8,7 @@ capturadas em 2026-10-09. Nao tocam a rede.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 import onvif_tools as O
 
 falhas = []

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 TMP = tempfile.mkdtemp(prefix="hermes_t4_")
 os.environ["HERMES_DB_PATH"] = os.path.join(TMP, "dvrs.db")
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 import logging; logging.getLogger("hermes").addHandler(logging.NullHandler())
 
 from app import worker_estado as W

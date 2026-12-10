@@ -7,6 +7,7 @@ from datetime import datetime
 
 from .sessao import _com_logout
 from .config import REQ_TIMEOUT, SERIE_ISAPI, SERIE_ONVIF, porta_http_de, porta_http_dvr
+from .config import PORTA_HTTP_PADRAO, PORTA_FABRICA  # noqa: F401
 from .http import _http
 from .util import _mascara, _ping, _titulo, _xml_val, _xml_iter, _formatar_diff
 from .isapi import _autenticar_url
@@ -219,7 +220,7 @@ def _monitorar_onvif(dvr, porta_http, senhas, resultado_base, status_anterior) -
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def monitorar(codigo, porta_http=8080, senha_forcada=None, retry_on_fail=False,
+def monitorar(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None, retry_on_fail=False,
               status_anterior=None, dados_gravacao=None) -> dict:
     """
     Executa checagem rápida do DVR e retorna um dict com status de monitoramento.
@@ -237,7 +238,7 @@ def monitorar(codigo, porta_http=8080, senha_forcada=None, retry_on_fail=False,
       ERRO DE HD+DATA/HORA    — HD com problema E relógio desajustado
 
     Lógica de porta:
-      Testa apenas a porta configurada (padrão 8080) para operação.
+      Testa apenas a porta configurada (dvr.porta_http_padrao) para operação.
       Se não responder, testa porta 80 exclusivamente para distinguir
       DESCONFIGURADO (DVR na porta 80) de OFFLINE (sem resposta nenhuma).
       Evita falso OFFLINE quando o DVR perdeu as configurações de porta.
@@ -332,10 +333,10 @@ def monitorar(codigo, porta_http=8080, senha_forcada=None, retry_on_fail=False,
         # Todas as tentativas falharam — testa porta 80 (fábrica).
         # Se a porta operacional JA e a 80 (familias ONVIF), esse teste nao
         # distingue nada: pula direto para RTSP/OFFLINE.
-        ok_p80 = False if porta_http == 80 else _ping(ip, 80)[0]
+        ok_p80 = False if porta_http == PORTA_FABRICA else _ping(ip, PORTA_FABRICA)[0]
         # Porta 80 responde E e o DVR -> perdeu configuracao de porta (DESCONFIGURADO).
         # Senao, RTSP vivo -> PING ALTO; nada -> OFFLINE. (decisao: status.py)
-        dvr_na_80 = bool(ok_p80 and _confirmar_dvr_no_ip(ip, 80, tipo))
+        dvr_na_80 = bool(ok_p80 and _confirmar_dvr_no_ip(ip, PORTA_FABRICA, tipo))
         ok_rtsp   = False if dvr_na_80 else _ping(ip, porta_rtsp, timeout=2)[0]
         st, det = _st.status_sem_conexao(porta_http, porta_rtsp, dvr_na_80, ok_rtsp,
                                          status_anterior)
@@ -492,7 +493,7 @@ def monitorar(codigo, porta_http=8080, senha_forcada=None, retry_on_fail=False,
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def monitorar_exibir(codigo, porta_http=8080, senha_forcada=None):
+def monitorar_exibir(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Versão com output formatado no terminal.
     Ideal para uso interativo no Shell/IDLE.

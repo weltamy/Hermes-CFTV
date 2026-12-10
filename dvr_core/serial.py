@@ -4,6 +4,7 @@
 import xml.etree.ElementTree as ET
 
 from .config import REQ_TIMEOUT, SERIE_ISAPI, SERIE_RPC2, SERIE_ONVIF, porta_http_de, porta_http_dvr
+from .config import PORTA_HTTP_PADRAO, PORTA_FABRICA  # noqa: F401
 from .http import _http, HTTPBasicAuth, HTTPDigestAuth
 from .saida import _set_thread_stdout
 from .util import _mascara, _ping, _titulo, _xml_val, _xml_iter
@@ -159,7 +160,7 @@ def _serial_intelbras(ip, porta, session_id=None, usuario=None, senha_ok=None,
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def verificar_serial(codigo, porta_http=8080, senha_forcada=None):
+def verificar_serial(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Busca informações do equipamento: serial, modelo, firmware, MAC, nome.
 

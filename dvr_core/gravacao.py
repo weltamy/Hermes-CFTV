@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 from .sessao import _com_logout
 from .config import REQ_TIMEOUT, BUSCA_GRAV_TIMEOUT, SERIE_ISAPI, porta_http_dvr
+from .config import PORTA_HTTP_PADRAO, PORTA_FABRICA  # noqa: F401
 from .http import _http
 from .util import _mascara, _ping, _titulo, _xml_val, _xml_iter, _canal_ignorado
 from .isapi import _autenticar_url
@@ -184,7 +185,7 @@ def _gravacao_recente_intelbras(ip, porta, session_id, canais: int,
 
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def verificar_gravacao_hoje(codigo, porta_http=8080, senha_forcada=None):
+def verificar_gravacao_hoje(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Verifica se o DVR tem gravações reais hoje (desde meia-noite).
     Confirma arquivo gravado no disco — diferente de "canal ativo".
@@ -283,7 +284,7 @@ def verificar_gravacao_hoje(codigo, porta_http=8080, senha_forcada=None):
 # =============================================================================
 
 @_com_logout          # global.logout das sessoes RPC2 ao fim (so na chamada mais externa)
-def gravacao_ultimos_3dias(codigo, porta_http=8080, senha_forcada=None):
+def gravacao_ultimos_3dias(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None):
     """
     Verifica gravações dos últimos 3 dias por canal, dia a dia.
     Objetivo: identificar canais que pararam de gravar (sem gravação por dia inteiro).

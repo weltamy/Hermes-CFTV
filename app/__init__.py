@@ -121,6 +121,15 @@ def create_app():
             return url_for("static", filename=filename, v=v)
         return {"static_v": static_v}
 
+    # Porta HTTP padrao/de fabrica (hermes.toml, [dvr]) para os templates.
+    from dvr_core.config import PORTA_HTTP_PADRAO as _PHP, PORTA_FABRICA as _PF
+    _portas_opcoes = list(dict.fromkeys([_PHP, _PF, 80, 8080]))
+
+    @app.context_processor
+    def _ctx_portas():
+        return {"porta_http_padrao": _PHP, "porta_fabrica": _PF,
+                "portas_http_opcoes": _portas_opcoes}
+
     # Compressao gzip (o Waitress nao comprime). So texto (HTML/JSON/CSS/JS) >= 1 KB,
     # resposta 2xx ja montada em memoria. Fica de fora: /stream/* (HLS), arquivos de
     # static/ (send_file em passthrough; ja tem cache longo), respostas em streaming

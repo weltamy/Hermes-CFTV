@@ -11,7 +11,8 @@ from .base import (ARQUIVO_DVRS, PANEL_API_TOKEN, json, logging, os, requests, t
 # (/api/bot/config, so token + loopback, com ETag). O saida_bot.json virou
 # so contingencia: usado se o painel nao responder e nao houver copia em
 # memoria (ex.: bot subindo com o painel parado).
-PANEL_BOT_CONFIG_URL = os.getenv("PANEL_BOT_CONFIG_URL", "http://127.0.0.1:5000/api/bot/config")
+from .base import _url_painel
+PANEL_BOT_CONFIG_URL = _url_painel("PANEL_BOT_CONFIG_URL", "/api/bot/config")
 _cfg_painel      = {"etag": None, "corpo": None}
 _cfg_painel_lock = threading.Lock()
 
@@ -67,9 +68,11 @@ def parse_hora_hhmm(valor: str, padrao: str) -> time:
 
 
 def carregar_access_control(config: dict):
+    import hermes_config as _hc
+    padrao = _hc.acesso_bot_padrao()
     ac = config.get("access_control", {}) or {}
-    timezone_str = str(ac.get("timezone", "America/Manaus")).strip() or "America/Manaus"
-    weekdays_only = bool(ac.get("weekdays_only", True))
+    timezone_str = str(ac.get("timezone", "")).strip() or padrao["access_timezone"]
+    weekdays_only = bool(ac.get("weekdays_only", padrao["access_weekdays_only"] == "1"))
 
     admin_user_ids = set()
     for x in ac.get("admin_user_ids", []):
@@ -92,8 +95,8 @@ def carregar_access_control(config: dict):
         except Exception:
             pass
 
-    start_time = parse_hora_hhmm(ac.get("start_time"), "07:30")
-    end_time = parse_hora_hhmm(ac.get("end_time"), "18:00")
+    start_time = parse_hora_hhmm(ac.get("start_time"), padrao["access_start_time"])
+    end_time = parse_hora_hhmm(ac.get("end_time"), padrao["access_end_time"])
 
     return {
         "timezone":          timezone_str,

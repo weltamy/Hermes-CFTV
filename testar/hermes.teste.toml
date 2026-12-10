@@ -1,0 +1,10 @@
+# Perfil usado pelos testes (testar/*.py): a frota de exemplo das fixtures.
+# As fixtures foram gravadas com DVRs na porta 8080 e relogio em UTC-4.
+[instalacao]
+fuso = "America/Manaus"
+
+[dvr]
+porta_http_padrao = 8080
+portas_alternativas = [80]
+porta_fabrica = 80
+ntp_intervalo_min = 6

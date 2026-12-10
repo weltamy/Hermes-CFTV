@@ -105,7 +105,7 @@ def backup_sqlite(dest_tmp):
 
 # ── ZIP de banco + código ─────────────────────────────────────────────────────
 EXTENSOES = {".py", ".html", ".json", ".cfg", ".ini", ".env", ".txt", ".bat", ".ps1",
-             ".css", ".js", ".md"}
+             ".css", ".js", ".md", ".toml"}
 IGNORAR   = {"__pycache__", ".git", "venv", "env", ".venv", "node_modules",
              "instance", "backups_locais", "storage", "_to_delete", "logs"}
 # static/ entra inteira (CSS/JS do layout, logos, hls.js) - sem ela o painel

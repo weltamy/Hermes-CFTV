@@ -20,6 +20,7 @@ from urllib.parse import urlsplit
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DIR  = os.path.join(RAIZ, "testar", "fixtures")
 sys.path.insert(0, RAIZ)
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 
 FUNCOES = {"hd": "verificar_hd", "cameras": "verificar_cameras_inoperantes",
            "datetime": "verificar_datetime", "hoje": "verificar_gravacao_hoje",

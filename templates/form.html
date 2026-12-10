@@ -105,9 +105,9 @@
           <div class="form-group" style="flex:1;">
             <label class="form-label">Porta HTTP</label>
             <input type="number" name="http_port" class="form-control"
-                   value="{{ (dvr.http_port or 8080) if dvr else 8080 }}"
-                   min="1" max="65535" placeholder="8080"
-                   title="Porta web/ISAPI do equipamento. Padrao Hermes: 8080">
+                   value="{{ (dvr.http_port or porta_http_padrao) if dvr else porta_http_padrao }}"
+                   min="1" max="65535" placeholder="{{ porta_http_padrao }}"
+                   title="Porta web/ISAPI do equipamento. Padrao desta instalacao: {{ porta_http_padrao }}">
           </div>
           <div class="form-group" style="flex:1;">
             <label class="form-label">Porta RTSP</label>

@@ -174,7 +174,7 @@ if __name__ == "__main__":
         for cmd, (fn, desc) in _COMANDOS.items():
             print(f"  {cmd:<12} {desc}")
         print()
-        print("Opcoes: --porta <n>   (padrao 8080; a porta do cadastro manda)")
+        print(f"Opcoes: --porta <n>   (padrao {PORTA_HTTP_PADRAO}; a porta do cadastro manda)")
         print("        --senha <s>   (forca uma senha, ignora a fila do JSON)")
         sys.exit(0)
 
@@ -187,7 +187,7 @@ if __name__ == "__main__":
 
     # Opcoes nomeadas — extraidas antes de procurar o codigo, para que
     # 'serial 809 --porta 80' e 'serial --porta 80 809' funcionem igual.
-    porta_http    = 8080
+    porta_http    = PORTA_HTTP_PADRAO
     senha_forcada = None
     posicionais   = []
 

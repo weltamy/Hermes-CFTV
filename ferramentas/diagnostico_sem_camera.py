@@ -9,7 +9,7 @@ Uso:
 
 Flags opcionais:
     --workers  N   Paralelo (padrão: 8)
-    --porta    P   Porta HTTP (padrão: 8080)
+    --porta    P   Porta HTTP (padrão: dvr.porta_http_padrao do hermes.toml)
     --saida    F   Arquivo CSV de saída (padrão: sem_camera_erros.csv)
     --limite   N   Processa só os primeiros N DVRs (teste)
 
@@ -34,7 +34,7 @@ sys.path.insert(0, _BASE)
 
 import dvr_tools as mod
 
-PORTA_HTTP = 8080
+PORTA_HTTP = mod.PORTA_HTTP_PADRAO
 NS_STRIP   = re.compile(r'\{[^}]*\}') if False else None  # ver _xml_val abaixo
 
 # Reutiliza helpers internos do dvr_tools
@@ -216,8 +216,8 @@ def main():
     parser = argparse.ArgumentParser(description="Detecta canais SEM CAMERA com sinal ativo")
     parser.add_argument("--workers", type=int,  default=8,
                         help="Threads paralelas (padrão: 8)")
-    parser.add_argument("--porta",   type=int,  default=8080,
-                        help="Porta HTTP dos DVRs (padrão: 8080)")
+    parser.add_argument("--porta",   type=int,  default=PORTA_HTTP,
+                        help=f"Porta HTTP dos DVRs (padrão: {PORTA_HTTP})")
     parser.add_argument("--saida",   default="sem_camera_erros.csv",
                         help="Arquivo CSV de saída")
     parser.add_argument("--limite",  type=int,  default=0,

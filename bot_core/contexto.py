@@ -60,11 +60,15 @@ async def enviar_mensagem_acesso_negado(update_or_query, context: ContextTypes.D
     if not msg:
         return
 
-    access_control = context.bot_data.get("access_control", {
-        "start_time": parse_hora_hhmm("07:30", "07:30"),
-        "end_time": parse_hora_hhmm("18:00", "18:00"),
-        "timezone": "America/Manaus",
-    })
+    access_control = context.bot_data.get("access_control")
+    if not access_control:
+        import hermes_config as _hc
+        _ac = _hc.acesso_bot_padrao()
+        access_control = {
+            "start_time": parse_hora_hhmm(_ac["access_start_time"], "00:00"),
+            "end_time": parse_hora_hhmm(_ac["access_end_time"], "23:59"),
+            "timezone": _ac["access_timezone"],
+        }
 
     reply_markup = montar_teclado_solicitar_acesso() if motivo == "not_allowed" else None
 

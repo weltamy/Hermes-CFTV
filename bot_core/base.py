@@ -92,24 +92,27 @@ TOKEN = os.getenv("BOT_TOKEN", "").strip()
 FFMPEG_BIN = os.getenv("FFMPEG_BIN", "ffmpeg")
 ARQUIVO_DVRS = os.getenv("ARQUIVO_DVRS", "saida_bot.json")
 
-PANEL_API_URL = os.getenv("PANEL_API_URL", "http://127.0.0.1:5000/api/access-requests")
-PANEL_UPDATE_API_URL = os.getenv("PANEL_UPDATE_API_URL", "http://127.0.0.1:5000/api/update-learning")
-PANEL_IMAGE_API_URL = os.getenv("PANEL_IMAGE_API_URL", "http://127.0.0.1:5000/api/save-captured-image")
-PANEL_IMAGE_LIST_API_URL = os.getenv("PANEL_IMAGE_LIST_API_URL", "http://127.0.0.1:5000/api/images")
-PANEL_IMAGE_FILE_API_URL = os.getenv("PANEL_IMAGE_FILE_API_URL", "http://127.0.0.1:5000/api/images")
-PANEL_APPROVE_API_URL = os.getenv("PANEL_APPROVE_API_URL", "http://127.0.0.1:5000/api/access-requests/approve")
-PANEL_REJECT_API_URL = os.getenv("PANEL_REJECT_API_URL", "http://127.0.0.1:5000/api/access-requests/reject")
-# Usada por obter_notifs_solicitacao() -- estava faltando e a funcao levantava
-# NameError, quebrando a edicao das mensagens dos outros admins apos concluir
-# uma solicitacao. Mesma base do PANEL_API_URL: a rota e
-# /api/access-requests/<id>/notifs (app/api/routes.py).
-PANEL_REQUEST_NOTIFS_URL = os.getenv(
-    "PANEL_REQUEST_NOTIFS_URL", "http://127.0.0.1:5000/api/access-requests"
-)
-PANEL_API_TOKEN        = os.getenv("PANEL_API_TOKEN", "").strip()
-PANEL_REGISTRO_ACESSO_URL = os.getenv(
-    "PANEL_REGISTRO_ACESSO_URL", "http://127.0.0.1:5000/api/registrar-acesso"
-)
+# URL do painel: PANEL_BASE_URL (.env) ou bot.painel_url (hermes.toml).
+# As variaveis antigas com a URL completa (PANEL_API_URL, ...) ainda valem.
+import hermes_config as _hc
+PANEL_BASE_URL = (os.getenv("PANEL_BASE_URL") or str(_hc.cfg("bot.painel_url"))).rstrip("/")
+
+
+def _url_painel(var, caminho):
+    return os.getenv(var) or (PANEL_BASE_URL + caminho)
+
+
+PANEL_API_URL             = _url_painel("PANEL_API_URL", "/api/access-requests")
+PANEL_UPDATE_API_URL      = _url_painel("PANEL_UPDATE_API_URL", "/api/update-learning")
+PANEL_IMAGE_API_URL       = _url_painel("PANEL_IMAGE_API_URL", "/api/save-captured-image")
+PANEL_IMAGE_LIST_API_URL  = _url_painel("PANEL_IMAGE_LIST_API_URL", "/api/images")
+PANEL_IMAGE_FILE_API_URL  = _url_painel("PANEL_IMAGE_FILE_API_URL", "/api/images")
+PANEL_APPROVE_API_URL     = _url_painel("PANEL_APPROVE_API_URL", "/api/access-requests/approve")
+PANEL_REJECT_API_URL      = _url_painel("PANEL_REJECT_API_URL", "/api/access-requests/reject")
+# Rota /api/access-requests/<id>/notifs (app/api/routes.py).
+PANEL_REQUEST_NOTIFS_URL  = _url_painel("PANEL_REQUEST_NOTIFS_URL", "/api/access-requests")
+PANEL_API_TOKEN           = os.getenv("PANEL_API_TOKEN", "").strip()
+PANEL_REGISTRO_ACESSO_URL = _url_painel("PANEL_REGISTRO_ACESSO_URL", "/api/registrar-acesso")
 
 # Padrao do mosaico (celula 640x360, q92, 4:4:4) vive em mosaico_comum.py --
 # compartilhado com os scripts standalone para os formatos nao divergirem.

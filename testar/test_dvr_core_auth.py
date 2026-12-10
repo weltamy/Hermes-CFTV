@@ -12,6 +12,7 @@ extracao nao mudou comportamento):
 import hashlib, importlib.machinery as _m, importlib.util as _u, io, os, sys, threading, time
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 
 if len(sys.argv) > 1:
     _l = _m.SourceFileLoader("dt_alvo", os.path.join(RAIZ, sys.argv[1]))

@@ -584,6 +584,7 @@ function jsArg(v){return esc(JSON.stringify(String(v==null?"":v)));}
 function escObj(o){const r={};for(const k in o){const v=o[k];r[k]=(typeof v==="string")?esc(v):v;}return r;}
 const IS_MONITOR      = {{ "true" if is_monitor else "false" }};
 const STREAM_HABILITADO = {{ "true" if stream_habilitado else "false" }};
+const PORTA_HTTP = {{ porta_http_padrao }};
 const PRINT_PERMITIDO   = {{ "true" if current_user.is_admin else "false" }};
 const TOTAL      = {{ total }};
 const POLL_MS    = 15000;
@@ -682,7 +683,7 @@ function renderCard(dd){
 <div class="dc-menu-wrap"><button class="dc-menu-btn" title="Ações" data-menuid="${d.id}" onclick="openPortalMenu(event,${d.id})">⋮</button></div></div>
 <div class="dc-body">${nome?`<div class="dc-nome" title="${d.nome_local}">${nome}</div>`:""}${timerHtml}${hdTimerHtml}${subEstadoHtml}${camerasHtml}${pbHtml}${metaHtml}${tags?`<div class="dc-tags">${tags}</div>`:""}</div>
 ${detHtml}<div class="dc-notify">🔔 <span>Nenhuma notificação restante</span></div>
-<div class="dc-foot"><div class="dc-ip">${d.ip}<span style="opacity:.5">:8080</span></div><div class="dc-acts"><button class="dc-btn" title="Copiar ${d.ip}:8080" onclick="copyIP(${jsArg(raw.ip)},8080,event)">📋</button><button class="dc-btn" title="Verificar agora" id="chk-${d.id}" onclick="checkOne(${d.id})">🔄</button>${STREAM_HABILITADO?`<button class="dc-btn dc-btn-cam" title="Ver câmera ao vivo" ${d.status==='OFFLINE'?'style="opacity:.3;cursor:not-allowed;pointer-events:none;" disabled':''} onclick="openStream(${d.id},${jsArg(raw.codigo)},${parseInt(d.canais_detectados||d.canais)||1},${jsArg(raw.tipo_equipamento||"dvr")},${jsArg(raw.tipo_stream||"")})"><svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M23 7l-7 5 7 5V7z'/><rect x='1' y='5' width='15' height='14' rx='2' ry='2'/></svg></button>`:''}</div></div>
+<div class="dc-foot"><div class="dc-ip">${d.ip}<span style="opacity:.5">:${parseInt(raw.http_port)||PORTA_HTTP}</span></div><div class="dc-acts"><button class="dc-btn" title="Copiar ${d.ip}:${parseInt(raw.http_port)||PORTA_HTTP}" onclick="copyIP(${jsArg(raw.ip)},${parseInt(raw.http_port)||PORTA_HTTP},event)">📋</button><button class="dc-btn" title="Verificar agora" id="chk-${d.id}" onclick="checkOne(${d.id})">🔄</button>${STREAM_HABILITADO?`<button class="dc-btn dc-btn-cam" title="Ver câmera ao vivo" ${d.status==='OFFLINE'?'style="opacity:.3;cursor:not-allowed;pointer-events:none;" disabled':''} onclick="openStream(${d.id},${jsArg(raw.codigo)},${parseInt(d.canais_detectados||d.canais)||1},${jsArg(raw.tipo_equipamento||"dvr")},${jsArg(raw.tipo_stream||"")})"><svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M23 7l-7 5 7 5V7z'/><rect x='1' y='5' width='15' height='14' rx='2' ry='2'/></svg></button>`:''}</div></div>
 ${ts?`<div class="dc-ts">Verificado: ${ts}</div>`:""}</div>`;
 }
 

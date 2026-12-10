@@ -6,6 +6,7 @@ cliente HTTP por thread. Rodar da raiz:  python testar/test_dvr_core_base.py
 import io, os, sys, threading
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, RAIZ)
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 
 from dvr_core import config as C, saida as S, http as H
 import dvr_tools as T

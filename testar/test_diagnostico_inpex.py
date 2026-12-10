@@ -9,6 +9,7 @@ REAIS do IPX-NVR3008DP (10.99.6.19, 2026-10-09). Nao toca a rede nem o banco.
 import os, sys, types
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
+os.environ.setdefault("HERMES_CONFIG", os.path.join(os.path.dirname(os.path.abspath(__file__)), "hermes.teste.toml"))
 
 import onvif_tools as O
 
