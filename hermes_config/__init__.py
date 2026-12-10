@@ -33,6 +33,23 @@ PADROES = {
         # Fuso IANA das unidades (ex.: "America/Sao_Paulo"). Vazio = fuso do servidor.
         "fuso": "",
     },
+    # Servidor web do painel (wsgi.py com Waitress).
+    "servidor": {"host": "0.0.0.0", "porta": 5000, "threads": 24},
+    # Portas locais usadas como trava de instancia unica (127.0.0.1).
+    "travas": {"bot": 47891, "worker": 47892},
+    # Pagina de consumo: como achar cada servico.
+    #   modo "auto": servico Windows (NSSM) no Windows, processo nos outros SO.
+    #   modo "windows" | "processo" forcam um dos dois.
+    # Em modo processo, o servico e o processo python cuja linha de comando
+    # contem o texto em "processos" (ex.: "wsgi.py").
+    "consumo": {
+        "modo": "auto",
+        "processos": {
+            "Hermes-Painel": "wsgi.py",
+            "Hermes-Worker": "worker.py",
+            "Hermes-Bot": "bot.py",
+        },
+    },
     "unidades": {
         # Codigo com sufixo, ex.: "4202 - B". O bot acha todas as unidades de
         # uma base ("4202") pelo que vem antes do separador. Vazio = sem sufixo.
@@ -73,7 +90,7 @@ PADROES = {
     },
     "bot": {
         # URL base do painel para o bot (as variaveis PANEL_*_URL antigas ainda valem).
-        "painel_url": "http://127.0.0.1:5000",
+        "painel_url": "",   # vazio = http://127.0.0.1:<servidor.porta>
         # Valores iniciais do controle de acesso (depois a tela Configuracoes manda).
         "acesso": {
             "dias_uteis": False,

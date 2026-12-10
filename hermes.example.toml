@@ -12,6 +12,28 @@ nome = "Hermes"
 # Usado no controle de acesso do bot e no relogio gravado nos DVRs.
 fuso = "America/Sao_Paulo"
 
+[servidor]
+# Painel web (wsgi.py, Waitress)
+host = "0.0.0.0"
+porta = 5000
+threads = 24
+
+[travas]
+# Portas locais (127.0.0.1) que impedem duas copias do bot/worker rodando juntas.
+bot = 47891
+worker = 47892
+
+[consumo]
+# Pagina /logs/consumo. "auto": servico Windows (NSSM) no Windows, processo no
+# Linux/Docker. "windows" ou "processo" forcam um dos dois.
+modo = "auto"
+
+[consumo.processos]
+# Modo processo: texto da linha de comando que identifica cada servico.
+"Hermes-Painel" = "wsgi.py"
+"Hermes-Worker" = "worker.py"
+"Hermes-Bot" = "bot.py"
+
 [unidades]
 # Codigo com sufixo, ex.: "4202 - B". O bot acha todas as unidades de uma base
 # ("4202") pelo que vem antes do separador. Vazio = codigos sem sufixo.
@@ -56,7 +78,8 @@ digitos_serial = 3
 
 [bot]
 # URL do painel vista pelo bot (PANEL_BASE_URL no .env tambem vale).
-painel_url = "http://127.0.0.1:5000"
+# Vazio = http://127.0.0.1:<servidor.porta>
+painel_url = ""
 
 [bot.acesso]
 # Valores iniciais do controle de acesso; depois a tela Configuracoes manda.

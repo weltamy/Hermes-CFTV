@@ -36,7 +36,8 @@ try:
 except ImportError:
     pass
 
-PORTA_TRAVA = 47892            # instancia unica (o bot usa 47891)
+import hermes_config as _hc
+PORTA_TRAVA = int(_hc.cfg("travas.worker", 47892))   # instancia unica (hermes.toml, [travas])
 
 
 def _logging():

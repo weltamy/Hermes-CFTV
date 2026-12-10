@@ -3,7 +3,7 @@
 app/consumo.py -- consumo dos servicos do Hermes (e do croqui externo, se ligado; sem Flask).
 
 Coleta (thread no Hermes-Worker, `iniciar_thread_consumo()`), a cada INTERVALO_S:
-  - por servico Windows (SERVICOS): situacao, CPU (% de UM nucleo, soma do processo do NSSM e
+  - por servico (SERVICOS; Windows/NSSM ou processo, ver consumo.modo): situacao, CPU (% de UM nucleo, soma do processo do NSSM e
     de todos os filhos -- python, conhost, ffmpeg do stream), memoria (working set, MB),
     threads, handles, PID do python principal (PID novo = reinicio);
   - maquina: CPU total, memoria, disco C:;
@@ -34,7 +34,7 @@ CROQUI_DIR = os.environ.get("CROQUI_DIR") or os.path.normpath(
 INTERVALO_S = 30
 RETENCAO_DIAS = 7
 
-# nome do servico Windows -> arquivos de log (WARNING/ERROR entram em "erros nos logs")
+# nome do servico (Windows/NSSM, ou processo -- ver PROCESSOS) -> arquivos de log (WARNING/ERROR entram em "erros nos logs")
 SERVICOS = {
     "Hermes-Painel": [os.path.join(BASE_DIR, "logs", "painel.log")],
     "Hermes-Worker": [os.path.join(BASE_DIR, "logs", "worker.log")],
@@ -44,6 +44,20 @@ if _hc.ativo("modulos.bot_telegram"):
 if CROQUI_ATIVO:
     SERVICOS["Croqui-Painel"] = [os.path.join(CROQUI_DIR, "logs", "painel.log")]
     SERVICOS["Croqui-Bot"] = [os.path.join(CROQUI_DIR, "logs", "bot.log")]
+
+# Modo processo (Linux, Docker, ou consumo.modo = "processo"): texto da linha de
+# comando que identifica cada servico.
+PROCESSOS = {str(k): str(v) for k, v in (_hc.cfg("consumo.processos") or {}).items()}
+
+
+def usar_servico_windows():
+    modo = str(_hc.cfg("consumo.modo", "auto") or "auto").strip().lower()
+    if modo == "windows":
+        return True
+    if modo == "processo":
+        return False
+    return os.name == "nt"
+
 
 LIMITES = {
     "cpu_servico": 80.0,       # % de um nucleo, por AMOSTRAS_SEGUIDAS (2 min)
@@ -162,13 +176,37 @@ class Coletor:
             return 0.0
         return max(0.0, (total - ant[0]) / (agora - ant[1]) * 100.0)
 
+    def _pid_do_servico(self, nome):
+        """-> (status, pid). Servico Windows (NSSM) ou processo pela linha de comando
+        (consumo.modo no hermes.toml). status "ausente" quando nao acha."""
+        import psutil
+        if usar_servico_windows():
+            try:
+                svc = psutil.win_service_get(nome)
+                return svc.status(), svc.pid()
+            except Exception:
+                return "ausente", None
+        marca = PROCESSOS.get(nome)
+        if not marca:
+            return "ausente", None
+        achados = []
+        for p in psutil.process_iter(["pid", "name", "cmdline", "create_time"]):
+            try:
+                cmd = p.info.get("cmdline") or []
+                if not cmd or not (p.info.get("name") or "").lower().startswith("python"):
+                    continue
+                if any(os.path.basename(c) == marca or c.endswith(os.sep + marca) for c in cmd[1:]):
+                    achados.append((p.info.get("create_time") or 0, p.info["pid"]))
+            except Exception:
+                continue
+        if not achados:
+            return "ausente", None
+        return "running", min(achados)[1]   # o mais antigo: o processo principal
+
     def medir_servico(self, nome, agora):
         import psutil
-        try:
-            svc = psutil.win_service_get(nome)
-            status = svc.status()
-            pid_svc = svc.pid()
-        except Exception:
+        status, pid_svc = self._pid_do_servico(nome)
+        if status == "ausente":
             return {"servico": nome, "status": "ausente", "cpu": None, "mem_mb": None,
                     "threads": None, "handles": None, "pid": None, "inicio": None}
         if status != "running" or not pid_svc:
@@ -190,11 +228,13 @@ class Coletor:
                 rss = p.memory_info().rss / 1048576.0
                 mem += rss
                 threads += p.num_threads()
-                handles += p.num_handles()
+                # handles no Windows, descritores de arquivo nos outros SO
+                handles += p.num_handles() if hasattr(p, "num_handles") else p.num_fds()
                 nome_p = p.name().lower()
                 if nome_p.startswith("ffmpeg"):
                     ffmpeg += 1
-                if principal is None and p.ppid() == pid_svc and nome_p.startswith("python"):
+                if principal is None and nome_p.startswith("python") and (
+                        p.ppid() == pid_svc or (p.pid == pid_svc and not usar_servico_windows())):
                     principal, mem_principal = p, rss
             except Exception:
                 pass

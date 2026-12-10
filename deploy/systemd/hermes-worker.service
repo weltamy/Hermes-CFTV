@@ -1,0 +1,26 @@
+# Hermes -- Rotinas de fundo (monitor, diagnostico, ...)
+# Instalar (como root):
+#   cp deploy/systemd/hermes-*.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now hermes-worker
+# Ajuste User e WorkingDirectory se o Hermes nao estiver em /opt/hermes.
+[Unit]
+Description=Hermes CFTV -- Rotinas de fundo (monitor, diagnostico, ...)
+After=network-online.target
+Wants=network-online.target
+After=hermes-painel.service
+
+[Service]
+Type=simple
+User=hermes
+Group=hermes
+WorkingDirectory=/opt/hermes
+# O .env da pasta e lido pelo proprio Hermes; HERMES_CONFIG aponta outro hermes.toml.
+ExecStart=/opt/hermes/.venv/bin/python /opt/hermes/worker.py
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=20
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

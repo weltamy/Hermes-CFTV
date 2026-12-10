@@ -36,8 +36,8 @@ Hoje suporta **Hikvision/JFL (ISAPI)**, **Intelbras/Dahua (RPC2)** e **INPEX/Uni
 
 - Python 3.13+
 - [ffmpeg](https://ffmpeg.org) no PATH (ou em `FFMPEG_BIN`) para vídeo ao vivo e mosaicos
-- Windows com [NSSM](https://nssm.cc) para rodar como serviço (opcional; em Linux use
-  `gunicorn wsgi:app` ou systemd)
+- Para rodar como serviço: Windows com [NSSM](https://nssm.cc), Linux com systemd ou Docker
+  (veja abaixo)
 
 ## Instalação
 
@@ -86,6 +86,30 @@ de câmera P/B) e `requirements-ferramentas.txt` (scripts avulsos).
 .\configurar_nssm_worker.ps1        # Hermes-Worker (opcional)
 .\agendar_backup_hermes.ps1         # backup diário (como Administrador)
 ```
+
+### Como serviço no Linux (systemd)
+
+```bash
+sudo cp deploy/systemd/hermes-*.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now hermes-painel hermes-worker   # e hermes-bot, se usar o bot
+```
+
+Os arquivos assumem o Hermes em `/opt/hermes`, com o ambiente virtual em `.venv` e o usuário
+`hermes`; ajuste `User` e `WorkingDirectory` se for diferente. Use `HERMES_THREADS=worker` no `.env`.
+
+### Docker (Linux)
+
+```bash
+mkdir -p instance logs storage
+docker compose up -d --build                # painel + worker
+docker compose --profile bot up -d          # + bot Telegram
+```
+
+Antes, crie `.env`, `credentials.json` e `hermes.toml` a partir dos modelos. Os containers usam
+a rede do servidor (`network_mode: host`) para alcançar os DVRs da rede local. Os dados ficam
+nas pastas `instance/`, `logs/` e `storage/` do servidor; `HERMES_UID`/`HERMES_GID` no `.env`
+definem o dono delas.
 
 ## Testes
 
