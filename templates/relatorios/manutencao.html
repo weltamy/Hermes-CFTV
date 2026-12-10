@@ -30,7 +30,7 @@
   {% if rows %}
   <div class="rel-tbl-wrap">
     <table class="rel">
-      <thead><tr><th>Código</th><th>Local</th><th>Zona</th><th>Status DVR</th>
+      <thead><tr><th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th><th>Status DVR</th>
         <th>Canal</th><th>Aberto há</th><th>Atendimento</th><th>Agendamento</th><th>Ações</th></tr></thead>
       <tbody>
         {% for r in rows %}

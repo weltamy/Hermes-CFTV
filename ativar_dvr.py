@@ -11,7 +11,7 @@ Fluxo por DVR (novo / de fabrica, ainda INATIVO):
                      PUT /ISAPI/System/activate (metodo confirmado ao vivo).
   3. USUARIOS     -> cadastra os usuarios padrao (le de credentials.json,
                      mesmos do configurar_dvr.py).
-  4. SENHA ADMIN  -> troca o admin para "<prefixo_senha_admin><3 ultimos digitos do serial>"
+  4. SENHA ADMIN  -> troca a senha do admin conforme dvr.senha_admin.estrategia (hermes.toml)
                      (mesma regra do atualizar_usuarios).
   5. IMPORTAR CFG -> se houver config em configs/<modelo>.bin, importa
                      (DVR reinicia e volta na porta HTTP do arquivo importado).
@@ -375,11 +375,11 @@ def cadastrar_usuarios_e_admin(ip, porta_http, senha_atual, canais=None, _auto=F
                                perfil_usuarios="padrao"):
     """
     Autentica com a senha ATUAL do admin (a de ativacao), cadastra os usuarios
-    e troca a senha do admin para <prefixo_senha_admin><sufixo do serial>.
+    e troca a senha do admin conforme dvr.senha_admin.estrategia (hermes.toml).
     perfil_usuarios: "padrao" (tecnico/sistema/unidade) ou "terceirizado"
     (mesmos + 'temp'). As listas vem do credentials.json (usuarios_padrao /
     usuarios_terceirizado), iguais as usadas em configurar/usuarios.
-    Retorna (ok, nova_senha_admin, modelo, firmware).
+    Retorna (ok, senha_admin_final, modelo, firmware).
     """
     ip = str(ip).strip()
     porta = int(porta_http)
@@ -392,19 +392,20 @@ def cadastrar_usuarios_e_admin(ip, porta_http, senha_atual, canais=None, _auto=F
                                      verbose=True)
     if not auth:
         print(f"  FALHA  admin/{CFG._mascara(senha_atual)} nao autenticou.")
-        return False, None
+        return False, None, "", ""
 
     info = CFG._obter_info_equipamento(ip, porta, auth)
     firmware = info.get("firmware", "")
     build    = info.get("build", "")
     serial   = info.get("serial", "")
     sufixo   = CFG._extrair_sufixo_serial(serial)
-    nova_senha_admin = CFG.senha_admin_por_serial(sufixo)
+    nova_senha_admin = CFG.senha_admin_para(serial)   # None = manter (hermes.toml)
 
     print(f"  Modelo   : {info.get('modelo','') or 'N/D'}")
     print(f"  Serial   : {serial or 'N/D'}  (sufixo '{sufixo}')")
     print(f"  Firmware : {firmware or 'N/D'}  build {build or 'N/D'}")
-    print(f"  Nova senha admin: {_mascara(nova_senha_admin)}")
+    print(f"  Nova senha admin: {_mascara(nova_senha_admin)}" if nova_senha_admin
+          else "  Senha admin: mantida (dvr.senha_admin.estrategia = manter)")
 
     # canais: argumento > deviceInfo > VideoInput > fallback 16
     if not canais and info.get("canais"):
@@ -428,7 +429,7 @@ def cadastrar_usuarios_e_admin(ip, porta_http, senha_atual, canais=None, _auto=F
     compat, msg_fw = CFG._checar_firmware(firmware, build)
     if compat is False:
         print(f"  [BLOQUEADO] {msg_fw}")
-        return False, nova_senha_admin
+        return False, nova_senha_admin or senha_ok, info.get("modelo", ""), firmware
     print(f"  [{'OK' if compat else 'AVISO'}] {msg_fw}")
 
     # --- cadastra usuarios padrao (Session Login p/ AES em V4.83+) ---
@@ -449,6 +450,11 @@ def cadastrar_usuarios_e_admin(ip, porta_http, senha_atual, canais=None, _auto=F
     # --- troca a senha do admin ---
     usuarios = CFG._listar_usuarios(ip, porta, auth)
     uid_admin = next((u["id"] for u in usuarios if u["inherent"]), "1") if usuarios else "1"
+    if not nova_senha_admin:
+        print("  Senha admin mantida (dvr.senha_admin.estrategia = manter).")
+        ok = criados == len(lista_users)
+        return ok, senha_ok, info.get("modelo", ""), firmware
+
     senha_alterada = _trocar_senha_admin(ip, porta, auth, uid_admin, senha_ok,
                                          nova_senha_admin, sess, sess_tag, aes_k)
 

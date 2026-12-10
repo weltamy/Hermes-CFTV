@@ -33,6 +33,21 @@ PADROES = {
         # Fuso IANA das unidades (ex.: "America/Sao_Paulo"). Vazio = fuso do servidor.
         "fuso": "",
     },
+    "unidades": {
+        # Codigo com sufixo, ex.: "4202 - B". O bot acha todas as unidades de
+        # uma base ("4202") pelo que vem antes do separador. Vazio = sem sufixo.
+        "separador_sufixo": " - ",
+        # Nomes dos campos na interface e nas exportacoes (o banco nao muda).
+        "rotulos": {
+            "zona": "Zona", "zonas": "Zonas",
+            "bairro": "Bairro", "bairros": "Bairros",
+            "cliente": "Cliente", "clientes": "Clientes",
+        },
+        # Falha coletiva: o monitor agrupa os equipamentos por estes campos
+        # ("zona" e/ou "cliente") e tambem pela rede inteira (nome_rede).
+        "agrupar_falha_por": ["zona", "cliente"],
+        "nome_rede": "Rede",
+    },
     "dvr": {
         # Porta HTTP (ISAPI/RPC2/ONVIF) usada quando o cadastro nao diz outra.
         "porta_http_padrao": 80,
@@ -50,6 +65,11 @@ PADROES = {
         # Fuso no formato ISAPI (ex.: "CST+3:00:00" = UTC-3). Vazio = calculado
         # a partir de instalacao.fuso.
         "fuso_isapi": "",
+        # Senha do admin ao padronizar/ativar um equipamento (configurar_dvr, ativar_dvr):
+        #   manter         -> nao troca (padrao)
+        #   fixa           -> admin.senha_admin_fixa do credentials.json
+        #   prefixo_serial -> admin.prefixo_senha_admin + ultimos N digitos do serial
+        "senha_admin": {"estrategia": "manter", "digitos_serial": 3},
     },
     "bot": {
         # URL base do painel para o bot (as variaveis PANEL_*_URL antigas ainda valem).
@@ -137,6 +157,13 @@ def cfg(chave, padrao=None):
             return padrao
         no = no[parte]
     return no
+
+
+def rotulos():
+    """Rotulos dos campos (unidades.rotulos), sempre com todas as chaves."""
+    base = dict(PADROES["unidades"]["rotulos"])
+    base.update({k: str(v) for k, v in (cfg("unidades.rotulos") or {}).items()})
+    return base
 
 
 def ativo(chave, padrao=True):

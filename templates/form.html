@@ -45,7 +45,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Cliente / Órgão</label>
+          <label class="form-label">{{ rotulo.cliente }}</label>
           <select name="cliente_id" class="form-control">
             <option value="">-- Não informado --</option>
             {% for c in clientes %}
@@ -58,7 +58,7 @@
           <div class="form-hint">
             Gerencie a lista em
             <a href="{{ url_for('dvrs.clientes_lista') }}" target="_blank"
-               style="color:var(--accent);">Sistema / Clientes</a>.
+               style="color:var(--accent);">Sistema / {{ rotulo.clientes }}</a>.
           </div>
         </div>
 
@@ -75,12 +75,12 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Zona</label>
+            <label class="form-label">{{ rotulo.zona }}</label>
             <input type="text" name="zona" class="form-control"
                    value="{{ dvr.zona if dvr else '' }}" placeholder="Ex: NORTE">
           </div>
           <div class="form-group">
-            <label class="form-label">Bairro</label>
+            <label class="form-label">{{ rotulo.bairro }}</label>
             <input type="text" name="bairro" class="form-control"
                    value="{{ dvr.bairro if dvr else '' }}" placeholder="Ex: FLORES">
           </div>

@@ -47,7 +47,7 @@
           <option value="">Todos os registros</option>
           <option value="local_zona_bairro"
             {% if campo_vazio == 'local_zona_bairro' %}selected{% endif %}>
-            📍 Local / Zona / Bairro vazio
+            📍 Local / {{ rotulo.zona }} / {{ rotulo.bairro }} vazio
             {% if campos_stats.local_zona_bairro %}({{ campos_stats.local_zona_bairro }}){% endif %}
           </option>
           <option value="nome_local" {% if campo_vazio == 'nome_local' %}selected{% endif %}>
@@ -132,13 +132,13 @@
           <th>#</th>
           <th>Código</th>
           <th>
-            Local / Zona
+            Local / {{ rotulo.zona }}
             {% if campo_vazio in ('local_zona_bairro','nome_local','zona','bairro') %}
               <span class="filter-mark">● filtrado</span>
             {% endif %}
           </th>
           <th>
-            Cliente
+            {{ rotulo.cliente }}
             {% if campo_vazio == 'cliente' %}<span class="filter-mark">● filtrado</span>{% endif %}
           </th>
           <th>

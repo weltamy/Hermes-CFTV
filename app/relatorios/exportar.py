@@ -35,9 +35,18 @@ _DANGER_FILL   = PatternFill("solid", fgColor="FEE2E2")
 _OK_FILL       = PatternFill("solid", fgColor="DCFCE7")
 
 
+def _rotulo(texto):
+    """Troca Zona/Bairro/Cliente pelos rotulos da instalacao (unidades.rotulos)."""
+    import hermes_config as _hc
+    r = _hc.rotulos()
+    mapa = {"Zona": r["zona"], "Zonas": r["zonas"], "Bairro": r["bairro"],
+            "Bairros": r["bairros"], "Cliente": r["cliente"], "Clientes": r["clientes"]}
+    return " ".join(mapa.get(p, p) for p in str(texto).split(" "))
+
+
 def _sheet_header(ws, colunas):
     """Escreve a linha de cabeçalho formatada."""
-    ws.append(colunas)
+    ws.append([_rotulo(c) for c in colunas])
     for cell in ws[1]:
         cell.font      = _HEADER_FONT
         cell.fill      = _HEADER_FILL
@@ -109,7 +118,7 @@ def gerar_disponibilidade(offline_24h, zona_rows, now_str):
     _rodape(ws, "Disponibilidade", now_str)
 
     if zona_rows:
-        ws2 = wb.create_sheet("Por Zona")
+        ws2 = wb.create_sheet(_rotulo("Por Zona")[:31])
         _sheet_header(ws2, ["Zona", "Total", "Online", "Inacessíveis", "Disponibilidade %"])
         for i, r in enumerate(zona_rows, 2):
             ws2.append([
@@ -186,7 +195,7 @@ def _aba_gravacao(wb, rows_grav, zonas_grav, trend_grav, meta_dias=30):
             datetime.now().strftime("%d/%m/%Y %H:%M"))
 
     if zonas_grav:
-        ws2 = wb.create_sheet("Gravação por Zona")
+        ws2 = wb.create_sheet(_rotulo("Gravação por Zona")[:31])
         _sheet_header(ws2, ["Zona", "Retenção média (dias)", "Equipamentos medidos",
                             "Críticos", "Alerta", "% da meta"])
         for i, z in enumerate(zonas_grav, 2):

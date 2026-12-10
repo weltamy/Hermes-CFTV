@@ -8,7 +8,7 @@
 <div class="kpi-row">
   <div class="kpi c-red"><div class="kpi-num">{{ rows_cam|length }}</div><div class="kpi-lbl">DVRs com falha</div></div>
   <div class="kpi c-red"><div class="kpi-num">{{ rows_cam|sum(attribute='cameras_sem_sinal') }}</div><div class="kpi-lbl">Câmeras inoperantes</div></div>
-  <div class="kpi c-warn"><div class="kpi-num">{{ zona_cam|length }}</div><div class="kpi-lbl">Zonas afetadas</div></div>
+  <div class="kpi c-warn"><div class="kpi-num">{{ zona_cam|length }}</div><div class="kpi-lbl">{{ rotulo.zonas }} afetadas</div></div>
   <div class="kpi c-blue"><div class="kpi-num">{{ historico|length }}</div><div class="kpi-lbl">Ocorrências 72h</div></div>
 </div>
 
@@ -20,7 +20,7 @@
   {% if rows_cam %}
   <div class="rel-tbl-wrap">
     <table class="rel">
-      <thead><tr><th>Código</th><th>Local</th><th>Zona</th><th>Status DVR</th><th>Canais</th><th>Sem sinal</th><th>% OK</th><th>Desconfigur.</th><th>Verificado</th></tr></thead>
+      <thead><tr><th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th><th>Status DVR</th><th>Canais</th><th>Sem sinal</th><th>% OK</th><th>Desconfigur.</th><th>Verificado</th></tr></thead>
       <tbody>
         {% for r in rows_cam %}
         <tr>
@@ -59,7 +59,7 @@
   <div class="rel-card-head">📊 Resumo por zona</div>
   <div class="rel-tbl-wrap">
     <table class="rel">
-      <thead><tr><th>Zona</th><th>DVRs com falha</th><th>Total câmeras inoperantes</th></tr></thead>
+      <thead><tr><th>{{ rotulo.zona }}</th><th>DVRs com falha</th><th>Total câmeras inoperantes</th></tr></thead>
       <tbody>
         {% for z in zona_cam %}
         <tr>
@@ -80,7 +80,7 @@
   {% if historico %}
   <div class="rel-tbl-wrap">
     <table class="rel">
-      <thead><tr><th>Código</th><th>Local</th><th>Zona</th><th>Canal</th><th>Início</th><th>Duração</th><th>Atendimento</th></tr></thead>
+      <thead><tr><th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th><th>Canal</th><th>Início</th><th>Duração</th><th>Atendimento</th></tr></thead>
       <tbody>
         {% for h in historico %}
         <tr>

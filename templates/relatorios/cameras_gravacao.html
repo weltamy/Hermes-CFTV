@@ -26,7 +26,7 @@
   </div>
   <div class="kpi {% if kpi_zonas_afetadas > 0 %}c-warn{% endif %}">
     <div class="kpi-num">{{ kpi_zonas_afetadas }}</div>
-    <div class="kpi-lbl">Zonas afetadas</div>
+    <div class="kpi-lbl">{{ rotulo.zonas }} afetadas</div>
   </div>
   <div class="kpi c-blue">
     <div class="kpi-num">{{ kpi_ocorrencias_72h }}</div>
@@ -255,7 +255,7 @@
 const RANK_DATA = {
   score: {
     titulo: "⚠️ Ranking — score de prioridade",
-    cols: ["#","Código","Unidade","Zona","Sem sinal","Desconfig.","Intermit.","Score"],
+    cols: ["#","Código","Unidade","{{ rotulo.zona }}","Sem sinal","Desconfig.","Intermit.","Score"],
     rows: [{% for r in rows_int %}
       ["{{ loop.index }}","{{ r.codigo }}","{{ r.nome_local|replace('"','') }}","{{ r.zona }}",
        "{{ r.cameras_sem_sinal }}","{{ r.canais_desconfig_n }}","{{ r.canais_interm_n }}","{{ r.score_int }}"],
@@ -263,7 +263,7 @@ const RANK_DATA = {
   },
   cameras: {
     titulo: "📷 Ranking — câmeras inoperantes",
-    cols: ["#","Código","Unidade","Zona","Status","Sem sinal","% ok"],
+    cols: ["#","Código","Unidade","{{ rotulo.zona }}","Status","Sem sinal","% ok"],
     rows: [{% for r in rows_cam %}
       ["{{ loop.index }}","{{ r.codigo }}","{{ r.nome_local|replace('"','') }}","{{ r.zona }}",
        "{{ r.status }}","{{ r.cameras_sem_sinal }}","{{ r.pct_ok }}%"],
@@ -271,14 +271,14 @@ const RANK_DATA = {
   },
   zona: {
     titulo: "📍 Ranking — piores zonas",
-    cols: ["#","Zona","DVRs com falha","Câmeras sem sinal","% ok"],
+    cols: ["#","{{ rotulo.zona }}","DVRs com falha","Câmeras sem sinal","% ok"],
     rows: [{% for z in zona_rows %}
       ["{{ loop.index }}","{{ z.zona }}","{{ z.dvrs_com_falha|int }}","{{ z.total_sem_sinal|int }}","{{ z.pct_ok }}%"],
     {% endfor %}]
   },
   grav: {
     titulo: "📉 Ranking — menor retenção de gravação",
-    cols: ["#","Código","Unidade","Zona","Dias","Pior canal","Classe","Gravando desde","Uso HD"],
+    cols: ["#","Código","Unidade","{{ rotulo.zona }}","Dias","Pior canal","Classe","Gravando desde","Uso HD"],
     rows: [{% for r in rank_grav %}
       ["{{ loop.index }}","{{ r.codigo }}","{{ (r.nome_local or '')|replace('"','') }}","{{ r.zona or '—' }}",
        "{{ r.dias_txt }}{% if r.projetado %} (proj. {{ r.dias_efetivo }}){% endif %}",
@@ -288,7 +288,7 @@ const RANK_DATA = {
   },
   trend: {
     titulo: "🔻 Ranking — maior queda de retenção",
-    cols: ["#","Código","Unidade","Zona","Há 35 d","Hoje","Variação","Medido em","Classe"],
+    cols: ["#","Código","Unidade","{{ rotulo.zona }}","Há 35 d","Hoje","Variação","Medido em","Classe"],
     rows: [{% for r in grav_trend %}
       ["{{ loop.index }}","{{ r.codigo }}","{{ (r.nome_local or '')|replace('"','') }}","{{ r.zona or '—' }}",
        "{{ r.antes }} d","{{ r.agora }} d","{{ r.variacao }} d","{{ r.dia_antes }}","{{ r.classe_lbl }}"],
@@ -296,7 +296,7 @@ const RANK_DATA = {
   },
   aberto: {
     titulo: "🕐 Ranking — ocorrências mais antigas",
-    cols: ["#","Código","Unidade","Zona","Canal","Aberto há","Início"],
+    cols: ["#","Código","Unidade","{{ rotulo.zona }}","Canal","Aberto há","Início"],
     rows: [{% for r in rank_aberto %}
       ["{{ loop.index }}","{{ r.codigo }}","{{ r.nome_local|replace('"','') }}","{{ r.zona or '—' }}",
        "{{ r.canal or '—' }}","{{ r.dias_aberto }}d ({{ r.horas_aberto }}h)","{{ (r.dt_inicio or '')[:16] }}"],
@@ -383,7 +383,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRankin
     <table class="rel" id="tbl-prio">
       <thead>
         <tr>
-          <th>Código</th><th>Local</th><th>Zona</th><th>Status</th>
+          <th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th><th>Status</th>
           <th style="text-align:center">Sem sinal</th>
           <th style="text-align:center">Desconfig.</th>
           <th style="text-align:center">Intermit.</th>
@@ -479,7 +479,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRankin
     <table class="rel" id="tbl-cam">
       <thead>
         <tr>
-          <th>Código</th><th>Local</th><th>Zona</th><th>Status DVR</th>
+          <th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th><th>Status DVR</th>
           <th>Canais</th><th style="text-align:center">Sem sinal</th>
           <th>% ok</th><th>Desconfig.</th><th>Verificado</th>
         </tr>
@@ -628,7 +628,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRankin
   <div class="rel-tbl-wrap">
     <table class="rel" id="tbl-pb">
       <thead>
-        <tr><th>Código</th><th>Local</th><th>Zona</th><th style="text-align:center">Canais P/B</th>
+        <tr><th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th><th style="text-align:center">Canais P/B</th>
             <th>Canais</th><th>Imagem (clique)</th><th>P/B desde</th><th>Verificado</th></tr>
       </thead>
       <tbody>
@@ -773,7 +773,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRankin
     <table class="rel" id="tbl-grav">
       <thead>
         <tr>
-          <th>Código</th><th>Local</th><th>Zona</th>
+          <th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th>
           <th>Dias</th><th style="text-align:center">Pior canal</th><th>Classe</th>
           <th>Gravando desde</th><th>HD</th><th>Uso HD</th><th>Medido em</th>
         </tr>
@@ -885,7 +885,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRankin
     <table class="rel" id="tbl-trend">
       <thead>
         <tr>
-          <th>Código</th><th>Local</th><th>Zona</th>
+          <th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th>
           <th>Antes</th><th>Hoje</th><th>Variação</th><th>Medido em</th><th>Classe</th>
         </tr>
       </thead>
@@ -919,7 +919,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRankin
     <table class="rel">
       <thead>
         <tr>
-          <th>Código</th><th>Local</th><th>Zona</th>
+          <th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th>
           <th>Canal</th><th>Início</th><th>Duração</th><th>Atendimento</th>
         </tr>
       </thead>

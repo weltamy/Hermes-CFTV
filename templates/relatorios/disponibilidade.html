@@ -161,22 +161,22 @@
 const RANK_DATA = {
   offline: {
     titulo: "🔴 Ranking — mais vezes offline",
-    cols: ["#","Unidade","Código","Zona","Qtd offline"],
+    cols: ["#","Unidade","Código","{{ rotulo.zona }}","Qtd offline"],
     rows: [{% for r in rank_offline %}["{{ loop.index }}","{{ r.nome_local|replace('"','') }}","{{ r.codigo }}","{{ r.secretaria }}","{{ r.contagem }}"],{% endfor %}]
   },
   hd: {
     titulo: "💾 Ranking — erro de HD",
-    cols: ["#","Unidade","Código","Zona","Qtd trocas","Última troca"],
+    cols: ["#","Unidade","Código","{{ rotulo.zona }}","Qtd trocas","Última troca"],
     rows: [{% for r in rank_hd %}["{{ loop.index }}","{{ r.nome_local|replace('"','') }}","{{ r.codigo }}","{{ r.secretaria }}","{{ r.contagem }}","{{ r.ultima_hd_troca_em[:10] if r.ultima_hd_troca_em else '—' }}"],{% endfor %}]
   },
   data_hora: {
     titulo: "🕐 Ranking — erros de data/hora",
-    cols: ["#","Unidade","Código","Zona","Qtd erros","Última ocorrência"],
+    cols: ["#","Unidade","Código","{{ rotulo.zona }}","Qtd erros","Última ocorrência"],
     rows: [{% for r in rank_data_hora %}["{{ loop.index }}","{{ r.nome_local|replace('"','') }}","{{ r.codigo }}","{{ r.secretaria }}","{{ r.contagem }}","{{ r.ultima_data_hora_em[:10] if r.ultima_data_hora_em else '—' }}"],{% endfor %}]
   },
   desconfig: {
     titulo: "⚠️ Ranking — DVR desconfigurado",
-    cols: ["#","Unidade","Código","Zona","Qtd ocorrências"],
+    cols: ["#","Unidade","Código","{{ rotulo.zona }}","Qtd ocorrências"],
     rows: [{% for r in rank_desconfig %}["{{ loop.index }}","{{ r.nome_local|replace('"','') }}","{{ r.codigo }}","{{ r.secretaria }}","{{ r.contagem }}"],{% endfor %}]
   }
 };
@@ -240,7 +240,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRankin
   <div class="rel-card-head">📶 Disponibilidade por zona</div>
   <div class="rel-tbl-wrap">
     <table class="rel">
-      <thead><tr><th>Zona</th><th>Total</th><th>Online</th><th>Inacessíveis</th><th>Disponibilidade</th></tr></thead>
+      <thead><tr><th>{{ rotulo.zona }}</th><th>Total</th><th>Online</th><th>Inacessíveis</th><th>Disponibilidade</th></tr></thead>
       <tbody>
         {% for r in zona_rows %}
         <tr>
@@ -293,7 +293,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRankin
   {% if offline_24h %}
   <div class="rel-tbl-wrap">
     <table class="rel">
-      <thead><tr><th>Código</th><th>Local</th><th>Zona</th><th>Status</th><th>Tempo offline</th><th>Classificação</th><th>Observação</th></tr></thead>
+      <thead><tr><th>Código</th><th>Local</th><th>{{ rotulo.zona }}</th><th>Status</th><th>Tempo offline</th><th>Classificação</th><th>Observação</th></tr></thead>
       <tbody>
         {% for r in offline_24h %}
         <tr>
