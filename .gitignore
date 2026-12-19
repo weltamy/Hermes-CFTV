@@ -4,6 +4,7 @@
 !.env.example
 credentials.json
 hermes.toml
+agente_exclusoes.json
 admin_cache.json
 saida_bot.json
 

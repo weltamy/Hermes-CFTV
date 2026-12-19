@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""bot_core/painel.py -- COMUNICACAO COM O PAINEL (aprendizado: so canais -- CLAUDE.md item 11)
+"""bot_core/painel.py -- COMUNICACAO COM O PAINEL (aprendizado: nenhum -- e da serial_auto, CLAUDE.md item 11)
 (dividido do antigo bot.py em 27/11/2026; codigo sem alteracao)"""
 from .base import (BytesIO, Image, MOSAICO_JPEG_Q, MOSAICO_SUBSAMPLING, PANEL_API_TOKEN, 
     PANEL_API_URL, PANEL_APPROVE_API_URL, PANEL_IMAGE_API_URL, PANEL_IMAGE_FILE_API_URL, 
     PANEL_IMAGE_LIST_API_URL, PANEL_REJECT_API_URL, PANEL_REQUEST_NOTIFS_URL, 
-    PANEL_UPDATE_API_URL, base64, datetime, logging, requests)  # noqa: F401
+    base64, datetime, logging, requests)  # noqa: F401
 
 # =============================================================================
 # COMUNICAÇÃO COM O PAINEL
@@ -67,31 +67,9 @@ def obter_notifs_solicitacao(request_id: int) -> list:
         return []
 
 
-# Aprendizado: o bot envia SOMENTE canais_detectados. Senha e tipo de stream
-# sao exclusivos da thread serial_auto do painel (decisao de 25/09/2026, ver
-# CLAUDE.md item 11) — por isso as chamadas passam None, None de proposito.
-def enviar_aprendizado_para_painel(
-    codigo: str,
-    ip: str,
-    senha_valida: str | None,
-    tipo_stream_validado: str | None,
-    modelo_detectado: str = "",
-    canais_detectados: int | None = None,
-):
-    headers = {"X-Panel-Token": PANEL_API_TOKEN}
-    payload = {
-        "codigo": codigo,
-        "ip": ip,
-        "senha_valida": senha_valida or "",
-        "tipo_stream_validado": tipo_stream_validado or "",
-        "modelo_detectado": modelo_detectado or "",
-        "canais_detectados": canais_detectados if canais_detectados is not None else "",
-    }
-    try:
-        resp = requests.post(PANEL_UPDATE_API_URL, json=payload, headers=headers, timeout=20)
-        resp.raise_for_status()
-    except Exception as e:
-        logging.exception("Falha ao atualizar aprendizado no painel: %s", e)
+# Aprendizado (senha, tipo de stream, modelo e canais) e so da thread serial_auto do
+# painel (CLAUDE.md item 11). O bot so devolvia o proprio cadastro de canais;
+# a chamada saiu em 18/12/2026.
 
 
 def salvar_imagem_no_painel(codigo: str, categoria: str, imagem: Image.Image, origem: str, overwrite: bool = False):

@@ -61,6 +61,14 @@ ok(H.fuso_isapi() == "CST-5:30:00", "Kolkata (UTC+5:30) -> CST-5:30:00")
 usar('[instalacao]\nfuso = "America/Manaus"\n[dvr]\nfuso_isapi = "XYZ+1:00:00"\n')
 ok(H.fuso_isapi() == "XYZ+1:00:00", "dvr.fuso_isapi explicito manda")
 
+# 3b. Fuso RPC2 (Intelbras/Dahua)
+usar('[instalacao]\nfuso = "America/Manaus"\n')
+ok(H.fuso_rpc2() == (24, "Georgetown", ("Georgetown", "Manaus", "La Paz")), "Manaus (UTC-4) -> 24 Georgetown")
+usar('[instalacao]\nfuso = "America/Sao_Paulo"\n')
+ok(H.fuso_rpc2() == (22, "", ()), "Sao Paulo (UTC-3) -> 22, sem nome (nao mexe no TimeZoneDesc)")
+usar('[instalacao]\nfuso = "America/Sao_Paulo"\n[dvr]\nfuso_rpc2 = 22\nfuso_rpc2_nome = "Brasilia"\n')
+ok(H.fuso_rpc2() == (22, "Brasilia", ("Brasilia",)), "dvr.fuso_rpc2 e fuso_rpc2_nome explicitos mandam")
+
 # 4. hora_minuto
 usar('[rotinas.retencao]\nhorario = "07:45"\n[rotinas.pb]\nhorario = "25:99"\n')
 ok(H.hora_minuto("rotinas.retencao.horario", "12:00") == (7, 45), "HH:MM valido")

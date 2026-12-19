@@ -67,8 +67,35 @@ def _auto_width(ws, min_w=10, max_w=45):
         )
 
 
+_RE_DATA = None
+
+
+def _como_data(valor):
+    """'2026-12-10 09:00[:13]' / '2026-12-10' -> (datetime, formato); outro valor -> (valor, None)."""
+    global _RE_DATA
+    if not isinstance(valor, str):
+        return valor, None
+    if _RE_DATA is None:
+        import re
+        _RE_DATA = re.compile(r"^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?$")
+    v = valor.strip()
+    if not _RE_DATA.match(v):
+        return valor, None
+    for fmt, saida in (("%Y-%m-%d %H:%M:%S", "dd/mm/yyyy hh:mm"), ("%Y-%m-%d %H:%M", "dd/mm/yyyy hh:mm"),
+                       ("%Y-%m-%d", "dd/mm/yyyy")):
+        try:
+            return datetime.strptime(v, fmt), saida
+        except ValueError:
+            pass
+    return valor, None
+
+
 def _estilo_linha(ws, row_idx, fill=None):
+    """Borda/zebra da linha; texto de data vira data do Excel (dd/mm/aaaa hh:mm)."""
     for cell in ws[row_idx]:
+        valor, fmt = _como_data(cell.value)
+        if fmt:
+            cell.value, cell.number_format = valor, fmt
         cell.border    = _THIN_BORDER
         cell.alignment = Alignment(vertical="center")
         if fill:
@@ -209,13 +236,14 @@ def _aba_gravacao(wb, rows_grav, zonas_grav, trend_grav, meta_dias=30):
     if trend_grav:
         ws3 = wb.create_sheet("Queda de Retenção")
         _sheet_header(ws3, ["Código", "Local", "Zona", "Antes (dias)",
-                            "Hoje (dias)", "Variação", "Medido em", "Classe"])
+                            "Hoje (dias)", "Variação", "Medido em", "Classe", "Obs"])
         for i, r in enumerate(trend_grav, 2):
             ws3.append([
                 r.get("codigo"), r.get("nome_local"), r.get("zona"),
                 r.get("antes"), r.get("agora"), r.get("variacao"),
                 r.get("dia_antes"),
                 _GRAV_ROTULO.get(r.get("classe"), r.get("classe")),
+                "HD trocado" if r.get("hd_trocado") else "",
             ])
             var = int(r.get("variacao") or 0)
             fill = _DANGER_FILL if var <= -15 else _WARN_FILL if var <= -5 else None
@@ -229,8 +257,8 @@ def gerar_cameras(rows_cam, now_str, grav=None, meta_dias=30):
     ws.title = "Câmeras com Falha"
 
     cols = ["Código", "Local", "Zona", "Bairro", "IP", "Status",
-            "Canais total", "Canais ativos", "Câm. sem sinal",
-            "Desconfigrados", "Intermitentes", "Verificado em"]
+            "Canais total", "Câm. com sinal", "Câm. sem sinal", "% com sinal",
+            "Desconfigurados", "Intermitentes", "Verificado em"]
     _sheet_header(ws, cols)
 
     for i, r in enumerate(rows_cam, 2):
@@ -238,7 +266,7 @@ def gerar_cameras(rows_cam, now_str, grav=None, meta_dias=30):
             r.get("codigo"), r.get("nome_local"), r.get("zona"),
             r.get("bairro"), r.get("ip"), r.get("status"),
             r.get("canais_total"), r.get("canais_ativos"),
-            r.get("cameras_sem_sinal"),
+            r.get("cameras_sem_sinal"), r.get("pct_ok"),
             r.get("canais_desconfig"), r.get("canais_intermitentes"),
             r.get("verificado_em"),
         ])
@@ -262,41 +290,21 @@ def gerar_cameras(rows_cam, now_str, grav=None, meta_dias=30):
 # Manutenção
 # ---------------------------------------------------------------------------
 
-def gerar_manutencao(rows, now_str):
-    wb = _new_wb("Manutenção Aberta")
-    ws = wb.active
-    ws.title = "Manutenção Aberta"
-
-    cols = ["Código", "Local", "Zona", "Bairro", "IP",
-            "Canal", "Aberto em", "Horas aberto",
-            "Status", "Agendado para", "Observação"]
-    _sheet_header(ws, cols)
-
-    STATUS_FILL = {
-        "pendente":   _DANGER_FILL,
-        "programado": _WARN_FILL,
-        "concluido":  _OK_FILL,
-    }
-    for i, r in enumerate(rows, 2):
-        ws.append([
-            r.get("codigo"), r.get("nome_local"), r.get("zona"),
-            r.get("bairro"), r.get("ip"),
-            r.get("canal"), r.get("dt_inicio"),
-            r.get("duracao_aberto"),
-            r.get("status_atend"), r.get("dt_agendamento"),
-            r.get("observacao"),
-        ])
-        fill = STATUS_FILL.get(str(r.get("status_atend") or "").lower())
-        _estilo_linha(ws, i, fill)
-
-    _auto_width(ws)
-    _rodape(ws, "Manutenção", now_str)
-    return _to_bytes(wb)
-
-
 # ---------------------------------------------------------------------------
 # Equipamentos
 # ---------------------------------------------------------------------------
+
+def _motivo_alerta_hd(r):
+    """Mesmo texto da coluna Status HD da tela (equipamentos.html)."""
+    if r.get("hd_sem_disco_real"):
+        return "Sem disco"
+    if r.get("hd_erro_fisico"):
+        return "Erro fisico"
+    if r.get("hd_subdim"):
+        return "Subdimensionado (%d cameras, esperado %.0f GB)" % (
+            int(r.get("cameras_em_uso") or 0), float(r.get("hd_padrao_gb") or 0))
+    return ""
+
 
 def gerar_equipamentos(rows_eq, alertas_hd, now_str):
     wb = _new_wb("Equipamentos")
@@ -326,12 +334,12 @@ def gerar_equipamentos(rows_eq, alertas_hd, now_str):
     if alertas_hd:
         ws2 = wb.create_sheet("Alertas HD")
         _sheet_header(ws2, ["Código", "Local", "Zona", "Modelo",
-                             "HD (GB)", "HD uso %", "Status HD", "Verificado em"])
+                             "HD (GB)", "HD uso %", "Status HD", "Motivo", "Verificado em"])
         for i, r in enumerate(alertas_hd, 2):
             ws2.append([
                 r.get("codigo"), r.get("nome_local"), r.get("zona"), r.get("modelo"),
                 r.get("hd_capacidade_gb"), r.get("hd_uso_pct"),
-                r.get("hd_status"), r.get("verificado_em"),
+                r.get("hd_status"), _motivo_alerta_hd(r), r.get("verificado_em"),
             ])
             _estilo_linha(ws2, i, _WARN_FILL)
         _auto_width(ws2)
@@ -341,33 +349,39 @@ def gerar_equipamentos(rows_eq, alertas_hd, now_str):
 
 
 # ---------------------------------------------------------------------------
-# Prioridade de Atendimento (interferencia)
+# Busca (selecao de clientes/zonas/situacao) -- relatorios/busca.py
 # ---------------------------------------------------------------------------
 
-def gerar_interferencia(rows_int, now_str):
-    wb = _new_wb("Prioridade de Atendimento")
+_SIT_ROTULO = {"online": "Online", "offline": "Offline", "semleitura": "Sem leitura"}
+
+
+def gerar_busca(rows, now_str):
+    """rows: linhas de busca.dados_busca ja filtradas. Abas Por cliente e DVRs."""
+    from .busca import agregar
+    wb = _new_wb("Busca")
     ws = wb.active
-    ws.title = "Prioridade de Atendimento"
-
-    cols = ["Rank", "Código", "Local", "Zona", "Bairro",
-            "Status", "Câm. sem sinal", "Desconfigrados",
-            "Intermitentes", "Score", "Verificado em"]
-    _sheet_header(ws, cols)
-
-    for i, r in enumerate(rows_int, 2):
-        score = int(r.get("score_int") or 0)
-        ws.append([
-            i - 1,
-            r.get("codigo"), r.get("nome_local"), r.get("zona"), r.get("bairro"),
-            r.get("status"),
-            r.get("cameras_sem_sinal"), r.get("canais_desconfig_n"),
-            r.get("canais_interm_n"), score, r.get("verificado_em"),
-        ])
-        fill = _DANGER_FILL if score >= 6 else _WARN_FILL if score >= 3 else None
-        _estilo_linha(ws, i, fill)
-
+    ws.title = "Por cliente"
+    _sheet_header(ws, ["Cliente", "DVRs", "Online", "Offline", "Sem leitura",
+                       "Cameras em uso", "Sem sinal", "% com sinal"])
+    clientes = sorted({r["cliente"] for r in rows})
+    linhas = [(c, agregar([r for r in rows if r["cliente"] == c])) for c in clientes]
+    linhas.append(("TOTAL", agregar(rows)))
+    for i, (c, t) in enumerate(linhas, 2):
+        ws.append([c, t["n"], t["on"], t["off"], t["sl"], t["a"] + t["s"], t["s"], t["pct"]])
+        p = t["pct"]
+        _estilo_linha(ws, i, None if p is None else _DANGER_FILL if p < 75 else _WARN_FILL if p < 90 else None)
     _auto_width(ws)
-    _rodape(ws, "Prioridade de Atendimento", now_str)
+    _rodape(ws, "Busca", now_str)
+
+    ws2 = wb.create_sheet("DVRs")
+    _sheet_header(ws2, ["Codigo", "Local", "Cliente", "Zona", "Situacao", "Status monitor",
+                        "Cameras com sinal", "Sem sinal", "Diagnostico"])
+    for i, r in enumerate(rows, 2):
+        online = r["sit"] == "online"
+        ws2.append([r["codigo"], r["local"], r["cliente"], r["zona"], _SIT_ROTULO.get(r["sit"], r["sit"]),
+                    r["status"], r["a"] if online else None, r["s"] if online else None, r["verificado"]])
+        _estilo_linha(ws2, i, _DANGER_FILL if r["sit"] == "offline" else _WARN_FILL if r["s"] else None)
+    _auto_width(ws2)
     return _to_bytes(wb)
 
 

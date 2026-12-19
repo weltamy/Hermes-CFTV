@@ -319,6 +319,7 @@ def api_dashboard_devices():
                    COALESCE(pb.n,0)  AS pb_n,
                    COALESCE(pb.nb,0) AS pb_nb,
                    COALESCE(pb.chs,'') AS pb_chs,
+                   COALESCE(pb.desde,'') AS pb_desde,
                    CASE WHEN EXISTS(
                        SELECT 1 FROM dvr_camera_hist ch
                        WHERE ch.dvr_id=d.id AND ch.dt_fim IS NULL
@@ -352,6 +353,8 @@ def api_dashboard_devices():
         "cameras_pb":          r["pb_n"],
         "cameras_pb_barra":    r["pb_nb"],
         "pb_canais":           canais_pb_txt(r["pb_chs"]) if r["pb_n"] else "",
+        # dia (AAAA-MM-DD) do canal P/B mais novo do DVR: ordena os ONLINE no filtro P/B
+        "pb_desde":            r["pb_desde"] if r["pb_n"] else "",
         "canais":              r["canais"] or 1,
         "canais_detectados":   r["canais_detectados"] or 0,
         # tipo_equipamento: so a logica de HD usa. Quem decide o PTZ no player

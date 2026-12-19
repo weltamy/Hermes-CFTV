@@ -280,6 +280,9 @@ def init_db():
         "grav_falhas INTEGER NOT NULL DEFAULT 0",
         "sub_estado TEXT DEFAULT ''",
         "hd_erro_desde TEXT DEFAULT ''",
+        # quando a checagem de gravacao AO VIVO tirou o DVR do DESCONFIGURADO:
+        # medicao do diagnostico mais velha que isto nao vale (ver monitor)
+        "grav_vivo_ok_em TEXT DEFAULT ''",
     ]:
         adicionar_coluna_se_necessario(db, "dvr_monitor", col)
 

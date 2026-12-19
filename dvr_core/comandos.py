@@ -6,7 +6,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 
 from .sessao import _com_logout
-from .config import REQ_TIMEOUT, SERIE_ISAPI, NTP_SERVIDOR, NTP_INTERVALO, TZ_ISAPI, porta_http_dvr
+from .config import (REQ_TIMEOUT, SERIE_ISAPI, NTP_SERVIDOR, NTP_INTERVALO, TZ_ISAPI, porta_http_dvr,
+                     TZ_RPC2, TZ_RPC2_DESC, TZ_RPC2_DESCS_ACEITAS)
 from .config import PORTA_HTTP_PADRAO, PORTA_FABRICA  # noqa: F401
 from .http import _http
 from .util import _mascara, _ping, _titulo, _xml_val
@@ -168,6 +169,28 @@ def _ajustar_datetime_isapi(ip, porta, auth_obj) -> dict:
     return resultados
 
 
+ESPERA_FUSO_S = 8   # alguns firmwares levam segundos para aplicar o fuso novo
+
+
+def _tabela_ntp_rpc2(atual: dict | None) -> dict:
+    """Tabela NTP para o setConfig: parte da atual e troca servidor/periodo/fuso.
+    Mandar so Enable/Address/Port/UpdatePeriod fazia o firmware zerar o TimeZone
+    (0 = UTC+00:00). Mantem o TimeZoneDesc se ja for um nome aceito do mesmo fuso;
+    sem nome conhecido para o fuso, nao mexe no TimeZoneDesc."""
+    tabela = dict(atual) if isinstance(atual, dict) else {}
+    tabela.update({"Enable": True, "Address": NTP_SERVIDOR, "Port": 123,
+                   "UpdatePeriod": NTP_INTERVALO, "TimeZone": TZ_RPC2})
+    if TZ_RPC2_DESC and tabela.get("TimeZoneDesc") not in TZ_RPC2_DESCS_ACEITAS:
+        tabela["TimeZoneDesc"] = TZ_RPC2_DESC
+    return tabela
+
+
+def _ler_tabela_rpc2(ip, porta, session_id, nome) -> dict | None:
+    r = _rpc2_call(ip, porta, session_id, "configManager.getConfig", {"name": nome})
+    tabela = r.get("params", {}).get("table") if r.get("result") is True else None
+    return tabela if isinstance(tabela, dict) else None
+
+
 def _ajustar_datetime_intelbras(ip, porta, session_id) -> dict:
     resultados = {}
 
@@ -187,6 +210,29 @@ def _ajustar_datetime_intelbras(ip, porta, session_id) -> dict:
                 pass
 
     resultados["offset_dvr"] = {"segundos": offset_segundos}
+
+    # 0) Fuso + NTP ANTES da hora: com o DVR em UTC+00:00 a troca de fuso
+    #    move o relogio algumas horas depois de gravado e a verificacao /
+    #    compensacao abaixo mediam a hora errada.
+    ntp_lido = _ler_tabela_rpc2(ip, porta, session_id, "NTP")
+    fuso_mudou = (ntp_lido or {}).get("TimeZone") != TZ_RPC2
+    r_ntp = _rpc2_call(ip, porta, session_id, "configManager.setConfig", {
+        "name": "NTP", "table": _tabela_ntp_rpc2(ntp_lido)
+    })
+    ok_ntp = r_ntp.get("result") is True
+    resultados["set_ntp"] = {"ok": ok_ntp, "resp": "OK" if ok_ntp else str(r_ntp.get("error", ""))}
+
+    if not ok_ntp and r_ntp.get("error", {}).get("code") == 285278249:
+        r_lntp = _rpc2_call(ip, porta, session_id, "configManager.setConfig", {
+            "name": "LocalNTP",
+            "table": _tabela_ntp_rpc2(_ler_tabela_rpc2(ip, porta, session_id, "LocalNTP"))
+        })
+        resultados["set_ntp_local"] = {"ok": r_lntp.get("result") is True,
+                                        "resp": "OK" if r_lntp.get("result") else str(r_lntp.get("error", ""))}
+    ntp_ok = ok_ntp or resultados.get("set_ntp_local", {}).get("ok")
+    if ntp_ok and fuso_mudou:
+        print(f"  Fuso trocado (indice {TZ_RPC2}) — aguardando {ESPERA_FUSO_S}s o DVR aplicar")
+        time.sleep(ESPERA_FUSO_S)
 
     def _enviar_hora(ts):
         try:
@@ -244,22 +290,6 @@ def _ajustar_datetime_intelbras(ip, porta, session_id) -> dict:
                                       "ok": abs(novo_diff) <= 60}
         print(f"  Verificacao : DVR={nova_hora}  diff={abs(novo_diff)}s")
 
-    r_ntp = _rpc2_call(ip, porta, session_id, "configManager.setConfig", {
-        "name": "NTP",
-        "table": {"Enable": True, "Address": NTP_SERVIDOR,
-                  "Port": 123, "UpdatePeriod": NTP_INTERVALO}
-    })
-    ok_ntp = r_ntp.get("result") is True
-    resultados["set_ntp"] = {"ok": ok_ntp, "resp": "OK" if ok_ntp else str(r_ntp.get("error", ""))}
-
-    if not ok_ntp and r_ntp.get("error", {}).get("code") == 285278249:
-        r_lntp = _rpc2_call(ip, porta, session_id, "configManager.setConfig", {
-            "name": "LocalNTP",
-            "table": {"Enable": True, "Address": NTP_SERVIDOR,
-                      "Port": 123, "UpdatePeriod": NTP_INTERVALO}
-        })
-        resultados["set_ntp_local"] = {"ok": r_lntp.get("result") is True,
-                                        "resp": "OK" if r_lntp.get("result") else str(r_lntp.get("error", ""))}
     return resultados
 
 

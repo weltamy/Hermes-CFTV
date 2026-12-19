@@ -6,7 +6,6 @@ from .base import (BytesIO, ContextTypes, GLOBAL_TO_PER_CH, Image, InlineKeyboar
 from .imagem import (animacao_processando, dvr_online, enviar_foto_com_retry, 
     montar_fila_senhas, montar_texto_offline, obter_tipos_teste)  # noqa: F401
 from .menus import (obter_message_obj)  # noqa: F401
-from .painel import (enviar_aprendizado_para_painel)  # noqa: F401
 from .print_vivo import (capturar_canais)  # noqa: F401
 
 # =============================================================================
@@ -20,7 +19,7 @@ async def processar_adicionar_historico(update_or_query, context: ContextTypes.D
 
     Fluxo:
       1. Captura canais (igual ao processar_dvr)
-      2. Envia aprendizado
+      2. (aprendizado de canais: so a serial_auto do painel, 18/12/2026)
       3. Envia foto como prévia com botões inline confirm_hist:<chave> / cancel_hist:<chave>
       4. Salva em context.user_data[PREVIEW_KEY_HISTORY] o objeto PIL já montado
       5. O callback handler finaliza (salva ou descarta)
@@ -54,12 +53,6 @@ async def processar_adicionar_historico(update_or_query, context: ContextTypes.D
 
             senha_usada, tipo_usado = await capturar_canais(
                 dvr, codigo, usuario, senhas, tipos_teste, canais, imagens
-            )
-
-            # Envia aprendizado antes da confirmação — não depende de salvar a imagem
-            await asyncio.to_thread(
-                enviar_aprendizado_para_painel,
-                codigo, dvr["ip"], None, None, "", canais
             )
 
             mosaico_bytes = combinar_mosaico(imagens)
