@@ -48,7 +48,7 @@ def _testar_onvif(dvr, codigo, porta_http, senha_ok, senha_forcada):
         print(f"  Hora do gravador : {dvr_dt.strftime('%Y-%m-%d %H:%M:%S')}")
         print(f"  Hora local       : {agora.strftime('%Y-%m-%d %H:%M:%S')}")
         print(f"  Diferenca        : {_formatar_diff(diff_s)}")
-        print(f"  Status           : {'OK' if diff_s <= 600 else 'ERRO (limite 10min)'}")
+        print(f"  Status           : {'OK' if diff_s <= _st.LIMITE_DT_S else f'ERRO (limite {_st.LIMITE_DT_S // 60}min)'}")
     else:
         print("  FALHA  endpoint de data/hora nao respondeu")
 
@@ -232,7 +232,7 @@ def monitorar(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None, retry_on
       DESCONFIGURADO          — porta ok mas canal(is) sem gravacao nos ultimos 3 dias
                                 OU porta configurada sem resposta, DVR responde na porta 80
       ERRO DE HD              — autenticado mas HD com problema
-      ERRO DE DATA/HORA       — autenticado mas relógio desajustado > 10min
+      ERRO DE DATA/HORA       — autenticado mas relógio desajustado > 3min
       ERRO DE HD+OFFLINE      — tinha ERRO DE HD e agora está offline
       ERRO DE HD+DESCONFIGURADO — tinha ERRO DE HD e agora está desconfigurado
       ERRO DE HD+DATA/HORA    — HD com problema E relógio desajustado
@@ -436,7 +436,7 @@ def monitorar(codigo, porta_http=PORTA_HTTP_PADRAO, senha_forcada=None, retry_on
 
     resultado_base["detalhe_hd"] = detalhe_hd
 
-    # ── 4. Verifica Data/Hora — tolerância 10 minutos ─────────────────────────
+    # ── 4. Verifica Data/Hora — tolerância 3 minutos (status.LIMITE_DT_S) ─────────────────────────
     erro_dt      = False
     detalhe_dt   = "ok"
 

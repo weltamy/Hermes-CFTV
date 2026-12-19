@@ -678,7 +678,7 @@ function renderCard(dd){
   const metaHtml=(_mod||_mar)
     ?`<div class="dc-meta${_mod&&_mar?"":" solo"}" title="${[_mod,_mar].filter(Boolean).join(" — ")}" style="--dcd:-${((d.id*13)%70)/10}s"><span class="m-model">${_mod}</span><span class="m-brand">${_mar}</span></div>`
     :"";
-  return`<div class="dvr-card" data-id="${d.id}" data-status="${st}" data-codigo="${d.codigo}" data-sub="${d.sub_estado||""}" data-camsinal="${d.cameras_sem_sinal||0}" data-pb="${d.cameras_pb||0}">
+  return`<div class="dvr-card" data-id="${d.id}" data-status="${st}" data-codigo="${d.codigo}" data-sub="${d.sub_estado||""}" data-camsinal="${d.cameras_sem_sinal||0}" data-pb="${d.cameras_pb||0}" data-pbdesde="${esc(d.pb_desde||"")}">
 <div class="dc-head"><div class="dc-dot"></div><div class="dc-title" title="${d.codigo}${nome?' — '+d.nome_local:''}">${d.codigo}</div><div class="dc-badge">${badge}</div>
 <div class="dc-menu-wrap"><button class="dc-menu-btn" title="Ações" data-menuid="${d.id}" onclick="openPortalMenu(event,${d.id})">⋮</button></div></div>
 <div class="dc-body">${nome?`<div class="dc-nome" title="${d.nome_local}">${nome}</div>`:""}${timerHtml}${hdTimerHtml}${subEstadoHtml}${camerasHtml}${pbHtml}${metaHtml}${tags?`<div class="dc-tags">${tags}</div>`:""}</div>
@@ -730,7 +730,7 @@ function patchCard(id,status,verificado_em,detalhe_hd="",detalhe_dt="",offline_d
   }else{if(camEl)camEl.remove();}
   // faixa P/B -- pb=null (checar 1 DVR) nao mexe: a varredura P/B e diaria
   if(pb){
-    card.setAttribute("data-pb",pb.n||0);
+    card.setAttribute("data-pb",pb.n||0);card.setAttribute("data-pbdesde",pb.desde||"");
     let pbEl=card.querySelector(".dc-pb-alerta");
     if(statusAcessivel&&pb.n>0){
       if(!pbEl){pbEl=document.createElement("div");pbEl.className="dc-pb-alerta";const m=body?.querySelector(".dc-meta");if(m)m.before(pbEl);else if(body)body.appendChild(pbEl);}
@@ -754,6 +754,8 @@ function reordenarGrid(){
     if(ordemAtual==="codigo")return(a.getAttribute("data-codigo")||"").localeCompare(b.getAttribute("data-codigo")||"","pt-BR",{numeric:true,sensitivity:"base"});
     const pa=getPrio(a.getAttribute("data-status")||""),pb=getPrio(b.getAttribute("data-status")||"");
     if(pa!==pb)return pa-pb;
+    /* filtro P/B: dentro dos ONLINE, o P/B mais novo primeiro (a ordem dos status nao muda) */
+    if(filterStatus==="__pb__"&&pa===STATUS_PRIO["ONLINE"]){const da=a.getAttribute("data-pbdesde")||"",db=b.getAttribute("data-pbdesde")||"";if(da!==db)return db.localeCompare(da);}
     if(pa===1||pa===2){const ta=a.querySelector(".dc-offline-timer")?.getAttribute("data-since"),tb=b.querySelector(".dc-offline-timer")?.getAttribute("data-since"),va=ta?new Date(ta.replace(" ","T")).getTime():Infinity,vb=tb?new Date(tb.replace(" ","T")).getTime():Infinity;if(va!==vb)return va-vb;}
     return(a.getAttribute("data-codigo")||"").localeCompare(b.getAttribute("data-codigo")||"","pt-BR",{numeric:true,sensitivity:"base"});
   });
@@ -840,7 +842,7 @@ async function refreshCardStatuses(forcarReordenacao=false){
   else if(filterStatus==="__sem_check__")devs=devs.filter(d=>!d.status);
   else if(filterStatus==="__cameras__")devs=devs.filter(d=>(d.cameras_sem_sinal||0)>0);
   else if(filterStatus==="__pb__")devs=devs.filter(d=>(d.cameras_pb||0)>0);
-  devs.forEach(d=>{const card=_card(d.id),sg=_sig(d);if(!card){grid.insertAdjacentHTML("beforeend",renderCard(d));_sigs.set(d.id,sg);mudouStatus=true;}else{if(_sigs.get(d.id)===sg)return;_sigs.set(d.id,sg);if((card.getAttribute("data-status")||"")!==(d.status||""))mudouStatus=true;patchCard(d.id,d.status,d.verificado_em,d.detalhe_hd||"",d.detalhe_dt||"",d.offline_desde||"",d.detalhe_grav||"",d.sub_estado||"",d.cameras_sem_sinal||0,d.cameras_atendimento||false,d.hd_erro_desde||"",{n:d.cameras_pb||0,nb:d.cameras_pb_barra||0,canais:d.pb_canais||""});}});
+  devs.forEach(d=>{const card=_card(d.id),sg=_sig(d);if(!card){grid.insertAdjacentHTML("beforeend",renderCard(d));_sigs.set(d.id,sg);mudouStatus=true;}else{if(_sigs.get(d.id)===sg)return;_sigs.set(d.id,sg);if((card.getAttribute("data-status")||"")!==(d.status||""))mudouStatus=true;patchCard(d.id,d.status,d.verificado_em,d.detalhe_hd||"",d.detalhe_dt||"",d.offline_desde||"",d.detalhe_grav||"",d.sub_estado||"",d.cameras_sem_sinal||0,d.cameras_atendimento||false,d.hd_erro_desde||"",{n:d.cameras_pb||0,nb:d.cameras_pb_barra||0,canais:d.pb_canais||"",desde:d.pb_desde||""});}});
   allDevices=data.devices;
   if((forcarReordenacao||mudouStatus)&&ordemAtual==="prioridade")reordenarGrid();
 }

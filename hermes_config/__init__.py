@@ -82,6 +82,10 @@ PADROES = {
         # Fuso no formato ISAPI (ex.: "CST+3:00:00" = UTC-3). Vazio = calculado
         # a partir de instalacao.fuso.
         "fuso_isapi": "",
+        # Fuso Intelbras/Dahua (RPC2): indice da lista do firmware (24 = UTC-04:00)
+        # e nome (TimeZoneDesc). Vazio = calculado de instalacao.fuso.
+        "fuso_rpc2": "",
+        "fuso_rpc2_nome": "",
         "marca_padrao": "hikvision",
         # Senha do admin ao padronizar/ativar um equipamento (configurar_dvr, ativar_dvr):
         #   manter         -> nao troca (padrao)
@@ -118,6 +122,11 @@ PADROES = {
         "aba_geral": "GERAL",
         "aba_mais_dias_prefixo": "OFF A MAIS DE",
         "secao_offline": "DVRS OFFLINE",
+    },
+    # ferramentas/checar_config.py: nome padrao do equipamento = "<prefixo> - <codigo>".
+    # Prefixo por cliente (ex.: {"CLIENTE A" = "CA"}); cliente fora da lista = o proprio nome.
+    "checar_config": {
+        "prefixo_por_cliente": {},
     },
     # Cada rotina de fundo pode ser desligada com ativo = false.
     "rotinas": {
@@ -240,6 +249,51 @@ def fuso():
     return (str(cfg("instalacao.fuso", "") or "").strip()) or _fuso_do_sistema()
 
 
+def _deslocamento_seg():
+    """Deslocamento ATUAL de fuso() em relacao ao UTC, em segundos (UTC-4 = -14400)."""
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        return int(datetime.now(ZoneInfo(fuso())).utcoffset().total_seconds())
+    except Exception:
+        return -time.timezone
+
+
+# Lista de fusos do firmware Intelbras/Dahua (RPC2, campo NTP.TimeZone):
+# deslocamento em minutos -> indice.
+_FUSOS_RPC2 = {
+    0: 0, 60: 1, 120: 2, 180: 3, 210: 4, 240: 5, 270: 6, 300: 7, 330: 8, 345: 9,
+    360: 10, 390: 11, 420: 12, 480: 13, 540: 14, 570: 15, 600: 16, 660: 17,
+    720: 18, 780: 19, -60: 20, -120: 21, -180: 22, -210: 23, -240: 24, -300: 25,
+    -360: 26, -420: 27, -480: 28, -540: 29, -600: 30, -660: 31, -720: 32,
+}
+# Nome que o firmware mostra (TimeZoneDesc) por indice, quando conhecido.
+# O primeiro e o gravado; os demais sao aceitos sem regravar (mesmo deslocamento).
+_NOMES_RPC2 = {
+    24: ("Georgetown", "Manaus", "La Paz"),
+}
+
+
+def fuso_rpc2():
+    """
+    Fuso no formato RPC2 (Intelbras/Dahua): (indice, nome, nomes_aceitos).
+    dvr.fuso_rpc2 (indice) e dvr.fuso_rpc2_nome mandam; senao o indice sai do
+    deslocamento ATUAL de fuso(). nome vazio = nao mexe no TimeZoneDesc do equipamento.
+    """
+    explicito = cfg("dvr.fuso_rpc2", "")
+    if explicito not in ("", None):
+        indice = int(explicito)
+    else:
+        indice = _FUSOS_RPC2.get(_deslocamento_seg() // 60, 0)
+    nome = str(cfg("dvr.fuso_rpc2_nome", "") or "").strip()
+    aceitos = _NOMES_RPC2.get(indice, ())
+    if nome:
+        aceitos = (nome,) + tuple(n for n in aceitos if n != nome)
+    else:
+        nome = aceitos[0] if aceitos else ""
+    return indice, nome, aceitos
+
+
 def fuso_isapi():
     """
     Fuso no formato ISAPI/POSIX ("CST+4:00:00" = UTC-4: o sinal e invertido).
@@ -249,13 +303,7 @@ def fuso_isapi():
     explicito = str(cfg("dvr.fuso_isapi", "") or "").strip()
     if explicito:
         return explicito
-    try:
-        from datetime import datetime
-        from zoneinfo import ZoneInfo
-        desloc = datetime.now(ZoneInfo(fuso())).utcoffset()
-        seg = int(desloc.total_seconds())
-    except Exception:
-        seg = -time.timezone
+    seg = _deslocamento_seg()
     sinal = "-" if seg > 0 else "+"
     seg = abs(seg)
     return f"CST{sinal}{seg // 3600}:{(seg % 3600) // 60:02d}:00"

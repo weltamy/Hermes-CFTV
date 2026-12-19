@@ -13,6 +13,11 @@ gravando apenas quando o valor muda:
                     dvrs.ultima_senha_valida
   gateway           dvrs.gateway               gateway IPv4 (ISAPI Network/interfaces ·
                                                RPC2/CGI Network · ONVIF) — mesma sessao
+  canais            dvrs.canais +              quantidade lida do equipamento; SO grava
+                    dvrs.canais_detectados     quando o serial mudou (DVR trocado). Sem
+                                               troca, divergencia so vai para o log.
+                                               (18/12/2026: saiu do bot, que so devolvia
+                                               o proprio cadastro.)
 
 Intelbras: serial E modelo via HTTP CGI (magicBox.getSystemInfo — o modelo sai do
 campo updateSerial); firmware/nome/MAC via RPC2, quando o login RPC2 funciona.
@@ -51,6 +56,12 @@ SERIAL_WORKERS    = int(_hc.cfg("rotinas.serial.workers"))   # leve: 1 request p
 # Familias com coleta de serial implementada (todas):
 #   isapi -> ISAPI · rpc2 -> CGI magicBox (+RPC2) · onvif -> ONVIF
 SERIAL_TIPOS_SUPORTADOS = set(_marcas.MARCAS)
+
+# Observacao do dvr_aprendizado_log por campo (o resto: deviceInfo)
+_OBS_LOG = {
+    "gateway": "Gateway IPv4 lido do equipamento",
+    "canais":  "DVR trocado (serial novo): canais lidos do equipamento",
+}
 
 # Statuses do monitor que indicam DVR inacessivel
 STATUS_PULAR = {
@@ -137,7 +148,7 @@ def _coletar_dvr(dvr_id: int, codigo: str) -> dict:
       erro        : str  (vazio se ok)
     """
     vazio = {"serial": "", "modelo": "", "tipo_stream": "", "senha": "",
-             "gateway": "", "erro": ""}
+             "gateway": "", "canais": 0, "erro": ""}
 
     mod = _get_mod()
     if mod is None:
@@ -214,6 +225,15 @@ def _coletar_dvr(dvr_id: int, codigo: str) -> dict:
     except Exception as e:
         logger.debug("SerialAuto: %s gateway falhou: %s", codigo, e)
 
+    # Quantidade de canais — mesma sessao; 0 = nao leu (nunca grava).
+    canais = 0
+    try:
+        canais = int(mod.canais_ao_vivo(tipo_dvr, dvr["ip"], porta_http, auth_obj=auth_obj,
+                                        session_id=session_id, usuario=dvr.get("usuario"),
+                                        senha=senha_ok) or 0)
+    except Exception as e:
+        logger.debug("SerialAuto: %s canais falhou: %s", codigo, e)
+
     serial  = (info.get("serial")  or "").strip()
     modelo  = re.sub(r'\s*/\s*', '/', (info.get("modelo") or "").strip())
     tipo    = _tipo_do_modelo(modelo) if modelo else ""
@@ -224,8 +244,38 @@ def _coletar_dvr(dvr_id: int, codigo: str) -> dict:
         "tipo_stream": tipo,
         "senha":       senha_ok,
         "gateway":     gateway,
+        "canais":      canais,
         "erro":        "" if (serial or modelo or senha_ok or gateway) else "resposta_vazia",
     }
+
+
+# ---------------------------------------------------------------------------
+# Troca de DVR e canais
+# ---------------------------------------------------------------------------
+
+def _serial_norm(serial: str) -> str:
+    """O serial ISAPI embute o modelo, que ja veio com e sem espacos
+    ('DS-7208HGHI-M1 / T08...' x 'DS-7208HGHI-M1/T08...'): nao e troca."""
+    return re.sub(r"\s+", "", serial or "").upper()
+
+
+def _dvr_trocado(serial_antigo: str, serial_novo: str) -> bool:
+    a, b = _serial_norm(serial_antigo), _serial_norm(serial_novo)
+    return bool(a and b and a != b)
+
+
+def _canais_a_aprender(row, res) -> int:
+    """Canais a gravar no cadastro, ou 0. So com troca de DVR (serial novo) e so em
+    tipo_equipamento 'dvr': cadastros com conta especial (1025 - A = 8 + 1 IP,
+    3050 - D = 3 de 16) nao sao tocados enquanto o aparelho for o mesmo."""
+    lidos = int(res.get("canais") or 0)
+    if lidos <= 0 or (row["tipo_equipamento"] or "dvr") != "dvr":
+        return 0
+    if not _dvr_trocado(row["numero_serie"], res.get("serial")):
+        return 0
+    if lidos == int(row["canais"] or 0) and lidos == int(row["canais_detectados"] or 0):
+        return 0
+    return lidos
 
 
 # ---------------------------------------------------------------------------
@@ -257,6 +307,9 @@ def _rodar_serial_auto():
                    COALESCE(d.senha_principal,       '') AS senha_principal,
                    COALESCE(d.ultima_senha_valida,   '') AS ultima_senha_valida,
                    COALESCE(d.gateway,               '') AS gateway,
+                   COALESCE(d.canais,                 0) AS canais,
+                   COALESCE(d.canais_detectados,      0) AS canais_detectados,
+                   COALESCE(d.tipo_equipamento,   'dvr') AS tipo_equipamento,
                    COALESCE(m.status, '')                AS mon_status
             FROM dvrs d
             LEFT JOIN dvr_monitor m ON m.dvr_id = d.id
@@ -362,6 +415,13 @@ def _rodar_serial_auto():
                 if res.get("gateway") and res["gateway"] != row["gateway"]:
                     campos_alterados["gateway"] = (row["gateway"], res["gateway"])
 
+                canais_novos = _canais_a_aprender(row, res)
+                if canais_novos:
+                    campos_alterados["canais"] = (str(row["canais"]), str(canais_novos))
+                elif res.get("canais") and res["canais"] != int(row["canais"] or 0):
+                    logger.info("SerialAuto: %s canais no equipamento=%d, cadastro=%s "
+                                "(mesmo DVR: nao altera)", row["codigo"], res["canais"], row["canais"])
+
                 if not campos_alterados:
                     continue
 
@@ -412,6 +472,11 @@ def _rodar_serial_auto():
                         sets.append("gateway = ?")
                         params.append(res["gateway"])
 
+                    if "canais" in campos_alterados:
+                        sets.append("canais = ?")
+                        sets.append("canais_detectados = ?")
+                        params.extend([canais_novos, canais_novos])
+
                     params.append(row["id"])
                     con_w.execute(
                         f"UPDATE dvrs SET {', '.join(sets)} WHERE id = ?",
@@ -429,12 +494,23 @@ def _rodar_serial_auto():
                             anterior,
                             novo,
                             "serial_auto",
-                            ("Gateway IPv4 lido do equipamento" if campo == "gateway"
-                             else "Coletado automaticamente via ISAPI/deviceInfo"),
+                            _OBS_LOG.get(campo, "Coletado automaticamente via ISAPI/deviceInfo"),
                         )
 
                     con_w.commit()
                     con_w.close()
+
+                    if "canais" in campos_alterados:
+                        # DVR trocado com outra quantidade de canais: avisa os admins
+                        # (canais novos sem video + botao do historico). Nunca derruba a rodada.
+                        try:
+                            from . import troca_dvr
+                            troca_dvr.avisar(_get_mod(), row["codigo"],
+                                             row["modelo_detectado"] or row["modelo"], res["modelo"],
+                                             int(row["canais"] or 0), canais_novos)
+                        except Exception as exc:
+                            logger.error("SerialAuto: aviso de troca %s falhou: %s",
+                                         row["codigo"], exc)
 
                     total_atualizados += 1
                     campos_str = ", ".join(

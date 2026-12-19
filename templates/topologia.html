@@ -70,13 +70,22 @@
 #topo .cable.hi{opacity:1;stroke-width:1.8}
 #topo .cone{opacity:var(--cone-op);stroke:none}
 #topo .cone.hi{opacity:calc(var(--cone-op) + .2)}
-#topo .dvr rect{fill:var(--surface);stroke-width:1.6}
-#topo .dvr .c{font:700 14px var(--display);text-anchor:middle}
-#topo .dvr .r{font:500 9px var(--sans);fill:var(--ink-2);text-anchor:middle}
+/* DVR = gabinete de rack: armario com trilhos, o DVR dentro e o LED de status no aparelho */
+#topo .dvr .cab{fill:var(--surface);stroke:var(--c);stroke-width:1.6}
+#topo .dvr .rail{stroke:var(--c);stroke-width:.8;opacity:.55}
+#topo .dvr .un{fill:#2a3340}
+#topo .dvr .slot{stroke:#6b7684;stroke-width:1.4}
+#topo .dvr .c{font:800 12.5px var(--display);text-anchor:middle}
+#topo .dvr .r{font:600 7.5px var(--sans);fill:var(--ink-2);text-anchor:middle}
 #topo .dvr{cursor:pointer}
-#topo .dvr.hi rect{stroke-width:3}
-#topo .dvr .st{stroke:var(--surface);stroke-width:1.5}
-#topo .dvr.s-off rect{fill:color-mix(in srgb,var(--off) 12%,var(--surface))}
+#topo .dvr.hi .cab{stroke-width:3}
+#topo .dvr .st{stroke:none}
+#topo .dvr.s-off .cab{fill:color-mix(in srgb,var(--off) 12%,var(--surface))}
+/* camera LPR = corpo de camera + placa embaixo (as outras seguem no circulo) */
+#topo .cam .plate{fill:var(--surface);stroke:var(--c);stroke-width:1.3}
+#topo .cam .lpr-b{stroke:var(--surface);stroke-width:1.2}
+#topo .cam .lpr-ch{font-size:7.5px;font-weight:800}
+#topo .cam.semsinal .plate{stroke:var(--off)} #topo .cam.off .plate{stroke:var(--ink-3)}
 #topo .cam circle.body{stroke:var(--surface);stroke-width:1.5}
 #topo .cam .ch{font:700 9px var(--sans);fill:var(--ch-ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #topo .cam .dir{stroke-width:2.2;stroke-linecap:round}
@@ -86,11 +95,21 @@
 #topo .dim{opacity:.13}
 #topo .fip{--c:var(--fip)} #topo .f1025{--c:var(--f1025)} #topo .f1024{--c:var(--f1024)} #topo .flpr{--c:var(--flpr)} #topo .fg{--c:var(--fg)}
 #topo .cam .body{fill:var(--c)} #topo .cam .dir{stroke:var(--c)}
-#topo .cone{fill:var(--c)} #topo .cable{stroke:var(--c)} #topo .dvr rect{stroke:var(--c)} #topo .dvr .c{fill:var(--c)}
+#topo .cone{fill:var(--c)} #topo .cable{stroke:var(--c)} #topo .dvr .c{fill:var(--c)}
 #topo .cam.semsinal .body{fill:var(--off)} #topo .cam.semsinal .dir{stroke:var(--off)}
 #topo .cam.off .body{fill:var(--ink-3)} #topo .cam.off .dir{stroke:var(--ink-3)} #topo .cone.off{fill:var(--ink-3)}
 #topo .s-ok{--s:var(--ok)} #topo .s-off{--s:var(--off)} #topo .s-alerta{--s:var(--alerta)} #topo .s-nd{--s:var(--ink-3)}
 #topo .st{fill:var(--s)}
+/* switch do DVR (icone "switch com portas"): verde online, vermelho + traco sem resposta, cinza verificando */
+#topo .dvr g.sw rect{fill:var(--surface);stroke:var(--s);stroke-width:2.6}
+#topo .dvr g.sw rect.pt{fill:var(--s);stroke:none}
+#topo .dvr g.sw .x{stroke:var(--off);stroke-width:3.4;stroke-linecap:round}
+#topo .dvr g.sw .lk{stroke:var(--s);stroke-width:1.4}
+#topo .dvr g.sw.s-off .lk{stroke-dasharray:3 2}
+#topo .swchip{display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:17px;border:1px solid var(--line);border-radius:999px;padding:0 6px 0 4px;color:var(--ink-2);background:var(--surface-2);vertical-align:middle;white-space:nowrap}
+#topo .swchip.s-ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,var(--surface))}
+#topo .swchip.s-off{color:var(--off);border-color:color-mix(in srgb,var(--off) 35%,var(--surface));background:color-mix(in srgb,var(--off) 8%,var(--surface))}
+#topo .ico-sw{width:15px;height:15px;flex:none}
 /* painel */
 #topo .panel{width:370px;flex:none;border-left:1px solid var(--line);background:var(--surface);overflow:auto;padding:14px 16px 24px}
 #topo .panel h2{margin:0 0 2px;font:700 22px/1.1 var(--display)}
@@ -265,6 +284,7 @@ let S=JSON.parse(document.getElementById('croqui').textContent);
 const PODE_EDITAR=ROOT.dataset.editar==='1';
 const ED={base:ROOT.dataset.base||'',csrf:ROOT.dataset.csrf||'',orig:JSON.stringify(S),hist:[],dirty:false,salvando:false};
 let E={};            // estado do Hermes por code do mapa (status, dvr_id, prints)
+let SW={};           // status dos switches por IP (online, ms, em)
 let estadoEm=null;
 const Y={p1Cam:200,p1Pole:222,road1:[246,292],median:[292,308],road2:[308,354],p2Pole:378,p2Cam:400,p1Bus:152,p2Bus:448};
 const VB_FIT={x:-90,y:60,w:1850,h:480};
@@ -317,6 +337,36 @@ function camProb(c){
   return camSt(c)!==''||!['ok','nd'].includes(monSt(c.dvr))||(e.sem_sinal_qtd>0&&!Array.isArray(e.sem_sinal));
 }
 function fmtData(s){if(!s)return '';const m=/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(s);return m?`${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}`:s;}
+/* ---------- switches (status do /estado: ping do servidor a cada ~1 min) ---------- */
+const swIps=d=>(d.switch||'').split(/[\/,;\s]+/).filter(s=>/^\d{1,3}(\.\d{1,3}){3}$/.test(s));
+const swSt=ip=>{const r=SW[ip];return !r?'nd':r.online?'ok':'off';};
+const swCurto=ip=>'.'+ip.split('.').slice(-2).join('.');
+const swTxt=ip=>{const r=SW[ip];return !r?'verificando…':r.online?'online'+(r.ms?' · '+r.ms:''):'sem resposta';};
+const SW_PORTAS='<rect class="pt" x="6.5" y="15.5" width="3.2" height="3.2"/><rect class="pt" x="11.5" y="15.5" width="3.2" height="3.2"/><rect class="pt" x="16.5" y="15.5" width="3.2" height="3.2"/><rect class="pt" x="21.5" y="15.5" width="3.2" height="3.2"/>';
+function icoSw(s){
+  return `<svg class="ico-sw" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="26" height="14" rx="2.5"/><path d="M8 17h0M13 17h0M18 17h0M23 17h0" stroke-width="3.4"/>${s==='off'?'<path d="M4 28L28 4" stroke-width="2.8"/>':''}</svg>`;
+}
+function swMap(d){   /* icone(s) a direita do DVR (os cabos saem por cima/baixo) */
+  const ips=swIps(d);
+  return ips.map((ip,i)=>{const s=swSt(ip), cy=ips.length===1?0:Math.round((i-(ips.length-1)/2)*22);
+    return `<g class="sw s-${s}" transform="translate(${DVR_MEIA_L+21},${cy})"><line class="lk" x1="-21" y1="0" x2="-11" y2="0"/>
+      <g transform="translate(-11,-11) scale(.6875)"><rect x="3" y="9" width="26" height="14" rx="2.5"/>${SW_PORTAS}${s==='off'?'<path class="x" d="M4 28L28 4"/>':''}</g></g>`;}).join('');   /* IP so no tooltip/painel */
+}
+const swChip=(ip,txt)=>`<span class="swchip s-${swSt(ip)}">${icoSw(swSt(ip))}${esc(txt)}</span>`;
+function swKV(d){
+  const ips=swIps(d);
+  if(!ips.length)return d.switch?`<dt>Switch</dt><dd>${esc(d.switch)}</dd>`:'';
+  return ips.map(ip=>{const r=SW[ip];
+    return `<dt>Switch</dt><dd>${swChip(ip,ip)} ${esc(swTxt(ip))}${r?`<br><span class="mini">verificado ${esc(fmtData(r.em))}</span>`:''}</dd>`;}).join('');
+}
+function swAviso(d){   /* cruza status do DVR com o do(s) switch(es) */
+  const ips=swIps(d).filter(ip=>SW[ip]); if(!ips.length)return '';
+  const fora=ips.filter(ip=>!SW[ip].online), m=monSt(d.code);
+  if(m==='off'&&fora.length===ips.length)return `<p class="warn"><b>Switch também sem resposta.</b> Provável queda de rede ou energia no rack, não defeito do ${esc(d.tipo||'DVR')}.</p>`;
+  if(m==='off')return `<p class="warn"><b>Switch responde:</b> o problema está no ${esc(d.tipo||'DVR')} ou no cabo até ele.</p>`;
+  if(fora.length&&m!=='nd')return `<p class="warn">Switch ${fora.map(swCurto).join(', ')} sem resposta, mas o ${esc(d.tipo||'DVR')} está online${ips.length>fora.length?' pelo outro switch':''}. Conferir no rack.</p>`;
+  return '';
+}
 function liveOk(c){const e=E[c.dvr];return STREAM_ON&&e&&e.encontrado&&monSt(c.dvr)!=='off'&&(!e.canais||c.ch<=e.canais);}
 function liveMotivo(c){
   const e=E[c.dvr];
@@ -336,7 +386,7 @@ function tokMatch(c,t){
   if((m=/^(?:CH|CANAL|C)(\d+)$/.exec(t))) return c.ch===+m[1];
   if((m=/^(?:P|POSTE)?(\d{1,3})$/.exec(t))) return String(c.poste)===String(+m[1]);
   if(t.includes('.')) return (c.ip||'').includes(t)||(d.ip||'').includes(t)||(d.switch||'').includes(t);
-  return norm([c.dvr,d.rack,c.obs,c.tipo,c.poste,pistaName(c.pista),stTxt(c.dvr)].join(' ')).includes(t);
+  return norm([c.dvr,d.rack,c.obs,c.tipo,c.poste,pistaName(c.pista),stTxt(c.dvr),c.marca,c.modelo,c.serie].join(' ')).includes(t);
 }
 function camMatch(c){
   if(st.pref==='1025'&&!c.dvr.startsWith('1025'))return false;
@@ -387,9 +437,26 @@ function conePath(c){
   const x1=c.x+r*Math.cos(a1),y1=c.y+r*Math.sin(a1),x2=c.x+r*Math.cos(a2),y2=c.y+r*Math.sin(a2);
   return `M${c.x},${c.y}L${x1.toFixed(1)},${y1.toFixed(1)}A${r},${r} 0 ${c.fov>180?1:0} 1 ${x2.toFixed(1)},${y2.toFixed(1)}Z`;
 }
+/* ---------- desenho do DVR (gabinete) e da camera LPR ---------- */
+const DVR_MEIA_L=34, DVR_MEIA_A=23;   /* meia largura/altura do gabinete (cabos e switch partem da borda) */
+const RACK_MAX_CHARS=12, RACK_MAX_W=60;
+function dvrGabinete(lbl,rack){
+  const r=String(rack||''), aperta=r.length>RACK_MAX_CHARS?` textLength="${RACK_MAX_W}" lengthAdjust="spacingAndGlyphs"`:'';
+  return `<rect class="cab" x="${-DVR_MEIA_L}" y="${-DVR_MEIA_A}" width="${DVR_MEIA_L*2}" height="${DVR_MEIA_A*2}" rx="3"/>
+    <path class="rail" d="M-29 -19v38M29 -19v38"/>
+    <text class="c" y="-8">${esc(lbl)}</text>
+    <rect class="un" x="-24" y="-3" width="48" height="11" rx="1.6"/><path class="slot" d="M-20 2.5h14"/>
+    <circle class="st" cx="17" cy="2.5" r="2.8"/>
+    <text class="r" y="18"${aperta}>${esc(r)}</text>`;
+}
+function camLprSvg(c){
+  return `<rect class="body lpr-b" x="-10" y="-9" width="15" height="10" rx="2.2"/><rect class="body" x="5" y="-7.5" width="4" height="7" rx="1"/>
+    <text class="ch lpr-ch" x="-2.5" y="-4">${c.ch}</text>
+    <rect class="plate" x="-9" y="3.5" width="16" height="7" rx="1.4"/><path class="plate" d="M-6 7h10"/>`;
+}
 function cablePath(c){
   const d=dvrOf(c.dvr); if(!d)return '';
-  const top=d.y<300, ry=top?d.y+18:d.y-18, bus=top?Y.p1Bus:Y.p2Bus;
+  const top=d.y<300, ry=top?d.y+DVR_MEIA_A:d.y-DVR_MEIA_A, bus=top?Y.p1Bus:Y.p2Bus;
   return `M${d.x},${ry}V${bus}H${c.x}V${c.y}`;
 }
 function isHi(c){
@@ -412,8 +479,8 @@ function dynLayer(){
     const dx=(Math.cos(c.ang*D)*12).toFixed(1),dy=(Math.sin(c.ang*D)*12).toFixed(1);
     cams+=`<g class="cam ${cf}${off?' off':''}${cs==='semsinal'?' semsinal':''}${dim?' dim':''}" data-cam="${c.id}" transform="translate(${c.x},${c.y})" tabindex="0" role="button" aria-label="${esc(c.dvr)} canal ${c.ch}, poste ${esc(c.poste)}">
       <line class="dir" x1="0" y1="0" x2="${dx}" y2="${dy}"/>
-      <circle class="body" r="7.5"/><text class="ch">${c.ch}</text>
-      ${off?'<path class="xoff" d="M5,-9l5,5M10,-9l-5,5"/>':''}
+      ${c.tipo==='LPR'?camLprSvg(c):`<circle class="body" r="7.5"/><text class="ch">${c.ch}</text>`}
+      ${off?(c.tipo==='LPR'?'<path class="xoff" d="M6,-14l5,5M11,-14l-5,5"/>':'<path class="xoff" d="M5,-9l5,5M10,-9l-5,5"/>'):''}
       ${st.sel===c.id?'<circle class="sel" r="13.5"/>':''}
       ${st.edit&&st.sel===c.id?`<line class="rotl" x1="${(dx*1.15).toFixed(1)}" y1="${(dy*1.15).toFixed(1)}" x2="${(dx*2.4).toFixed(1)}" y2="${(dy*2.4).toFixed(1)}"/><circle class="rot" data-rot="${c.id}" cx="${(dx*2.4).toFixed(1)}" cy="${(dy*2.4).toFixed(1)}" r="5.5"/>`:''}</g>`;
   }
@@ -421,9 +488,9 @@ function dynLayer(){
     const f=fam(d.code), hi=grp===d.code, s=stOf(d.code);
     const dim=(st.selDvr&&st.selDvr!==d.code&&!st.sel)||(filtering()&&!S.cameras.some(c=>c.dvr===d.code&&camMatch(c)));
     const lbl=d.code==='NVR-LPR'?'NVR LPR':d.code;
-    dvrs+=`<g class="dvr ${f} s-${s}${hi?' hi':''}${dim?' dim':''}" data-dvr="${d.code}" transform="translate(${d.x},${d.y})" tabindex="0" role="button" aria-label="${esc(dvrLabel(d))}, ${esc(stTxt(d.code))}">
-      <rect x="-36" y="-18" width="72" height="36" rx="5"/><text class="c" y="1">${esc(lbl)}</text><text class="r" y="13">${esc(d.rack)}</text>
-      <circle class="st" cx="31" cy="-13" r="5.5"/></g>`;
+    const swAria=swIps(d).map(ip=>`, switch ${ip} ${swTxt(ip)}`).join('');
+    dvrs+=`<g class="dvr ${f} s-${s}${hi?' hi':''}${dim?' dim':''}" data-dvr="${d.code}" transform="translate(${d.x},${d.y})" tabindex="0" role="button" aria-label="${esc(dvrLabel(d))}, ${esc(stTxt(d.code))}${esc(swAria)}">
+      ${dvrGabinete(lbl,d.rack)}${swMap(d)}</g>`;
   }
   return `<g>${cones}</g><g>${cables}</g><g>${dvrs}</g><g>${cams}</g>`;
 }
@@ -491,11 +558,16 @@ function renderPanel(){
       s+=`<h3>${t}</h3><ul class="list">`+ds.map(d=>{
         const n=S.cameras.filter(c=>c.dvr===d.code).length;
         return `<li><button data-dvr="${d.code}" class="row ${fam(d.code)}"><span class="tag s-${stOf(d.code)}"><i class="dot"></i>${esc(d.code==='NVR-LPR'?'NVR LPR':d.code)}</span>
-          <span class="meta">${esc(d.rack)}<br><span class="mini">${esc(d.ip)}</span></span><span class="cnt">${n} câm.<br><span class="mini">${esc(stTxt(d.code))}</span></span></button></li>`;}).join('')+`</ul>`;
+          <span class="meta">${esc(d.rack)}<br><span class="mini">${esc(d.ip)}</span>${swIps(d).map(ip=>' '+swChip(ip,swCurto(ip))).join('')}${equipTxt(d.code)?`<br><span class="mini">${esc(equipTxt(d.code))}</span>`:''}</span><span class="cnt">${n} câm.<br><span class="mini">${esc(stTxt(d.code))}</span></span></button></li>`;}).join('')+`</ul>`;
     }
   }
   p.innerHTML=s;
 }
+function equipTxt(code){   /* "INTELBRAS · iMHDX3108" do cadastro; '' enquanto o /estado nao chega */
+  const e=E[code];
+  return e&&e.encontrado?[e.marca,e.modelo].filter(Boolean).join(' · '):'';
+}
+const camEquip=c=>[c.marca,c.modelo].filter(Boolean).join(' · ');   /* informativo do croqui (ex.: LPR) */
 function statusKV(code){
   const e=E[code], s=monSt(code);
   if(!e)return '<p class="sub">Carregando status…</p>';
@@ -506,6 +578,7 @@ function statusKV(code){
     ${e.offline_desde&&s!=='ok'?`<dt>Offline desde</dt><dd>${esc(fmtData(e.offline_desde))}</dd>`:''}
     ${e.detalhe_hd?`<dt>HD</dt><dd>${esc(e.detalhe_hd)}</dd>`:''}
     ${e.diag_em!==undefined?`<dt>Câm. sem sinal</dt><dd>${semSinalTxt(e)}</dd>`:''}
+    ${equipTxt(code)?`<dt>Equipamento</dt><dd>${esc(equipTxt(code))}</dd>`:''}
     <dt>Cadastro</dt><dd>${esc(e.codigo)} · ${e.canais||'?'} canais</dd></dl>`;
 }
 function semSinalTxt(e){
@@ -528,7 +601,7 @@ function dvrPanel(d){
   const cs=S.cameras.filter(c=>c.dvr===d.code).sort((a,b)=>a.ch-b.ch);
   let s=`<button class="back" data-act="home">‹ Todos os equipamentos</button><h2 class="${fam(d.code)}" style="color:var(--c)">${esc(dvrLabel(d))}</h2><p class="sub">${esc(d.rack)}, ${esc(pistaName(d.pista))}</p>`;
   s+=statusKV(d.code);
-  s+=`<dl class="kv"><dt>IP do ${d.tipo}</dt><dd>${esc(d.ip)}</dd>${d.switch?`<dt>Switch</dt><dd>${esc(d.switch)}</dd>`:''}</dl>`;
+  s+=`<dl class="kv"><dt>IP do ${d.tipo}</dt><dd>${esc(d.ip)}</dd>${swKV(d)}</dl>${swAviso(d)}`;
   s+=`<h3>Câmeras (${cs.length})</h3><ul class="list">${cs.map(c=>camRow(c,true)).join('')||'<li class="empty">Nenhuma câmera.</li>'}</ul>`;
   s+=printsHTML(d.code,null);
   return s;
@@ -547,8 +620,9 @@ function camPanel(c){
   s+=statusKV(c.dvr);
   s+=`<dl class="kv">
       <dt>Rack</dt><dd>${esc(d.rack)}</dd><dt>IP do ${d.tipo||'DVR'}</dt><dd>${esc(d.ip)}</dd>
-      ${d.switch?`<dt>Switch</dt><dd>${esc(d.switch)}</dd>`:''}
+      ${swKV(d)}
       <dt>Tipo</dt><dd>${esc(c.tipo)}</dd>${c.ip?`<dt>IP da câmera</dt><dd>${esc(c.ip)}</dd>`:''}
+      ${camEquip(c)?`<dt>Câmera</dt><dd>${esc(camEquip(c))}</dd>`:''}${c.serie?`<dt>Nº de série</dt><dd>${esc(c.serie)}</dd>`:''}
       <dt>Direção</dt><dd>${Math.round(c.ang)}°, abertura ${c.fov}°</dd>
       ${c.obs?`<dt>Observação</dt><dd>${esc(c.obs)}</dd>`:''}</dl>`;
   s+=printsHTML(c.dvr,c.ch);
@@ -588,6 +662,9 @@ function camPanelEd(c){
     <label>Pista<select data-k="pista">${opt('P1','Cidade B → Cidade A',c.pista)}${opt('P2','Cidade A → Cidade B',c.pista)}</select></label>
     <label>Tipo<select data-k="tipo">${TIPOS.map(t=>opt(t,t,c.tipo)).join('')}</select></label>
     <label>IP da câmera<input data-k="ip" value="${esc(c.ip)}" placeholder="opcional"></label>
+    <label>Marca<input data-k="marca" value="${esc(c.marca||'')}" placeholder="opcional"></label>
+    <label>Modelo<input data-k="modelo" value="${esc(c.modelo||'')}" placeholder="opcional"></label>
+    <label class="w">Nº de série<input data-k="serie" value="${esc(c.serie||'')}" placeholder="opcional"></label>
     <label class="w">Direção: <span data-out="ang">${Math.round(c.ang)}°</span><input data-k="ang" type="range" min="0" max="359" value="${Math.round(c.ang)}"></label>
     <label>Abertura: <span data-out="fov">${c.fov}°</span><input data-k="fov" type="range" min="10" max="180" value="${c.fov}"></label>
     <label>Alcance: <span data-out="alc">${c.alc}</span><input data-k="alc" type="range" min="5" max="120" value="${c.alc}"></label>
@@ -670,12 +747,12 @@ function camTip(c){
   const d=dvrOf(c.dvr)||{};
   return `<div class="code ${camFam(c)}" style="color:var(--c)">${esc(tagOf(c.dvr))}${c.tipo==='IP'?' CAM IP':''}</div>
    <div class="row"><b>Canal ${c.ch}</b>, poste <b>${esc(c.poste)}</b></div>
-   <div class="row">${esc(d.rack)}, ${pistaCurta(c.pista)}</div>
+   <div class="row">${esc(d.rack)}, ${pistaCurta(c.pista)}</div>${camEquip(c)?`<div class="row">${esc(camEquip(c))}</div>`:''}
    <div class="row s-${stOf(c.dvr)}"><i class="dot"></i> ${esc(stTxt(c.dvr))}</div>${camSt(c)==='semsinal'?'<div class="row" style="color:var(--off);font-weight:700">Câmera sem sinal</div>':''}`;
 }
 function dvrTip(d){
   const n=S.cameras.filter(c=>c.dvr===d.code).length;
-  return `<div class="code ${fam(d.code)}" style="color:var(--c)">${esc(dvrLabel(d))}</div><div class="row">${esc(d.rack)} · IP ${esc(d.ip)}</div><div class="row">${n} câmeras</div><div class="row s-${stOf(d.code)}"><i class="dot"></i> ${esc(stTxt(d.code))}</div>`;
+  return `<div class="code ${fam(d.code)}" style="color:var(--c)">${esc(dvrLabel(d))}</div><div class="row">${esc(d.rack)} · IP ${esc(d.ip)}</div>${equipTxt(d.code)?`<div class="row">${esc(equipTxt(d.code))}</div>`:''}${swIps(d).map(ip=>`<div class="row">${swChip(ip,'Switch '+swCurto(ip))} ${esc(swTxt(ip))}</div>`).join('')}<div class="row">${n} câmeras</div><div class="row s-${stOf(d.code)}"><i class="dot"></i> ${esc(stTxt(d.code))}</div>`;
 }
 
 /* ---------- pan / zoom ---------- */
@@ -794,13 +871,16 @@ $('#cab').onchange=e=>{st.cab=e.target.checked;renderMap();};
 $('#btnAtualizar').onclick=()=>carregarEstado();
 
 /* ---------- estado do Hermes ---------- */
-let carregando=false;
+let carregando=false, swReconsulta=false;
+const SW_RECONSULTA_MS=4000;
 async function carregarEstado(){
   if(carregando)return; carregando=true;
   try{
     const r=await fetch(`/topologia/${encodeURIComponent(SLUG)}/estado`,{headers:{'Accept':'application/json'},credentials:'same-origin'});
     const j=await r.json();
-    if(j.ok){E=j.dvrs||{};if(j.csrf)ED.csrf=j.csrf;estadoEm=new Date();
+    if(j.ok){E=j.dvrs||{};SW=j.switches||{};if(j.csrf)ED.csrf=j.csrf;estadoEm=new Date();
+      /* 1a abertura: o ping dos switches roda no servidor agora; busca de novo em 4 s (uma vez) */
+      if(!swReconsulta&&S.dvrs.some(d=>swIps(d).some(ip=>!SW[ip]))){swReconsulta=true;setTimeout(carregarEstado,SW_RECONSULTA_MS);}
       if(drag&&drag.type!=='pan')return;       /* nao redesenha no meio de um arraste */
       renderMap();if(!st.edit)renderPanel();renderResumo();}
   }catch(e){ $('#resumo').textContent='Falha ao carregar o status (sessão expirada?)'; }

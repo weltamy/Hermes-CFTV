@@ -50,12 +50,11 @@ def _t():
     db.execute("INSERT INTO painel_users(username,senha_hash,is_admin,ativo,nivel) VALUES('tst_rel','x',1,1,3)"); db.commit()
     login_user(load_user(str(db.execute("SELECT id FROM painel_users WHERE username='tst_rel'").fetchone()[0]))); return "ok"
 c = app.test_client(); c.get("/__tst")
-URLS = ["/relatorios/disponibilidade", "/relatorios/manutencao", "/relatorios/manutencao?zona=SUL",
-        "/relatorios/manutencao?status_atend=pendente", "/relatorios/equipamentos", "/relatorios/cameras",
-        "/relatorios/interferencia", "/relatorios/cameras_gravacao", "/relatorios/interferencia_legado",
+URLS = ["/relatorios/disponibilidade", "/relatorios/equipamentos", "/relatorios/cameras",
+        "/relatorios/interferencia", "/relatorios/cameras_gravacao",
         "/relatorios/busca", "/relatorios/busca?q=14&tipo=codigo", "/relatorios/busca?q=CLIENTE&tipo=cliente",
         "/relatorios/busca?q=SUL", "/relatorios/erros"]
-EXP = ["disponibilidade", "cameras", "manutencao", "equipamentos", "interferencia", "naoexiste"]
+EXP = ["disponibilidade", "cameras", "equipamentos", "busca", "interferencia", "naoexiste"]
 res = {}
 for u in URLS:
     r = c.get(u); corpo = r.data
@@ -71,8 +70,5 @@ for t in EXP:
         ent["sha"] = hashlib.sha1(json.dumps(cel, ensure_ascii=False).encode()).hexdigest()
         ent["abas"] = [ws.title for ws in wb.worksheets]
     res[u] = ent
-# POST manutencao/agendar com id inexistente (so o comportamento de erro)
-r = c.post("/relatorios/manutencao/agendar/999999999", data={})
-res["POST agendar inexistente"] = {"status": r.status_code, "sha": hashlib.sha1(r.data).hexdigest()}
 json.dump(res, open(os.path.join(OUT, "resumo.json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 for k, v in res.items(): print(f"{v['status']} {k} {v.get('len','')} {v.get('abas','')}")

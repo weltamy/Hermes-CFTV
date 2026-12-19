@@ -23,6 +23,7 @@ from flask_wtf.csrf import generate_csrf
 
 from ..database import get_db
 from ..utils import resolver_caminho_imagem, EXTENSOES_IMAGEM_PERMITIDAS, obter_config, _audit
+from .switches import ips_do_campo, status_switches
 
 bp = Blueprint("topologia", __name__, url_prefix="/topologia")
 logger = logging.getLogger("hermes")
@@ -53,6 +54,25 @@ def _carregar_croqui(slug):
         dados = json.load(f)
     _cache[slug] = (mtime, dados)
     return dados
+
+
+MARCAS = {"hikvision": "HIKVISION", "jfl": "JFL", "intelbras": "INTELBRAS", "inpex": "INPEX"}
+
+
+def _marca(tipo_stream: str | None) -> str:
+    """Marca pelo tipo_stream do cadastro (mesma regra do /m)."""
+    ts = (tipo_stream or "").strip().lower()
+    return MARCAS.get(ts, ts.upper())
+
+
+def _modelo(modelo: str | None, detectado: str | None) -> str:
+    """Modelo do cadastro, senao o detectado. So digitos (ex.: '31' do NVR LPR)
+    e lixo da deteccao, nao modelo: devolve vazio."""
+    for m in (modelo, detectado):
+        m = (m or "").strip()
+        if m and not m.isdigit():
+            return m
+    return ""
 
 
 def _croquis_disponiveis():
@@ -106,6 +126,7 @@ def estado(slug):
         ph_i = ",".join("?" * len(ips)) or "NULL"
         linhas = db.execute(
             "SELECT d.id, d.codigo, d.ip, d.canais, d.canais_detectados,"
+            "       d.modelo, d.modelo_detectado, d.tipo_stream,"
             "       m.status, m.verificado_em, m.offline_desde, m.detalhe_hd"
             "  FROM dvrs d LEFT JOIN dvr_monitor m ON m.dvr_id = d.id"
             " WHERE d.ativo = 1 AND (d.codigo IN (" + ph_c + ") OR d.ip IN (" + ph_i + "))"
@@ -133,6 +154,8 @@ def estado(slug):
             "encontrado": True,
             "dvr_id": r["id"], "codigo": r["codigo"], "ip": r["ip"],
             "canais": canais,
+            "marca": _marca(r["tipo_stream"]),
+            "modelo": _modelo(r["modelo"], r["modelo_detectado"]),
             "status": r["status"] or "SEM DADOS",
             "verificado_em": r["verificado_em"] or "",
             "offline_desde": r["offline_desde"] or "",
@@ -169,7 +192,8 @@ def estado(slug):
             cats = por_cod.get(cod, {})
             resultado[code]["prints"] = cats.get("print_antigo", []) + cats.get("imagem_noturna", [])
 
-    resp = {"ok": True, "dvrs": resultado}
+    ips_sw = [ip for d in itens for ip in ips_do_campo(d.get("switch"))]
+    resp = {"ok": True, "dvrs": resultado, "switches": status_switches(ips_sw)}
     if current_user.is_admin:   # token novo a cada poll: a edicao pode passar de 1 h
         resp["csrf"] = generate_csrf()
     return jsonify(resp)
@@ -215,6 +239,7 @@ HISTORICO_DIR = os.path.join(CROQUIS_DIR, "_historico")
 TIPOS_CAMERA = ("Analógica", "IP", "LPR", "Speed dome")
 STATUS_CAMERA = ("confirmada", "a confirmar")
 CAMPOS_DVR_EDITAVEIS = ("rack", "qtd", "ip", "switch", "codigo")
+CAMPOS_CAMERA_INFO = ("marca", "modelo", "serie")   # informativo (ex.: LPR); ao vivo segue pelo DVR/NVR
 MAX_CAMERAS = 2000
 
 
@@ -288,6 +313,10 @@ def _validar_edicao(atual, novo):
             }
         except (TypeError, ValueError):
             return None, f"{rot}: numero fora da faixa (canal, posicao, direcao ou abertura)"
+        for k in CAMPOS_CAMERA_INFO:   # opcionais: so grava se preenchido
+            v = _txt(c.get(k), 60)
+            if v:
+                cam[k] = v
         ids.add(cid)
         cameras.append(cam)
 

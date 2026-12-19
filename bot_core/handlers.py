@@ -5,7 +5,7 @@ from .base import (ContextTypes, ESTADO_PEDIR_NOME, ESTADO_PEDIR_SETOR,
     MODO_CONSULTA_ADD_HISTORY, MODO_CONSULTA_ADD_NIGHT, MODO_CONSULTA_HISTORY, 
     MODO_CONSULTA_LIVE, MODO_CONSULTA_NIGHT, PREVIEW_KEY_HISTORY, PREVIEW_KEY_NOTURNA, Update, 
     asyncio, logging)  # noqa: F401
-from .busca import (buscar_registros_por_codigo)  # noqa: F401
+from .busca import (buscar_registros_por_codigo, normalizar_codigo)  # noqa: F401
 from .menus import (montar_botoes_opcoes, montar_texto_opcoes)  # noqa: F401
 from .contexto import (checar_acesso, enviar_mensagem_acesso_negado, recarregar_config)  # noqa: F401
 from .painel import (aprovar_solicitacao_via_painel, obter_notifs_solicitacao, 
@@ -371,6 +371,23 @@ async def escolher_opcao(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 return
             context.user_data["modo_consulta"] = MODO_CONSULTA_ADD_NIGHT
             await query.message.reply_text("🌙 Digite o código do DVR para capturar e salvar a imagem noturna:")
+        return
+
+    if callback.startswith("addhist:"):
+        # Botao do aviso de DVR trocado (app/troca_dvr.py): print novo para o historico,
+        # com a mesma previa Salvar/Cancelar do menu. A config ja foi recarregada no
+        # inicio do handler: pega os canais que a serial_auto acabou de gravar.
+        if not user or user.id not in admins:
+            await query.message.reply_text("⛔ Apenas admins podem usar esta opção.")
+            return
+        alvo = normalizar_codigo(callback[8:])
+        exatos = [(c, d) for c, d in buscar_registros_por_codigo(dados, alvo)
+                  if normalizar_codigo(d.get("codigo_original") or c) == alvo]
+        if not exatos:
+            await query.message.reply_text(f"❌ DVR {alvo} não encontrado no cadastro ativo.")
+            return
+        chave_json, dvr = exatos[0]
+        await processar_adicionar_historico(query, context, chave_json, dvr)
         return
 
     if callback.startswith("hist:"):

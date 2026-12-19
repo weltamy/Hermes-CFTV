@@ -70,9 +70,11 @@ def sql_ignorado(corte=None, prefixo=""):
 
 
 # Subconsulta para LEFT JOIN: canais P/B atuais por DVR (n, nb = com barra,
-# chs = lista de canais), SEM os internos. Usada pelo /api/dashboard/devices.
+# chs = lista de canais, desde = dia do P/B mais novo), SEM os internos. Usada pelo
+# /api/dashboard/devices.
 SQL_PB_POR_DVR = ("(SELECT dvr_id, COUNT(*) AS n, SUM(barra) AS nb, "
-                  "GROUP_CONCAT(canal || CASE WHEN barra THEN '*' ELSE '' END) AS chs "
+                  "GROUP_CONCAT(canal || CASE WHEN barra THEN '*' ELSE '' END) AS chs, "
+                  "MAX(substr(COALESCE(pb_desde, verificado_em), 1, 10)) AS desde "
                   "FROM dvr_canal_pb WHERE classe = 'pb' "
                   "AND %s AND %s = 0 "
                   "GROUP BY dvr_id)" % (sql_recente(), sql_ignorado()))

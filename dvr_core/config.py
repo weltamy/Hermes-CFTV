@@ -16,6 +16,9 @@ BUSCA_GRAV_TIMEOUT = (HTTP_CONECTA, 15)
 NTP_SERVIDOR  = str(_hc.cfg("dvr.ntp_servidor"))
 NTP_INTERVALO = int(_hc.cfg("dvr.ntp_intervalo_min"))   # minutos
 TZ_ISAPI      = _hc.fuso_isapi()   # ex.: "CST+4:00:00" = UTC-4 (formato ISAPI Hikvision)
+# Intelbras/Dahua (RPC2): indice da lista de fusos do firmware (24 = UTC-04:00,
+# 0 = UTC+00:00) e o nome gravado em TimeZoneDesc. Ver hermes_config.fuso_rpc2().
+TZ_RPC2, TZ_RPC2_DESC, TZ_RPC2_DESCS_ACEITAS = _hc.fuso_rpc2()
 SEP           = "─" * 62
 
 # Familias de protocolo: vem do registro de marcas (dvr_core/marcas.py). Marca

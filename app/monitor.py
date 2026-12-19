@@ -28,7 +28,8 @@ MONITOR_PORTA_HTTP = PORTA_HTTP_PADRAO
 MONITOR_PORTAS_ALT = tuple(int(p) for p in (_hc.cfg("dvr.portas_alternativas") or ())
                            if int(p) != PORTA_HTTP_PADRAO)
 MONITOR_WORKERS    = int(_hc.cfg("rotinas.monitor.workers"))
-GRAV_FALHAS_PARA_DESCONFIGURADO = 1   # DESCONFIGURADO confirmado por dvr_tools = imediato (evidência real)
+GRAV_FALHAS_MAX = 99                  # teto do contador de rodadas seguidas em DESCONFIGURADO
+DESCONFIG_CICLOS_CONFIRMA = 2         # ranking: so conta DESCONFIGURADO visto em 2 rodadas seguidas
 
 _monitor_thread  = None
 _monitor_rodando = False
@@ -47,6 +48,7 @@ _dvr_tools_tentou = False
 
 STATUS_OFFLINE     = {"OFFLINE", "PING ALTO", "DESCONFIGURADO",
                       "ERRO DE HD+OFFLINE", "ERRO DE HD+DESCONFIGURADO"}
+STATUS_DESCONFIG   = {"DESCONFIGURADO", "ERRO DE HD+DESCONFIGURADO"}
 STATUS_OPERACIONAL = {"ONLINE", "ERRO DE HD", "ERRO DE DATA/HORA", "ERRO DE HD+DATA/HORA"}
 
 
@@ -166,6 +168,16 @@ def _gravacao_do_diagnostico(dvr_id, row=_NAO_INFORMADO) -> dict:
             "fonte":                "diagnostico"}
 
 
+def _diag_da_rodada(ds_em, canais_desconfig, canais_intermitentes, grav_vivo_ok_em):
+    """Medicao de gravacao do diagnostico para o monitor, ou None (= sem dado,
+    status nao muda) quando ela e anterior a checagem AO VIVO que tirou o DVR do
+    DESCONFIGURADO. Sem isso o DVR alternava DESCONFIGURADO/ONLINE a cada rodada
+    ate o diagnostico medir de novo (134 - C, 03/12) e cada volta somava no ranking."""
+    if grav_vivo_ok_em and str(ds_em or "")[:19] <= str(grav_vivo_ok_em)[:19]:
+        return None
+    return (ds_em, canais_desconfig, canais_intermitentes)
+
+
 def _checar_dvr_completo(dvr_id, codigo, ip, rtsp_port, gravacao_ao_vivo=False,
                          anterior=_NAO_INFORMADO, diag=_NAO_INFORMADO) -> dict:
     """anterior = (offline_desde, status, hd_erro_desde) e diag = linha do
@@ -275,8 +287,15 @@ def _verificar_e_contar_data_hora(con, dvr_id: int, resultado: dict, agora: str)
     """
     detalhe_dt = (resultado.get("detalhe_datetime") or "").lower()
 
-    # erro quando monitorar() registrou diferença fora do limite
-    status_novo = "erro" if detalhe_dt.startswith("diferenca") else "ok"
+    # erro quando monitorar() registrou diferença fora do limite; "ok" so com a
+    # hora LIDA. Sem leitura (vazio, "erro ao ler...") mantem o status anterior:
+    # antes virava "ok" e o proximo erro contava de novo.
+    if detalhe_dt.startswith("diferenca"):
+        status_novo = "erro"
+    elif detalhe_dt.startswith("ok"):
+        status_novo = "ok"
+    else:
+        return
 
     # estado anterior salvo no diagnóstico
     row = con.execute(
@@ -324,46 +343,31 @@ def _salvar_resultado_monitor(resultado: dict, con=None):
         agora  = resultado["verificado_em"]
 
         anterior = con.execute(
-            "SELECT status, offline_desde, grav_falhas, hd_erro_desde FROM dvr_monitor WHERE dvr_id = ?",
+            "SELECT status, offline_desde, grav_falhas, hd_erro_desde, grav_vivo_ok_em"
+            " FROM dvr_monitor WHERE dvr_id = ?",
             (dvr_id,)
         ).fetchone()
 
-        # ── Confirmação de DESCONFIGURADO ─────────────────────────────────────
-        # dvr_tools retorna DESCONFIGURADO somente com evidência confirmada
-        # (API respondeu e confirmou 0 gravações nos últimos 3 dias).
-        # Falhas de consulta são retornadas como PING ALTO diretamente.
-        # GRAV_FALHAS_PARA_DESCONFIGURADO = 1 → confirmação imediata.
-        # O campo grav_falhas é mantido para compatibilidade com o schema.
+        # ── DESCONFIGURADO: ciclos seguidos ───────────────────────────────────
+        # grav_falhas = rodadas SEGUIDAS em DESCONFIGURADO (qualquer causa). O 1o
+        # ciclo pode vir da medicao do diagnostico (ate 6 h); o 2o e ao vivo
+        # (_checar_dvr_completo refaz a busca quando o anterior e DESCONFIGURADO).
+        # O ranking so conta episodio confirmado (>= DESCONFIG_CICLOS_CONFIRMA).
         status_bruto      = resultado.get("status_bruto", resultado.get("status", ""))
         grav_falhas_atual = int(anterior["grav_falhas"]) if anterior and anterior["grav_falhas"] else 0
-
-        eh_desconf_por_grav = (
-            status_bruto in ("DESCONFIGURADO", "ERRO DE HD+DESCONFIGURADO")
-            and "porta" not in (resultado.get("detalhe_hd") or "").lower()
-        )
-
-        if eh_desconf_por_grav:
-            grav_falhas_novo = min(grav_falhas_atual + 1, GRAV_FALHAS_PARA_DESCONFIGURADO)
-            if grav_falhas_novo < GRAV_FALHAS_PARA_DESCONFIGURADO:
-                resultado = dict(resultado)
-                resultado["status"] = (
-                    "ERRO DE HD+OFFLINE" if "ERRO DE HD" in status_bruto else "PING ALTO"
-                )
-                resultado["detalhe_grav"] = (
-                    (resultado.get("detalhe_grav") or "")
-                    + f" [confirmando {grav_falhas_novo}/{GRAV_FALHAS_PARA_DESCONFIGURADO}]"
-                ).strip()
-                logger.info(
-                    "Monitor: %s — sem gravacao rodada %d/%d, aguardando confirmacao",
-                    resultado["codigo"], grav_falhas_novo, GRAV_FALHAS_PARA_DESCONFIGURADO
-                )
-            else:
-                logger.info(
-                    "Monitor: %s — DESCONFIGURADO confirmado apos %d rodadas consecutivas",
-                    resultado["codigo"], GRAV_FALHAS_PARA_DESCONFIGURADO
-                )
+        if status_bruto in STATUS_DESCONFIG:
+            grav_falhas_novo = min(grav_falhas_atual + 1, GRAV_FALHAS_MAX)
+            logger.info("Monitor: %s — DESCONFIGURADO (%d rodada(s) seguida(s))",
+                        resultado["codigo"], grav_falhas_novo)
         else:
             grav_falhas_novo = 0
+
+        # Checagem ao vivo tirou o DVR do DESCONFIGURADO: registra a hora para a
+        # medicao antiga do diagnostico nao derruba-lo de novo (_diag_da_rodada).
+        status_ant_db   = (anterior["status"] if anterior else "") or ""
+        grav_vivo_ok_em = (anterior["grav_vivo_ok_em"] if anterior else "") or ""
+        if status_ant_db in STATUS_DESCONFIG and resultado["status"] not in STATUS_OFFLINE:
+            grav_vivo_ok_em = agora
 
         status = resultado["status"]
         status_offline = status in STATUS_OFFLINE
@@ -385,20 +389,22 @@ def _salvar_resultado_monitor(resultado: dict, con=None):
             INSERT INTO dvr_monitor
                 (dvr_id, codigo, status, detalhe_hd, detalhe_datetime,
                  senha_ok, verificado_em, offline_desde, detalhe_grav, grav_falhas,
-                 hd_erro_desde)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 hd_erro_desde, grav_vivo_ok_em)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(dvr_id) DO UPDATE SET
                 status=excluded.status, detalhe_hd=excluded.detalhe_hd,
                 detalhe_datetime=excluded.detalhe_datetime,
                 senha_ok=excluded.senha_ok, verificado_em=excluded.verificado_em,
                 offline_desde=excluded.offline_desde, detalhe_grav=excluded.detalhe_grav,
                 grav_falhas=excluded.grav_falhas,
-                hd_erro_desde=excluded.hd_erro_desde
+                hd_erro_desde=excluded.hd_erro_desde,
+                grav_vivo_ok_em=excluded.grav_vivo_ok_em
             """,
             (dvr_id, resultado.get("codigo", ""), status,
              resultado.get("detalhe_hd", ""), resultado.get("detalhe_datetime", ""),
              resultado.get("senha_ok", ""), agora, offline_desde,
-             resultado.get("detalhe_grav", ""), grav_falhas_novo, hd_erro_desde),
+             resultado.get("detalhe_grav", ""), grav_falhas_novo, hd_erro_desde,
+             grav_vivo_ok_em),
         )
 
         if status == "ONLINE":
@@ -432,11 +438,20 @@ def _salvar_resultado_monitor(resultado: dict, con=None):
                             VALUES (?, ?, ?, ?, ?, ?, ?, 0)
                             ON CONFLICT(dvr_id) DO UPDATE SET
                                 offline_desde = CASE
-                                    WHEN excluded.offline_desde < offline_desde
+                                    WHEN fechado != 0
+                                         OR excluded.offline_desde < offline_desde
                                          OR offline_desde = ''
                                     THEN excluded.offline_desde
                                     ELSE offline_desde
-                                END, fechado = 0
+                                END,
+                                -- episodio NOVO (linha estava fechada): nao herda
+                                -- observacao/falha do anterior (4291: "SEM ENERGIA"
+                                -- de setembro numa queda de novembro)
+                                observacao     = CASE WHEN fechado != 0 THEN '' ELSE observacao END,
+                                tipo_falha     = CASE WHEN fechado != 0 THEN '' ELSE tipo_falha END,
+                                falha_grupo_id = CASE WHEN fechado != 0 THEN NULL ELSE falha_grupo_id END,
+                                fechado_em     = CASE WHEN fechado != 0 THEN NULL ELSE fechado_em END,
+                                fechado = 0
                             """,
                             (dvr_id, resultado.get("codigo", ""),
                              dvr_row["nome_local"] or "", dvr_row["bairro"] or "",
@@ -459,10 +474,12 @@ def _salvar_resultado_monitor(resultado: dict, con=None):
                 logger.warning("Monitor: falha fechado=2 dvr_id=%s: %s", dvr_id, e)
 
             # ── ranking desconfigurado: transição DESCONFIGURADO → online ─────
-            # Independente do dvr_offline_relacao — detecta qualquer duração.
+            # So episodio confirmado (2+ rodadas seguidas): 1 rodada so = medicao
+            # velha do diagnostico desmentida pela checagem ao vivo.
             try:
                 status_ant = anterior["status"] if anterior else ""
-                if status_ant in ("DESCONFIGURADO", "ERRO DE HD+DESCONFIGURADO"):
+                ciclos_ant = int(anterior["grav_falhas"] or 0) if anterior else 0
+                if status_ant in STATUS_DESCONFIG and ciclos_ant >= DESCONFIG_CICLOS_CONFIRMA:
                     _incrementar_ranking(con, dvr_id, "desconfigurado_count", agora)
                     logger.info("Monitor: desconfigurado resolvido dvr_id=%s", dvr_id)
             except Exception as e:
@@ -542,6 +559,16 @@ def _salvar_lote_monitor(resultados: list):
 # para abrir um evento. Tipos: ZONA | CLIENTE | GERAL
 FALHA_GRUPO_PCT_LIMIAR = 0.40   # 40 % dos DVRs do grupo offline → falha coletiva
 FALHA_GRUPO_MIN_DVRS   = 3      # grupos menores são ignorados (evita falso positivo)
+# Histerese: evento aberto so fecha abaixo deste %. Com um limiar so, 1 DVR
+# oscilando abria/fechava a falha (48% dos eventos duravam < 30 min; SUL 4x em 10/11).
+FALHA_GRUPO_PCT_FECHAR = 0.30
+
+
+def _acao_falha_grupo(pct: float, ativo: bool):
+    """-> 'abrir' | 'manter' | 'fechar' | None (nada a fazer)."""
+    if ativo:
+        return "manter" if pct >= FALHA_GRUPO_PCT_FECHAR else "fechar"
+    return "abrir" if pct >= FALHA_GRUPO_PCT_LIMIAR else None
 
 # Status que indicam falha de alcance (não são falhas isoladas de hardware)
 _STATUS_FALHA = {"OFFLINE", "PING ALTO"}
@@ -623,7 +650,8 @@ def _detectar_falhas_grupo():
                 LIMIT 1
             """, (tipo, nome)).fetchone()
 
-            if pct >= FALHA_GRUPO_PCT_LIMIAR:
+            acao = _acao_falha_grupo(pct, ativo=evento is not None)
+            if acao in ("abrir", "manter"):
                 if evento is None:
                     # Abrir novo evento
                     cur = con.execute("""
@@ -658,7 +686,7 @@ def _detectar_falhas_grupo():
                     """, [evento_id] + ids_afetados + [evento_id])
 
             else:
-                # Fechar evento ativo se pct caiu abaixo do limiar
+                # Fechar evento ativo se pct caiu abaixo de FALHA_GRUPO_PCT_FECHAR
                 if evento is not None:
                     evento_id = evento[0]
                     dt_inicio_row = con.execute(
@@ -773,7 +801,7 @@ def _rodar_monitoramento():
         todos = con.execute(
             "SELECT d.id, d.codigo, d.ip, d.rtsp_port, "
             "       m.dvr_id AS m_id, m.status, m.offline_desde, m.verificado_em, "
-            "       m.hd_erro_desde, "
+            "       m.hd_erro_desde, m.grav_vivo_ok_em, "
             "       ds.dvr_id AS ds_id, ds.verificado_em AS ds_em, "
             "       ds.canais_desconfig, ds.canais_intermitentes "
             "FROM dvrs d LEFT JOIN dvr_monitor m ON m.dvr_id = d.id "
@@ -799,7 +827,8 @@ def _rodar_monitoramento():
             # (antes: 2 conexoes ao banco por DVR dentro do worker)
             anterior = ((row["offline_desde"], row["status"], row["hd_erro_desde"])
                         if row["m_id"] is not None else None)
-            diag = ((row["ds_em"], row["canais_desconfig"], row["canais_intermitentes"])
+            diag = (_diag_da_rodada(row["ds_em"], row["canais_desconfig"],
+                                    row["canais_intermitentes"], row["grav_vivo_ok_em"])
                     if row["ds_id"] is not None else None)
             return _checar_dvr_completo(row["id"], row["codigo"],
                                         row["ip"], int(row["rtsp_port"] or 554),

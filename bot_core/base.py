@@ -108,7 +108,6 @@ def _url_painel(var, caminho):
 
 
 PANEL_API_URL             = _url_painel("PANEL_API_URL", "/api/access-requests")
-PANEL_UPDATE_API_URL      = _url_painel("PANEL_UPDATE_API_URL", "/api/update-learning")
 PANEL_IMAGE_API_URL       = _url_painel("PANEL_IMAGE_API_URL", "/api/save-captured-image")
 PANEL_IMAGE_LIST_API_URL  = _url_painel("PANEL_IMAGE_LIST_API_URL", "/api/images")
 PANEL_IMAGE_FILE_API_URL  = _url_painel("PANEL_IMAGE_FILE_API_URL", "/api/images")

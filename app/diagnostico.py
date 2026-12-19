@@ -18,7 +18,7 @@ import threading
 import logging
 import time as _time
 import traceback as _tb
-from datetime import datetime
+from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from .database import DB_PATH, BASE_DIR, conectar
@@ -895,71 +895,114 @@ def _salvar_diagnostico(resultado):
         logger.warning("Diagnostico: falha ao salvar dvr_id=%s: %s", dvr_id, e)
 
 
+# Camera que volta e cai de novo dentro desta janela reabre o mesmo episodio
+# (32% dos episodios duravam < 3 h = 1 ciclo de diagnostico).
+CAMERA_HIST_REABRIR_H = 6
+
+
 def _atualizar_camera_hist(con, dvr_id, codigo, resultado, agora):
     """
-    Compara cameras_sem_sinal atual com eventos abertos no banco e:
-      - Abre novo registro para cameras que ficaram inoperantes
-      - Fecha registros de cameras que voltaram a funcionar
+    Historico de cameras inoperantes (Relatorios > Cameras).
+    POR CANAL quando a coleta traz canais_sem_sinal_lista (ISAPI/Intelbras):
+      - canal sem sinal sem registro aberto -> abre (ou reabre o episodio
+        fechado ha < CAMERA_HIST_REABRIR_H)
+      - registro aberto de canal que voltou -> fecha
+      - registros antigos canal=0 (versao por contagem) viram o canal real,
+        mantendo o dt_inicio mais antigo; os que sobram sao fechados.
+    Sem lista (ONVIF): por contagem, fechando o excedente mais recente.
     """
     sem_sinal_atual = int(resultado.get("cameras_sem_sinal", 0))
     erro_coleta     = resultado.get("erro_coleta", "")
 
     # Se houve erro na coleta de cameras, nao alterar historico
-    if "cameras:" in erro_coleta or resultado.get("canais_ativos", 0) == 0:
+    if "cameras:" in erro_coleta:
         return
     # Valores copiados do banco (coleta falhou) nao sao leitura nova
     secoes_ok = resultado.get("_secoes_ok")
     if secoes_ok is not None and "cameras" not in secoes_ok:
         return
+    # Leitura vazia (nenhum canal com nem sem sinal): nao e evidencia.
+    # So 0 ativas NAO basta: e o caso "todas as cameras caidas" (antes congelava).
+    if int(resultado.get("canais_ativos", 0)) == 0 and sem_sinal_atual == 0:
+        return
 
-    # Eventos abertos (dt_fim IS NULL) para este DVR
     abertos = con.execute(
-        "SELECT id, canal FROM dvr_camera_hist WHERE dvr_id = ? AND dt_fim IS NULL",
+        "SELECT id, canal, dt_inicio FROM dvr_camera_hist "
+        "WHERE dvr_id = ? AND dt_fim IS NULL ORDER BY dt_inicio, id",
         (dvr_id,)
     ).fetchall()
-    n_abertos   = len(abertos)
-    ids_abertos = [r["id"] for r in abertos]
 
-    # Deriva canais inoperantes atuais a partir de cameras_sem_sinal
-    # A contagem vem do resultado -- para fechar registros individuais
-    # usamos heuristica: se cameras_sem_sinal == 0, fecha todos os abertos.
-    # Se cameras_sem_sinal > 0 mas nao temos lista de canais, mantemos abertos.
-    # Quando _grav_videoinput/intelbras retornar lista, usamos ela diretamente.
-    # (Na v2.0 a thread passa a lista de canais inoperantes -- por ora usa contagem)
+    lista = resultado.get("canais_sem_sinal_lista")
+    if lista is None:
+        _camera_hist_por_contagem(con, dvr_id, codigo, sem_sinal_atual, abertos, agora)
+        return
 
-    if sem_sinal_atual == 0:
-        # Todas as cameras voltaram -- fechar todos os eventos abertos
-        for hist_id in ids_abertos:
-            try:
-                dt_inicio = con.execute(
-                    "SELECT dt_inicio FROM dvr_camera_hist WHERE id = ?", (hist_id,)
-                ).fetchone()["dt_inicio"]
-                duracao = _calcular_duracao_horas(dt_inicio, agora)
-                con.execute(
-                    "UPDATE dvr_camera_hist SET dt_fim=?, duracao_horas=? WHERE id=?",
-                    (agora, duracao, hist_id)
-                )
-                logger.info("Diagnostico: %s hist_id=%d fechado (%.1fh)", codigo, hist_id, duracao)
-            except Exception as e:
-                logger.warning("Diagnostico: falha fechar hist id=%s: %s", hist_id, e)
+    sem_sinal = {int(c) for c in lista}
+    por_canal = {r["canal"]: r for r in abertos if r["canal"]}
+    legado    = [r for r in abertos if not r["canal"]]      # canal=0, mais antigo primeiro
 
-    elif sem_sinal_atual > n_abertos:
-        # Mais cameras inoperantes do que temos registrado -- abrir novos
-        # Como nao temos lista de canais especificos aqui (apenas contagem),
-        # abrimos um registro generico com canal=0 para contabilizacao.
-        # A Fase 5 (relatorios) vai refinar isso quando tivermos a lista.
-        novos = sem_sinal_atual - n_abertos
-        for _ in range(novos):
-            try:
-                con.execute(
-                    """INSERT INTO dvr_camera_hist
-                       (dvr_id, codigo, canal, dt_inicio, status_atend)
-                       VALUES (?, ?, 0, ?, 'pendente')""",
-                    (dvr_id, codigo, agora)
-                )
-                logger.info("Diagnostico: %s nova camera inoperante registrada", codigo)
-            except Exception as e:
-                logger.warning("Diagnostico: falha abrir hist %s: %s", codigo, e)
+    for canal in sorted(sem_sinal - set(por_canal)):
+        if legado:
+            r = legado.pop(0)
+            con.execute("UPDATE dvr_camera_hist SET canal = ? WHERE id = ?", (canal, r["id"]))
+            logger.info("Diagnostico: %s hist_id=%d canal 0 -> Cam %d", codigo, r["id"], canal)
+        elif not _camera_hist_reabrir(con, dvr_id, codigo, canal, agora):
+            con.execute(
+                """INSERT INTO dvr_camera_hist
+                   (dvr_id, codigo, canal, dt_inicio, status_atend)
+                   VALUES (?, ?, ?, ?, 'pendente')""",
+                (dvr_id, codigo, canal, agora))
+            logger.info("Diagnostico: %s Cam %d inoperante registrada", codigo, canal)
+
+    for canal, r in por_canal.items():
+        if canal not in sem_sinal:
+            _camera_hist_fechar(con, codigo, r, agora)
+    for r in legado:                       # canal=0 sem camera correspondente
+        _camera_hist_fechar(con, codigo, r, agora)
+
+
+def _camera_hist_fechar(con, codigo, r, agora):
+    duracao = _calcular_duracao_horas(r["dt_inicio"], agora)
+    con.execute("UPDATE dvr_camera_hist SET dt_fim = ?, duracao_horas = ? WHERE id = ?",
+                (agora, duracao, r["id"]))
+    logger.info("Diagnostico: %s hist_id=%d Cam %s fechado (%.1fh)",
+                codigo, r["id"], r["canal"], duracao)
+
+
+def _camera_hist_reabrir(con, dvr_id, codigo, canal, agora) -> bool:
+    """Reabre o episodio do canal fechado ha menos de CAMERA_HIST_REABRIR_H."""
+    try:
+        limite = (datetime.strptime(agora, "%Y-%m-%d %H:%M:%S")
+                  - timedelta(hours=CAMERA_HIST_REABRIR_H)).strftime("%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return False
+    r = con.execute(
+        "SELECT id FROM dvr_camera_hist WHERE dvr_id = ? AND canal = ? "
+        "AND dt_fim IS NOT NULL AND dt_fim >= ? ORDER BY dt_fim DESC LIMIT 1",
+        (dvr_id, canal, limite)).fetchone()
+    if not r:
+        return False
+    con.execute("UPDATE dvr_camera_hist SET dt_fim = NULL, duracao_horas = NULL WHERE id = ?",
+                (r["id"],))
+    logger.info("Diagnostico: %s Cam %d caiu de novo: hist_id=%d reaberto", codigo, canal, r["id"])
+    return True
+
+
+def _camera_hist_por_contagem(con, dvr_id, codigo, sem_sinal_atual, abertos, agora):
+    """ONVIF nao informa QUAIS canais: abre canal=0 pela contagem e fecha o
+    excedente mais recente quando a contagem cai (antes so fechava em 0)."""
+    n_abertos = len(abertos)
+    if sem_sinal_atual > n_abertos:
+        for _ in range(sem_sinal_atual - n_abertos):
+            con.execute(
+                """INSERT INTO dvr_camera_hist
+                   (dvr_id, codigo, canal, dt_inicio, status_atend)
+                   VALUES (?, ?, 0, ?, 'pendente')""",
+                (dvr_id, codigo, agora))
+            logger.info("Diagnostico: %s nova camera inoperante registrada", codigo)
+    elif sem_sinal_atual < n_abertos:
+        for r in list(abertos)[sem_sinal_atual:]:
+            _camera_hist_fechar(con, codigo, r, agora)
 
 
 def _calcular_duracao_horas(dt_inicio_str, dt_fim_str):

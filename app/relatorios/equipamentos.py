@@ -17,6 +17,92 @@ from .comum import (bp, logger, _pd, _df_from_sql, _conn, _safe_pct,  # noqa: F4
 
 
 # ---------------------------------------------------------------------------
+# Regra de alerta de HD -- UNICA para a tela e o Excel (exportacao.py)
+# ---------------------------------------------------------------------------
+
+# HD esperado pela quantidade de CAMERAS EM USO (nao de canais do DVR): DVR de
+# 8 canais com so 4 cameras (5-8 SEM CAMERA) e tratado como de 4 (pedido 10/12).
+HD_PADRAO_GB = {4: 1000.0, 8: 2000.0, 16: 2000.0}
+HD_SUBDIM_FATOR = 0.8          # abaixo de 80% do padrao = subdimensionado
+HD_EVENTO_JANELA_DIAS = 7      # trocado/recuperado so aparece nesta janela
+# Sem conexao (ou diagnostico pulado) o dado de HD pode estar velho: sem alerta
+STATUS_SEM_LEITURA_HD = {
+    "OFFLINE", "PING ALTO", "DESCONFIGURADO",
+    "ERRO DE HD+OFFLINE", "ERRO DE HD+DESCONFIGURADO",
+}
+
+SQL_EQUIPAMENTOS = """
+    SELECT d.codigo, d.nome_local, d.zona, d.bairro,
+           d.canais, d.tipo_stream, d.modelo,
+           COALESCE(d.tipo_equipamento, 'dvr') AS tipo_equipamento,
+           ds.firmware, ds.build_fw, ds.serial,
+           ds.hd_capacidade_gb, ds.hd_livre_gb,
+           ds.hd_uso_pct, ds.hd_status, ds.verificado_em,
+           ds.hd_evento, ds.hd_evento_em, ds.hd_cap_anterior,
+           ds.canais_ativos, ds.cameras_sem_sinal,
+           COALESCE(m.status, '') AS mon_status
+    FROM dvrs d
+    LEFT JOIN dvr_diagnostico_struct ds ON ds.dvr_id = d.id
+    LEFT JOIN dvr_monitor m ON m.dvr_id = d.id
+    WHERE d.ativo=1
+    ORDER BY d.zona, d.codigo
+"""
+
+
+def _hd_padrao(cameras):
+    c = int(cameras or 0)
+    if c <= 4:
+        return HD_PADRAO_GB[4]
+    if c <= 8:
+        return HD_PADRAO_GB[8]
+    return HD_PADRAO_GB[16]
+
+
+def marcar_alertas_hd(df, now):
+    """Acrescenta ao DataFrame (copia) as colunas de alerta de HD:
+    hd_erro_fisico, hd_sem_disco(_real), hd_pendente_offline, hd_subdim,
+    hd_alerta, cameras_em_uso, hd_padrao_gb; e limpa hd_evento fora da janela."""
+    df = df.copy()
+    cap = pd_num(df, "hd_capacidade_gb")
+    status = df["mon_status"].fillna("").astype(str)
+    df["dvr_offline"] = status.isin(STATUS_SEM_LEITURA_HD)
+    # Speed dome / camera IP nao tem HD por projeto: nunca e alerta.
+    df["sem_hd_esperado"] = (df["tipo_equipamento"].fillna("dvr").astype(str)
+                             .str.lower().eq("speed_dome"))
+
+    # Cameras em uso = com sinal + sem sinal (canais SEM CAMERA/NO VIDEO ficam
+    # fora). Sem leitura do diagnostico: canais do cadastro.
+    em_uso = pd_num(df, "canais_ativos") + pd_num(df, "cameras_sem_sinal")
+    df["cameras_em_uso"] = em_uso.where(em_uso > 0, pd_num(df, "canais"))
+    df["hd_padrao_gb"] = df["cameras_em_uso"].apply(_hd_padrao)
+
+    df["hd_erro_fisico"] = (
+        df["hd_status"].apply(lambda s: isinstance(s, str) and s.lower() not in ("ok", "normal", ""))
+        & ~df["dvr_offline"] & ~df["sem_hd_esperado"])
+    df["hd_sem_disco"] = (cap == 0) & ~df["sem_hd_esperado"]
+    df["hd_pendente_offline"] = df["hd_sem_disco"] & df["dvr_offline"]
+    df["hd_sem_disco_real"] = df["hd_sem_disco"] & ~df["dvr_offline"]
+    df["hd_subdim"] = ((cap > 0) & (cap < df["hd_padrao_gb"] * HD_SUBDIM_FATOR)
+                       & ~df["dvr_offline"])
+    df["hd_alerta"] = df["hd_erro_fisico"] | df["hd_sem_disco_real"] | df["hd_subdim"]
+    df["sem_diag"] = df["firmware"].isna() | (df["firmware"] == "")
+
+    # trocado/recuperado antigo nao e noticia (antes ficava para sempre)
+    corte = (now - timedelta(days=HD_EVENTO_JANELA_DIAS)).strftime("%Y-%m-%d %H:%M:%S")
+    velho = df["hd_evento_em"].fillna("").astype(str) < corte
+    df["hd_evento"] = df["hd_evento"].where(~velho, "")
+    return df
+
+
+def pd_num(df, col):
+    """Coluna numerica com NULL/ausente = 0."""
+    import pandas as pd
+    if col not in df.columns:
+        return pd.Series(0.0, index=df.index)
+    return pd.to_numeric(df[col], errors="coerce").fillna(0)
+
+
+# ---------------------------------------------------------------------------
 # /relatorios/equipamentos
 # ---------------------------------------------------------------------------
 
@@ -28,74 +114,12 @@ def equipamentos():
     con = _conn()
     now = datetime.now()
 
-    # Padrao esperado por faixa de canais
-    HD_PADRAO = {4: 1000.0, 8: 2000.0, 16: 2000.0}
-
     rows_eq = []
     alertas_hd = []
     if pd:
-        df = _df_from_sql("""
-            SELECT d.codigo, d.nome_local, d.zona, d.bairro,
-                   d.canais, d.tipo_stream, d.modelo,
-                   COALESCE(d.tipo_equipamento, 'dvr') AS tipo_equipamento,
-                   ds.firmware, ds.build_fw, ds.serial,
-                   ds.hd_capacidade_gb, ds.hd_livre_gb,
-                   ds.hd_uso_pct, ds.hd_status, ds.verificado_em,
-                   ds.hd_evento, ds.hd_evento_em, ds.hd_cap_anterior,
-                   COALESCE(m.status, '') AS mon_status
-            FROM dvrs d
-            LEFT JOIN dvr_diagnostico_struct ds ON ds.dvr_id = d.id
-            LEFT JOIN dvr_monitor m ON m.dvr_id = d.id
-            WHERE d.ativo=1
-            ORDER BY d.zona, d.codigo
-        """, con)
+        df = _df_from_sql(SQL_EQUIPAMENTOS, con)
         if df is not None and not df.empty:
-            def cap_padrao(canais):
-                c = int(canais or 0)
-                if c <= 4:   return HD_PADRAO[4]
-                if c <= 8:   return HD_PADRAO[8]
-                return HD_PADRAO[16]
-
-            df["hd_padrao_gb"]    = df["canais"].apply(cap_padrao)
-            # Alertas reais de HD:
-            # 1. HD com erro fisico (status != ok/normal)
-            # 2. Sem HD detectado (capacidade = 0)
-            # 3. Capacidade abaixo do padrao para o numero de canais
-            STATUS_OFFLINE_SET = {
-                "OFFLINE", "PING ALTO", "DESCONFIGURADO",
-                "ERRO DE HD+OFFLINE", "ERRO DE HD+DESCONFIGURADO",
-            }
-            df["mon_status"]  = df["mon_status"].fillna("").astype(str)
-            df["dvr_offline"] = df["mon_status"].isin(STATUS_OFFLINE_SET)
-
-            # Speed dome / camera IP nao tem HD por projeto: hd_status vem
-            # "n/d (sem armazenamento)" e capacidade 0 -- nunca e alerta.
-            df["sem_hd_esperado"] = (
-                df["tipo_equipamento"].fillna("dvr").astype(str)
-                  .str.lower().eq("speed_dome")
-            )
-
-            # Todos os alertas de HD só são reais se o DVR está ONLINE.
-            # DVR offline pode ter hd_status desatualizado ou sem leitura — ignorar.
-            df["hd_erro_fisico"] = (
-                df["hd_status"].apply(
-                    lambda s: bool(s) and str(s).lower() not in ("ok", "normal", "")
-                ) & ~df["dvr_offline"] & ~df["sem_hd_esperado"]
-            )
-            df["hd_sem_disco"]  = (
-                (df["hd_capacidade_gb"].fillna(0) == 0) & ~df["sem_hd_esperado"]
-            )
-            # hd_pendente_offline: sem disco E DVR offline — aguardando verificação
-            df["hd_pendente_offline"] = df["hd_sem_disco"] & df["dvr_offline"]
-            # hd_sem_disco_real: sem disco E DVR online — alerta real
-            df["hd_sem_disco_real"]   = df["hd_sem_disco"] & ~df["dvr_offline"]
-            df["hd_subdim"] = (
-                (df["hd_capacidade_gb"].fillna(0) > 0) &
-                (df["hd_capacidade_gb"] < df["hd_padrao_gb"] * 0.8) &
-                ~df["dvr_offline"]
-            )
-            df["hd_alerta"] = df["hd_erro_fisico"] | df["hd_sem_disco_real"] | df["hd_subdim"]
-            df["sem_diag"]        = df["firmware"].isna() | (df["firmware"] == "")
+            df = marcar_alertas_hd(df, now)
 
             # Normalizar NaN -> None/'' para evitar TypeError no Jinja
             # (pandas retorna float('nan') para campos NULL do SQLite)

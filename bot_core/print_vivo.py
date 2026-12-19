@@ -7,7 +7,6 @@ from .imagem import (animacao_processando, capturar_canal_com_tipos_e_senhas, dv
     enviar_foto_com_retry, montar_fila_senhas, montar_texto_offline, obter_tipos_teste, 
     texto_erro_canal)  # noqa: F401
 from .menus import (montar_botoes_pos_consulta, obter_message_obj)  # noqa: F401
-from .painel import (enviar_aprendizado_para_painel)  # noqa: F401
 
 # =============================================================================
 # PROCESSAR DVR — PRINT AO VIVO
@@ -114,11 +113,6 @@ async def processar_dvr(update_or_query, context: ContextTypes.DEFAULT_TYPE, cha
             canais = max(1, int(dvr.get("canais", 1)))
             senha_usada, tipo_usado = await capturar_canais(
                 dvr, codigo, usuario, senhas, tipos_teste, canais, imagens
-            )
-
-            await asyncio.to_thread(
-                enviar_aprendizado_para_painel,
-                codigo, dvr["ip"], None, None, "", canais
             )
 
             mosaico = combinar_mosaico(imagens)

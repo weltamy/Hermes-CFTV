@@ -46,8 +46,8 @@ ok(S.classificar_hd_rpc2([dict(dev, State="", Partitions=[{"Status": "Bad"}])], 
 ok(S.classificar_hd_rpc2([], False, 0) == (True, "nenhum HD detectado"), "sem HD")
 
 print("\n== data/hora ==")
-ok(S.classificar_datahora(600, "10min 0s") == (False, "ok (diff=10min 0s)"), "10 min exatos ainda ok")
-ok(S.classificar_datahora(601, "10min 1s")[0] is True, "acima de 10 min = erro")
+ok(S.classificar_datahora(180, "3min 0s") == (False, "ok (diff=3min 0s)"), "3 min exatos ainda ok")
+ok(S.classificar_datahora(181, "3min 1s") == (True, "diferenca de 3min 1s (limite: 3min)"), "acima de 3 min = erro")
 
 print("\n== gravacao 3 dias ==")
 ok(S.classificar_gravacao({"canais_desconfig": [2, 3]}) == (True, False, "sem gravacao 3 dias: Cam 2, Cam 3"), "desconfig")

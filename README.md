@@ -26,8 +26,11 @@ Hoje suporta **Hikvision/JFL (ISAPI)**, **Intelbras/Dahua (RPC2)** e **INPEX/Uni
 - **Retenção:** quantos dias de gravação o HD realmente guarda.
 - **Câmera presa em preto e branco** (IR travado): detecção diária por imagem, com
   classificação opcional de ambiente interno/externo por um modelo CLIP em ONNX.
-- **Relatórios** de disponibilidade, câmeras, manutenção, equipamentos e interferência,
-  com exportação para Excel.
+- **Relatórios** de disponibilidade, câmeras, equipamentos e busca por cliente/zona
+  (mapa de calor), com exportação para Excel.
+- **Conferência de configuração** (`ferramentas/checar_config.py`, só leitura): compara
+  DVRs Hikvision/JFL (ISAPI) e Intelbras (RPC2) com um DVR gabarito. Equipamentos que não
+  devem ser alterados ficam em `agente_exclusoes.json` (modelo: `agente_exclusoes.example.json`).
 - **Vídeo ao vivo** no navegador (RTSP → HLS via ffmpeg), versão mobile e croquis de topologia.
 - **Configuração remota:** usuários, NTP e importação de configuração por modelo.
 - **Bot Telegram** para a equipe de campo: mosaico de câmeras, histórico e consultas.

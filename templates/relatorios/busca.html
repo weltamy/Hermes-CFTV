@@ -1,369 +1,192 @@
 {% extends 'relatorios/base_rel.html' %}
 {% block page_title %}Busca{% endblock %}
 {% block page_path %}Relatórios / Busca{% endblock %}
+{% block export_btn %}<a id="btn-excel" href="/relatorios/exportar/busca" class="btn btn-ghost btn-sm" style="gap:4px;">📥 Excel da seleção</a>{% endblock %}
 
 {% block rel_content %}
+<style>
+.fbox{padding:14px 18px;display:grid;gap:12px}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.flbl{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;width:78px}
+.ck{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--border2);border-radius:999px;
+    font-size:12.5px;cursor:pointer;background:var(--surface);user-select:none}
+.ck input{margin:0;accent-color:var(--accent)}
+.ck.on{background:var(--accent-lt);border-color:var(--accent);color:var(--accent);font-weight:600}
+.ck .n{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.lnk{font-size:12px;color:var(--accent);cursor:pointer;background:none;border:none;padding:4px 6px}
+.bnota{font-size:11.5px;color:var(--text3)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:6px 0 14px}
+.tab{padding:9px 16px;font-size:13px;font-weight:600;color:var(--text2);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.pane{display:none}.pane.on{display:block}
+.cmp{padding:10px 18px 16px}
+.cmp-row{display:grid;grid-template-columns:170px 1fr 92px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.cmp-row:last-child{border-bottom:none}
+.cmp-nome{font-weight:600;font-size:13px}.cmp-nome small{display:block;font-weight:400;color:var(--text3);font-size:11px}
+.stack{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--surface2)}
+.stack span{height:100%}
+.s-on{background:var(--success)}.s-off{background:var(--danger)}.s-sl{background:var(--text3)}
+.pct{font-family:var(--display);font-weight:700;font-size:17px;text-align:right}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--text2);padding:10px 18px 0}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.heat{border-collapse:separate;border-spacing:3px;font-size:12px;margin:8px 14px 14px}
+.heat th{font-size:11px;color:var(--text2);font-weight:600;padding:4px 6px;text-align:center}
+.heat th.r{text-align:left}
+.heat td{width:86px;height:40px;text-align:center;border-radius:6px;font-family:var(--display);font-weight:700;cursor:default}
+.heat td small{display:block;font-family:var(--sans);font-weight:400;font-size:10px;opacity:.8}
+.h0{background:var(--surface2);color:var(--text3)}
+.h1{background:#dcfce7;color:#166534}.h2{background:#fef9c3;color:#854d0e}.h3{background:#fed7aa;color:#9a3412}.h4{background:#fecaca;color:#991b1b}
+[data-theme="dark"] .h1{background:#14532d;color:#bbf7d0}[data-theme="dark"] .h2{background:#713f12;color:#fef08a}
+[data-theme="dark"] .h3{background:#7c2d12;color:#fed7aa}[data-theme="dark"] .h4{background:#7f1d1d;color:#fecaca}
+table.rel th.sort{cursor:pointer;user-select:none}
+table.rel th.sort:after{content:" \2195";color:var(--text3);font-size:10px}
+.sit{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.sit.online{background:var(--success-lt);color:var(--success)}.sit.offline{background:var(--danger-lt);color:var(--danger)}
+.sit.semleitura{background:var(--surface2);color:var(--text2)}
+.vazio{padding:18px;color:var(--text3);font-size:13px}
+@media print{.fbox .lnk,.tabs,#lc-q{display:none}.pane{display:block!important}}
+</style>
 
-{# ── Barra de busca ─────────────────────────────────────────────────────── #}
-<div class="rel-card" style="margin-bottom:16px;">
-  <div class="rel-card-head">🔍 Busca por cliente ou código</div>
-  <div style="padding:16px 18px;">
-    <form method="get" action="/relatorios/busca" id="form-busca">
-      <div style="display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;">
-        <div style="position:relative;flex:1;min-width:220px;">
-          <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);
-                       color:var(--text3);font-size:14px;pointer-events:none;">🔍</span>
-          <input type="text" name="q" id="busca-input" value="{{ q }}"
-                 placeholder="Ex: CLIENTE · 101 · ESCOLA-045"
-                 autocomplete="off"
-                 style="width:100%;padding:10px 12px 10px 34px;font-size:14px;
-                        border:1px solid var(--border2);border-radius:8px;
-                        background:var(--surface);color:var(--text);
-                        font-family:var(--sans);outline:none;
-                        transition:border-color .12s,box-shadow .12s;"
-                 onfocus="this.style.borderColor='var(--accent)';this.style.boxShadow='0 0 0 3px rgba(37,99,235,.1)'"
-                 onblur="this.style.borderColor='var(--border2)';this.style.boxShadow='none'">
-        </div>
-        <select name="tipo"
-                style="padding:10px 12px;border:1px solid var(--border2);border-radius:8px;
-                       background:var(--surface);color:var(--text);font-family:var(--sans);
-                       font-size:13px;cursor:pointer;">
-          <option value="auto"   {% if tipo=='auto'   %}selected{% endif %}>Auto-detectar</option>
-          <option value="cliente"{% if tipo=='cliente' %}selected{% endif %}>Por cliente</option>
-          <option value="codigo" {% if tipo=='codigo'  %}selected{% endif %}>Por código</option>
-        </select>
-        <button type="submit" class="btn btn-primary" style="padding:10px 20px;">Buscar</button>
-        {% if q %}
-        <a href="/relatorios/busca" class="btn btn-ghost" style="padding:10px 14px;">✕</a>
-        {% endif %}
-      </div>
-    </form>
-
-    {# ── Atalhos rápidos por cliente ──────────────────────────────────────── #}
-    {% if clientes_disponiveis %}
-    <div style="margin-top:14px;">
-      <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;
-                  letter-spacing:.06em;margin-bottom:7px;">{{ rotulo.clientes }}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        {% for c in clientes_disponiveis %}
-        <a href="/relatorios/busca?q={{ c|urlencode }}&tipo=cliente"
-           class="tag" style="cursor:pointer;text-decoration:none;font-size:12px;
-                              {% if q and q.upper() in c.upper() %}
-                              background:var(--accent-lt);border-color:var(--accent-md);color:var(--accent);font-weight:700;
-                              {% endif %}
-                              transition:all .12s;"
-           onmouseover="this.style.background='var(--accent-lt)';this.style.borderColor='var(--accent-md)';this.style.color='var(--accent)'"
-           onmouseout="this.style.background='';this.style.borderColor='';this.style.color=''">
-          {{ c }}
-        </a>
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
-
-    {# ── Atalhos rápidos por código ───────────────────────────────────────── #}
-    {% if top_prefixos %}
-    <div style="margin-top:12px;">
-      <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;
-                  letter-spacing:.06em;margin-bottom:7px;">Grupos de código</div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;">
-        {% for p in top_prefixos %}
-        <a href="/relatorios/busca?q={{ p|urlencode }}&tipo=codigo"
-           class="tag" style="cursor:pointer;text-decoration:none;font-family:var(--mono);
-                              font-size:11.5px;
-                              {% if q and q.upper() == p %}
-                              background:var(--accent-lt);border-color:var(--accent-md);color:var(--accent);font-weight:700;
-                              {% endif %}
-                              transition:all .12s;"
-           onmouseover="this.style.background='var(--accent-lt)';this.style.borderColor='var(--accent-md)';this.style.color='var(--accent)'"
-           onmouseout="this.style.background='';this.style.borderColor='';this.style.color=''">
-          {{ p }}
-        </a>
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
-  </div>
-</div>
-
-{# ── Resultado: cliente ──────────────────────────────────────────────────── #}
-{% if resultado_cliente %}
-{% set rc = resultado_cliente %}
-
-<div class="kpi-row">
-  <div class="kpi c-blue">
-    <div class="kpi-num">{{ rc.total_dvrs }}</div>
-    <div class="kpi-lbl">DVRs — {{ rc.query }}</div>
-  </div>
-  <div class="kpi c-green">
-    <div class="kpi-num">{{ rc.dvrs_online }}</div>
-    <div class="kpi-lbl">DVRs online</div>
-  </div>
-  <div class="kpi c-blue">
-    <div class="kpi-num">{{ rc.total_cameras }}</div>
-    <div class="kpi-lbl">Câmeras físicas</div>
-  </div>
-  <div class="kpi c-green">
-    <div class="kpi-num">{{ rc.cameras_ativas }}</div>
-    <div class="kpi-lbl">Câmeras ativas</div>
-  </div>
-  {% if rc.cam_sem_sinal %}
-  <div class="kpi c-warn">
-    <div class="kpi-num">{{ rc.cam_sem_sinal }}</div>
-    <div class="kpi-lbl">Sem sinal</div>
-  </div>
-  {% endif %}
-  {% if rc.canais_vazios %}
-  <div class="kpi">
-    <div class="kpi-num" style="color:var(--text3)">{{ rc.canais_vazios }}</div>
-    <div class="kpi-lbl">Canais sem câmera</div>
-  </div>
-  {% endif %}
-</div>
-
-<div style="font-size:11.5px;color:var(--text3);margin:-10px 0 16px;padding-left:2px;">
-  ⓘ Câmeras físicas = canais ativos + câmeras sem sinal. Canais vazios (sem câmera instalada) excluídos.
-</div>
-
-{# Tabela por zona #}
-{% if rc.por_zona %}
 <div class="rel-card">
-  <div class="rel-card-head">
-    📍 Por zona — {{ rc.query }}
-    <span class="rel-card-sub">{{ rc.por_zona|length }} zona(s)</span>
-  </div>
-  <div class="rel-tbl-wrap">
-    <table class="rel">
-      <thead>
-        <tr>
-          <th>{{ rotulo.zona }}</th>
-          <th style="text-align:right">DVRs</th>
-          <th style="text-align:right">Online</th>
-          <th style="text-align:right">Câmeras físicas</th>
-          <th style="text-align:right">Ativas</th>
-          <th style="text-align:right">Sem sinal</th>
-          <th>% ativa</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for z in rc.por_zona %}
-        {% set pct = (z.cameras_ativas / z.cameras_fisicas * 100)|round(1) if z.cameras_fisicas > 0 else 0 %}
-        <tr>
-          <td><span class="zona-tag">{{ z.zona or '(sem zona)' }}</span></td>
-          <td style="text-align:right;font-family:var(--mono)">{{ z.dvrs }}</td>
-          <td style="text-align:right">
-            <span style="color:{% if z.dvrs_online == z.dvrs %}var(--success){% elif z.dvrs_online > 0 %}var(--warn){% else %}var(--danger){% endif %}">
-              {{ z.dvrs_online }}
-            </span>
-          </td>
-          <td style="text-align:right;font-weight:600">{{ z.cameras_fisicas }}</td>
-          <td style="text-align:right;color:var(--success)">{{ z.cameras_ativas }}</td>
-          <td style="text-align:right;color:{% if z.cam_sem_sinal > 0 %}var(--warn){% else %}var(--text3){% endif %}">
-            {{ z.cam_sem_sinal }}
-          </td>
-          <td>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <div class="bar-wrap">
-                <div class="bar-fill {% if pct < 70 %}danger{% elif pct < 90 %}warn{% endif %}"
-                     style="width:{{ pct }}%"></div>
-              </div>
-              <span style="font-size:11px;color:var(--text2)">{{ pct }}%</span>
-            </div>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-      <tfoot>
-        <tr style="background:var(--surface2);font-weight:600;border-top:2px solid var(--border);">
-          <td>Total</td>
-          <td style="text-align:right;font-family:var(--mono)">{{ rc.total_dvrs }}</td>
-          <td style="text-align:right;color:var(--success)">{{ rc.dvrs_online }}</td>
-          <td style="text-align:right">{{ rc.total_cameras }}</td>
-          <td style="text-align:right;color:var(--success)">{{ rc.cameras_ativas }}</td>
-          <td style="text-align:right;color:{% if rc.cam_sem_sinal > 0 %}var(--warn){% else %}var(--text3){% endif %}">{{ rc.cam_sem_sinal }}</td>
-          <td>
-            {% set pct_geral = (rc.cameras_ativas / rc.total_cameras * 100)|round(1) if rc.total_cameras > 0 else 0 %}
-            <span style="font-size:11px;font-weight:700;color:{% if pct_geral >= 90 %}var(--success){% elif pct_geral >= 70 %}var(--warn){% else %}var(--danger){% endif %}">
-              {{ pct_geral }}%
-            </span>
-          </td>
-        </tr>
-      </tfoot>
-    </table>
+  <div class="rel-card-head">🔍 Filtros</div>
+  <div class="fbox">
+    <div class="frow"><span class="flbl">{{ rotulo.clientes }}</span><span id="f-cl" class="frow"></span>
+      <button class="lnk" onclick="todos('cl',1)">Todos</button><button class="lnk" onclick="todos('cl',0)">Limpar</button></div>
+    <div class="frow"><span class="flbl">{{ rotulo.zonas }}</span><span id="f-z" class="frow"></span>
+      <button class="lnk" onclick="todos('z',1)">Todas</button><button class="lnk" onclick="todos('z',0)">Limpar</button></div>
+    <div class="frow"><span class="flbl">Situação</span><span id="f-sit" class="frow"></span></div>
+    <div class="bnota">Câmera só conta de DVR online com diagnóstico de até {{ max_idade }} dias.
+      "Sem leitura" = online sem diagnóstico recente. A seleção fica no endereço da página (dá para salvar ou mandar o link).</div>
   </div>
 </div>
-{% endif %}
 
-{# Sugestões de outros clientes #}
-{% if sugestoes %}
-<div style="margin-top:6px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);
-            border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-  <span style="font-size:12px;color:var(--text3);font-weight:600;">Buscar também:</span>
-  {% for s in sugestoes %}
-  <a href="/relatorios/busca?q={{ s|urlencode }}&tipo=cliente"
-     class="tag" style="cursor:pointer;text-decoration:none;font-size:12px;
-                        transition:all .12s;"
-     onmouseover="this.style.background='var(--accent-lt)';this.style.color='var(--accent)'"
-     onmouseout="this.style.background='';this.style.color=''">{{ s }}</a>
-  {% endfor %}
-</div>
-{% endif %}
+<div class="kpi-row" id="kpis"></div>
 
-{% endif %}{# /resultado_cliente #}
-
-
-{# ── Resultado: código ───────────────────────────────────────────────────── #}
-{% if resultado_codigo %}
-{% set rk = resultado_codigo %}
-
-<div class="kpi-row">
-  <div class="kpi c-blue">
-    <div class="kpi-num">{{ rk.total_dvrs }}</div>
-    <div class="kpi-lbl">DVRs — "{{ rk.query }}"</div>
-  </div>
-  <div class="kpi">
-    <div class="kpi-num">{{ rk.grupos|length }}</div>
-    <div class="kpi-lbl">Grupos encontrados</div>
-  </div>
-  <div class="kpi c-blue">
-    <div class="kpi-num">{{ rk.total_cameras }}</div>
-    <div class="kpi-lbl">Câmeras físicas</div>
-  </div>
-  <div class="kpi c-green">
-    <div class="kpi-num">{{ rk.cameras_ativas }}</div>
-    <div class="kpi-lbl">Câmeras ativas</div>
-  </div>
-  {% if rk.cam_sem_sinal %}
-  <div class="kpi c-warn">
-    <div class="kpi-num">{{ rk.cam_sem_sinal }}</div>
-    <div class="kpi-lbl">Sem sinal</div>
-  </div>
-  {% endif %}
+<div class="tabs">
+  <button class="tab" data-p="comparativo">Comparativo</button>
+  <button class="tab" data-p="zona">Por zona</button>
+  <button class="tab" data-p="mapa">Mapa de calor</button>
+  <button class="tab" data-p="lista">Lista de DVRs</button>
 </div>
 
-<div style="font-size:11.5px;color:var(--text3);margin:-10px 0 16px;padding-left:2px;">
-  ⓘ Câmeras físicas = canais ativos + câmeras sem sinal. Canais vazios excluídos.
-</div>
+<div class="pane" id="p-comparativo"><div class="rel-card">
+  <div class="rel-card-head">Comparativo por {{ rotulo.cliente|lower }} <span class="rel-card-sub">barra = DVRs; número = % das câmeras em uso com sinal (pior primeiro)</span></div>
+  <div class="leg"><span><i class="s-on"></i>Online</span><span><i class="s-off"></i>Offline</span><span><i class="s-sl"></i>Sem leitura</span></div>
+  <div class="cmp" id="cmp"></div></div></div>
 
-{# Um card por grupo de prefixo #}
-{% for g in rk.grupos %}
-<div class="rel-card">
-  <div class="rel-card-head">
-    <span>
-      📦 Grupo <code style="font-size:13px;">{{ g.prefixo }}</code>
-    </span>
-    <span style="display:flex;gap:12px;align-items:center;">
-      <span style="font-size:12px;color:var(--text2);">
-        {{ g.total_dvrs }} DVR{% if g.total_dvrs != 1 %}s{% endif %}
-        &nbsp;·&nbsp;
-        <b style="color:var(--accent)">{{ g.total_cameras }}</b> câmeras físicas
-        {% if g.cam_sem_sinal %}
-        &nbsp;·&nbsp;<span style="color:var(--warn)">{{ g.cam_sem_sinal }} sem sinal</span>
-        {% endif %}
-      </span>
-    </span>
-  </div>
-  <div class="rel-tbl-wrap">
-    <table class="rel">
-      <thead>
-        <tr>
-          <th>Código</th>
-          <th>Local</th>
-          <th>{{ rotulo.zona }}</th>
-          <th>{{ rotulo.cliente }}</th>
-          <th style="text-align:right">Câm. físicas</th>
-          <th style="text-align:right">Ativas</th>
-          <th style="text-align:right">Sem sinal</th>
-          <th>Status</th>
-          <th style="color:var(--text3)">Verificado</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for d in g.dvrs %}
-        {% set pct = (d.cameras_ativas / d.cameras_fisicas * 100)|round(0)|int if d.cameras_fisicas > 0 else 0 %}
-        <tr>
-          <td style="font-family:var(--mono);font-weight:700;">{{ d.codigo }}</td>
-          <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
-              title="{{ d.nome_local }}">{{ d.nome_local or '—' }}</td>
-          <td><span class="zona-tag">{{ d.zona or '—' }}</span></td>
-          <td style="font-size:11.5px;color:var(--text2)">{{ d.cliente or '—' }}</td>
-          <td style="text-align:right;font-weight:600">{{ d.cameras_fisicas }}</td>
-          <td style="text-align:right;color:var(--success)">{{ d.cameras_ativas }}</td>
-          <td style="text-align:right;color:{% if d.cam_sem_sinal > 0 %}var(--warn){% else %}var(--text3){% endif %}">
-            {{ d.cam_sem_sinal }}
-          </td>
-          <td>
-            {% set st = d.status %}
-            {% if st == 'ONLINE' %}<span class="sb sb-online">● Online</span>
-            {% elif st == 'OFFLINE' %}<span class="sb sb-offline">● Offline</span>
-            {% elif st == 'PING ALTO' %}<span class="sb sb-ping">◌ Ping alto</span>
-            {% elif st == 'DESCONFIGURADO' %}<span class="sb sb-desconf">! Desconf.</span>
-            {% elif 'ERRO' in st %}<span class="sb sb-erro">✕ Erro</span>
-            {% else %}<span style="color:var(--text3);font-size:11px;">{{ st or '—' }}</span>
-            {% endif %}
-          </td>
-          <td style="font-size:10.5px;color:var(--text3);font-family:var(--mono);">
-            {{ d.verificado_em[:16] if d.verificado_em else '—' }}
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-      {% if g.dvrs|length > 1 %}
-      <tfoot>
-        <tr style="background:var(--surface2);font-weight:600;border-top:2px solid var(--border);">
-          <td colspan="4" style="color:var(--text3);font-size:11px;">Total do grupo</td>
-          <td style="text-align:right">{{ g.total_cameras }}</td>
-          <td style="text-align:right;color:var(--success)">{{ g.cameras_ativas }}</td>
-          <td style="text-align:right;color:{% if g.cam_sem_sinal > 0 %}var(--warn){% else %}var(--text3){% endif %}">{{ g.cam_sem_sinal }}</td>
-          <td colspan="2"></td>
-        </tr>
-      </tfoot>
-      {% endif %}
-    </table>
-  </div>
-</div>
-{% endfor %}
+<div class="pane" id="p-zona"><div class="rel-card">
+  <div class="rel-card-head">Por {{ rotulo.zona|lower }} <span class="rel-card-sub">soma dos {{ rotulo.clientes|lower }} selecionados</span></div>
+  <div class="rel-tbl-wrap"><table class="rel" id="tz"></table></div></div></div>
 
-{# Sugestões de grupos próximos #}
-{% if sugestoes %}
-<div style="margin-top:6px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);
-            border-radius:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-  <span style="font-size:12px;color:var(--text3);font-weight:600;">Grupos próximos:</span>
-  {% for s in sugestoes %}
-  <a href="/relatorios/busca?q={{ s|urlencode }}&tipo=codigo"
-     class="tag" style="cursor:pointer;text-decoration:none;font-family:var(--mono);
-                        font-size:11.5px;transition:all .12s;"
-     onmouseover="this.style.background='var(--accent-lt)';this.style.color='var(--accent)'"
-     onmouseout="this.style.background='';this.style.color=''">{{ s }}</a>
-  {% endfor %}
-</div>
-{% endif %}
+<div class="pane" id="p-mapa"><div class="rel-card">
+  <div class="rel-card-head">Mapa de calor {{ rotulo.cliente|lower }} × {{ rotulo.zona|lower }} <span class="rel-card-sub">% das câmeras em uso com sinal; passe o mouse para ver os números</span></div>
+  <div class="leg"><span><i class="h1"></i>95% ou mais</span><span><i class="h2"></i>90–95%</span><span><i class="h3"></i>75–90%</span><span><i class="h4"></i>abaixo de 75%</span><span><i class="h0"></i>sem DVR</span></div>
+  <div style="overflow-x:auto"><table class="heat" id="heat"></table></div></div></div>
 
-{% endif %}{# /resultado_codigo #}
+<div class="pane" id="p-lista"><div class="rel-card">
+  <div class="rel-card-head">Lista de DVRs <span class="rel-card-sub" id="lc-n"></span></div>
+  <div style="padding:8px 18px"><input id="lc-q" placeholder="Filtrar código ou local…" oninput="desenhar()"
+    style="padding:6px 10px;border:1px solid var(--border2);border-radius:6px;font-size:12px;font-family:var(--sans);
+           color:var(--text);background:var(--surface);width:240px"></div>
+  <div class="rel-tbl-wrap" style="max-height:560px;overflow:auto"><table class="rel" id="tl"></table></div>
+  <div class="bnota" style="padding:6px 18px 12px">Clique no título da coluna para ordenar. Mostra até 500 linhas; o Excel leva todas.</div></div></div>
 
-{# ── Estado vazio (sem busca) ────────────────────────────────────────────── #}
-{% if not q %}
-<div class="rel-card">
-  <div class="rel-empty">
-    <div style="font-size:36px;margin-bottom:10px;opacity:.4">🔍</div>
-    <div style="font-family:var(--display);font-style:italic;font-size:17px;
-                color:var(--text2);margin-bottom:6px;">Digite para começar</div>
-    <div style="font-size:13px;color:var(--text3);">
-      Busque pelo nome do cliente (ex: <code>CLIENTE</code>) ou pelo prefixo do código (ex: <code>101</code>)
-    </div>
-  </div>
-</div>
-{% elif not resultado_cliente and not resultado_codigo %}
-<div class="rel-card">
-  <div class="rel-empty">
-    <div style="font-size:36px;margin-bottom:10px;opacity:.4">😶</div>
-    <div style="font-family:var(--display);font-style:italic;font-size:17px;
-                color:var(--text2);margin-bottom:6px;">Nenhum resultado</div>
-    <div style="font-size:13px;color:var(--text3);">
-      Nenhum DVR ativo encontrado para <b>"{{ q }}"</b>.
-    </div>
-  </div>
-</div>
-{% endif %}
+<script id="busca-dados" type="application/json">{{ {"rows": rows, "sel": sel, "clientes": clientes, "zonas": zonas, "rot": rotulo}|tojson }}</script>
+{% raw %}
+<script>
+(function(){
+const P = JSON.parse(document.getElementById("busca-dados").textContent);
+const D = P.rows, CL = P.clientes, ZN = P.zonas;
+const SIT = {online:"Online", offline:"Offline", semleitura:"Sem leitura"};
+const SITS = Object.keys(SIT);
+const sel = {cl: P.sel.clientes.length ? new Set(P.sel.clientes) : new Set(CL),
+             z:  P.sel.zonas.length    ? new Set(P.sel.zonas)    : new Set(ZN),
+             sit:P.sel.sits.length     ? new Set(P.sel.sits)     : new Set(SITS)};
+let aba = P.sel.aba, ord = {k:"s", desc:true};
+document.getElementById("lc-q").value = P.sel.texto || "";
 
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const pct = (a,s) => (a+s) ? Math.round(a/(a+s)*1000)/10 : null;
+const fmt = p => p===null ? "—" : p.toFixed(1).replace(".",",")+"%";
+const cor = p => p===null?"var(--text3)":p<75?"var(--danger)":p<90?"var(--warn)":"var(--success)";
+const hcls = p => p===null?"h0":p>=95?"h1":p>=90?"h2":p>=75?"h3":"h4";
+function agg(rows){
+  const r = {n:rows.length,on:0,off:0,sl:0,a:0,s:0};
+  rows.forEach(d => { r[d.sit==="online"?"on":d.sit==="offline"?"off":"sl"]++; r.a+=d.a; r.s+=d.s; });
+  r.p = pct(r.a,r.s); return r;
+}
+function chips(id, k, vals, campo, rot){
+  const cont = {}; D.forEach(d => cont[d[campo]] = (cont[d[campo]]||0)+1);
+  const el = document.getElementById(id); el.innerHTML = "";
+  vals.forEach(v => {
+    const lb = document.createElement("label"); lb.className = "ck" + (sel[k].has(v) ? " on" : "");
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = sel[k].has(v);
+    cb.onchange = () => { cb.checked ? sel[k].add(v) : sel[k].delete(v); desenhar(); };
+    lb.appendChild(cb); lb.appendChild(document.createTextNode(" " + (rot ? rot[v] : v) + " "));
+    const n = document.createElement("span"); n.className = "n"; n.textContent = cont[v] || 0; lb.appendChild(n);
+    el.appendChild(lb);
+  });
+}
+window.todos = (k, on) => { sel[k] = new Set(on ? (k==="cl"?CL:ZN) : []); desenhar(); };
+window.ordenar = k => { ord = {k, desc: ord.k===k ? !ord.desc : true}; desenhar(); };
+window.desenhar = desenhar;
+
+function query(){
+  const p = new URLSearchParams();
+  if (sel.cl.size < CL.length) sel.cl.forEach(v => p.append("cliente", v));
+  if (sel.z.size < ZN.length) sel.z.forEach(v => p.append("zona", v));
+  if (sel.sit.size < SITS.length) sel.sit.forEach(v => p.append("sit", v));
+  const t = document.getElementById("lc-q").value.trim(); if (t) p.set("texto", t);
+  return p;
+}
+function desenhar(){
+  chips("f-cl","cl",CL,"cliente"); chips("f-z","z",ZN,"zona"); chips("f-sit","sit",SITS,"sit",SIT);
+  const q = document.getElementById("lc-q").value.trim().toUpperCase();
+  const F = D.filter(d => sel.cl.has(d.cliente) && sel.z.has(d.zona) && sel.sit.has(d.sit)
+                       && (!q || d.codigo.toUpperCase().includes(q) || d.local.toUpperCase().includes(q)));
+  const p = query();
+  document.getElementById("btn-excel").href = "/relatorios/exportar/busca" + (p.toString() ? "?" + p : "");
+  if (aba !== "comparativo") p.set("aba", aba);
+  try { history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : "")); } catch (e) { /* pagina salva/arquivo local */ }
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.p === aba));
+  document.querySelectorAll(".pane").forEach(e => e.classList.toggle("on", e.id === "p-" + aba));
+
+  const T = agg(F);
+  document.getElementById("kpis").innerHTML = [
+    [T.n,"DVRs selecionados",""],[T.on,"Online","c-green"],[T.off,"Offline",T.off?"c-red":""],[T.sl,"Sem leitura",""],
+    [T.a+T.s,"Câmeras em uso",""],[T.s,"Sem sinal",T.s?"c-red":""],[fmt(T.p),"Câmeras com sinal","c-blue"]]
+    .map(([n,l,c]) => `<div class="kpi ${c}"><div class="kpi-num">${n}</div><div class="kpi-lbl">${l}</div></div>`).join("");
+
+  const porCl = CL.filter(c => sel.cl.has(c)).map(c => [c, agg(F.filter(d => d.cliente===c))])
+                  .filter(x => x[1].n).sort((a,b) => (a[1].p ?? 101) - (b[1].p ?? 101));
+  document.getElementById("cmp").innerHTML = porCl.length ? porCl.map(([c,r]) => `
+    <div class="cmp-row"><div class="cmp-nome">${esc(c)}<small>${r.n} DVRs · ${r.s} câm. sem sinal</small></div>
+      <div class="stack" title="Online ${r.on} | Offline ${r.off} | Sem leitura ${r.sl}">
+        <span class="s-on" style="width:${r.on/r.n*100}%"></span><span class="s-off" style="width:${r.off/r.n*100}%"></span><span class="s-sl" style="width:${r.sl/r.n*100}%"></span></div>
+      <div class="pct" style="color:${cor(r.p)}">${fmt(r.p)}</div></div>`).join("")
+    : '<div class="vazio">Nenhum DVR na seleção.</div>';
+
+  const zs = ZN.filter(z => sel.z.has(z));
+  document.getElementById("tz").innerHTML = `<thead><tr><th>${esc(P.rot.zona)}</th><th style="text-align:right">DVRs</th><th style="text-align:right">Online</th><th style="text-align:right">Offline</th><th style="text-align:right">Sem leitura</th><th style="text-align:right">Câm. em uso</th><th style="text-align:right">Sem sinal</th><th>% com sinal</th></tr></thead><tbody>` +
+    zs.map(z => { const r = agg(F.filter(d => d.zona===z)); if (!r.n) return "";
+      return `<tr><td>${esc(z)}</td><td style="text-align:right">${r.n}</td><td style="text-align:right">${r.on}</td><td style="text-align:right">${r.off}</td><td style="text-align:right">${r.sl}</td><td style="text-align:right">${r.a+r.s}</td><td style="text-align:right">${r.s}</td><td><b style="color:${cor(r.p)}">${fmt(r.p)}</b></td></tr>`; }).join("") + "</tbody>";
+
+  document.getElementById("heat").innerHTML = `<tr><th></th>${zs.map(z => `<th>${esc(z)}</th>`).join("")}<th>Total</th></tr>` +
+    porCl.map(([c,rt]) => `<tr><th class="r">${esc(c)}</th>${zs.map(z => { const r = agg(F.filter(d => d.cliente===c && d.zona===z));
+      return r.n ? `<td class="${hcls(r.p)}" title="${esc(c)} / ${esc(z)}: ${r.n} DVRs (${r.off} offline), ${r.a+r.s} câmeras, ${r.s} sem sinal">${fmt(r.p)}<small>${r.n} DVRs</small></td>` : `<td class="h0">·</td>`; }).join("")}
+      <td class="${hcls(rt.p)}" style="outline:1px solid var(--border2)">${fmt(rt.p)}<small>${rt.n} DVRs</small></td></tr>`).join("");
+
+  const L = F.slice().sort((x,y) => { const a = x[ord.k], b = y[ord.k]; return (a>b?1:a<b?-1:0) * (ord.desc?-1:1); });
+  document.getElementById("lc-n").textContent = L.length + " DVRs";
+  const H = [["codigo","Código"],["local","Local"],["cliente",P.rot.cliente],["zona",P.rot.zona],["sit","Situação"],["a","Com sinal"],["s","Sem sinal"],["verificado","Diagnóstico"]];
+  document.getElementById("tl").innerHTML = `<thead><tr>${H.map(([k,t]) => `<th class="sort" onclick="ordenar('${k}')">${t}</th>`).join("")}</tr></thead><tbody>` +
+    L.slice(0,500).map(d => `<tr><td style="font-family:var(--mono)">${esc(d.codigo)}</td><td>${esc(d.local)}</td><td>${esc(d.cliente)}</td><td>${esc(d.zona)}</td>
+      <td><span class="sit ${d.sit}" title="${esc(d.status)}">${SIT[d.sit]}</span></td><td style="text-align:right">${d.sit==="online"?d.a:"—"}</td>
+      <td style="text-align:right;${d.s?"color:var(--danger);font-weight:700":""}">${d.sit==="online"?d.s:"—"}</td><td style="color:var(--text3)">${esc(d.verificado)}</td></tr>`).join("") + "</tbody>";
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => { aba = t.dataset.p; desenhar(); });
+desenhar();
+})();
+</script>
+{% endraw %}
 {% endblock %}

@@ -116,7 +116,8 @@ from dvr_core.gravacao import (_gravacao_recente_hikvision, _gravacao_recente_in
 # =============================================================================
 # SERIAL / GATEWAY -> dvr_core.serial, dvr_core.gateway (Fase 3e)
 # =============================================================================
-from dvr_core.serial import (_serial_isapi, _parse_kv_cgi, _serial_intelbras, verificar_serial)
+from dvr_core.serial import (_serial_isapi, _parse_kv_cgi, _serial_intelbras, verificar_serial,
+                             canais_ao_vivo)
 from dvr_core.gateway import (_gw_vazio, _gw_alerta, _gateway_isapi, _gateway_intelbras, _gateway_onvif, _gateway_dados, verificar_gateway, gateway_lote)
 
 

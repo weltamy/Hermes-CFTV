@@ -67,6 +67,10 @@ ntp_intervalo_min = 60
 # Fuso no formato ISAPI ("CST+3:00:00" = UTC-3). Vazio = calculado de instalacao.fuso.
 # Preencha se o seu fuso tem horario de verao.
 fuso_isapi = ""
+# Fuso Intelbras/Dahua (RPC2): indice da lista do firmware (24 = UTC-04:00,
+# 22 = UTC-03:00) e o nome gravado (ex.: "Brasilia"). Vazio = calculado de instalacao.fuso.
+fuso_rpc2 = ""
+fuso_rpc2_nome = ""
 # Marca assumida quando o cadastro nao diz uma conhecida (chave de [marcas.*]).
 marca_padrao = "hikvision"
 
@@ -144,3 +148,9 @@ dias_mais_de = 5
 aba_geral = "GERAL"
 aba_mais_dias_prefixo = "OFF A MAIS DE"
 secao_offline = "DVRS OFFLINE"
+
+[checar_config]
+# ferramentas/checar_config.py: nome padrao do equipamento = "<prefixo> - <codigo>"
+# (codigo com letra: "48 - A" -> "48 A"). Prefixo por cliente; fora da lista = o nome do cliente.
+prefixo_por_cliente = {}
+# Ex.: prefixo_por_cliente = { "CLIENTE A" = "CA", "CLIENTE B" = "CB" }

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Serial, modelo e firmware (ISAPI deviceInfo / RPC2 / ONVIF).
 (Fase 3e: recorte mecanico do dvr_tools.)"""
+import re
 import xml.etree.ElementTree as ET
 
 from .config import REQ_TIMEOUT, SERIE_ISAPI, SERIE_RPC2, SERIE_ONVIF, porta_http_de, porta_http_dvr
@@ -16,6 +17,60 @@ try:
     from . import onvif as ONVIF
 except Exception:            # pragma: no cover
     ONVIF = None
+
+
+# =============================================================================
+# QUANTIDADE DE CANAIS -- aprendida pela serial_auto (18/12/2026; antes o bot so
+# devolvia o proprio cadastro). Conta os canais FISICOS: analogicos no DVR, as
+# entradas IP so quando nao ha analogico (NVR).
+# =============================================================================
+
+def canais_do_xml_isapi(texto: str) -> int:
+    """Itens de /ISAPI/System/Video/inputs/channels ou de InputProxy/channels."""
+    return len(re.findall(r"<(?:VideoInputChannel|InputProxyChannel)[ >]", texto or ""))
+
+
+def canais_do_count_info(info) -> int:
+    """RPC2 LogicDeviceManager.getVideoInputChannels -> channelCountInfo.
+    CurLocal = analogicos; zero = NVR, vale CurRemote (1025 - LPR: 0 + 8)."""
+    if not isinstance(info, dict):
+        return 0
+    try:
+        return int(info.get("CurLocal") or 0) or int(info.get("CurRemote") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _canais_isapi(ip, porta, auth_obj) -> int:
+    base = f"http://{ip}:{porta}/ISAPI"
+    try:
+        r = _http.get(f"{base}/System/Video/inputs/channels", auth=auth_obj, timeout=REQ_TIMEOUT)
+        if r.status_code == 200:
+            return canais_do_xml_isapi(r.text)
+        if r.status_code == 403:      # NVR: sem entrada analogica
+            r = _http.get(f"{base}/ContentMgmt/InputProxy/channels", auth=auth_obj, timeout=REQ_TIMEOUT)
+            if r.status_code == 200:
+                return canais_do_xml_isapi(r.text)
+    except Exception:
+        pass
+    return 0
+
+
+def canais_ao_vivo(tipo, ip, porta, auth_obj=None, session_id=None, usuario=None, senha=None) -> int:
+    """Quantidade de canais lida do equipamento; 0 = nao deu para ler (nunca gravar 0)."""
+    try:
+        if tipo in SERIE_ONVIF:
+            return int(ONVIF.contar_canais(ip, porta, usuario, senha)) if ONVIF else 0
+        if tipo in SERIE_RPC2:
+            if not session_id:
+                return 0
+            r = _rpc2_call(ip, porta, session_id, "LogicDeviceManager.getVideoInputChannels")
+            if r.get("result") is not True:
+                return 0
+            return canais_do_count_info((r.get("params") or {}).get("channelCountInfo"))
+        return _canais_isapi(ip, porta, auth_obj) if auth_obj is not None else 0
+    except Exception:
+        return 0
 
 
 # =============================================================================

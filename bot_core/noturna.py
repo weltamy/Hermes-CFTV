@@ -9,7 +9,6 @@ from .base import (BytesIO, ContextTypes, ET, FFMPEG_BIN, FFMPEG_TO_NOTURNA, HTT
 from .imagem import (animacao_processando, dvr_online, enviar_foto_com_retry, escapar_rtsp, 
     montar_fila_senhas, montar_texto_offline)  # noqa: F401
 from .menus import (obter_message_obj)  # noqa: F401
-from .painel import (enviar_aprendizado_para_painel)  # noqa: F401
 from dvr_core import marcas as _marcas
 
 # =============================================================================
@@ -508,12 +507,6 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
             final = Image.new("RGB", (mosaico_pil.width, mosaico_pil.height + rodape_h))
             final.paste(mosaico_pil, (0, 0))
             final.paste(rodape, (0, mosaico_pil.height))
-
-            # Aprendizado automático (não depende de confirmação)
-            await asyncio.to_thread(
-                enviar_aprendizado_para_painel,
-                codigo, ip, None, None, "", canais,
-            )
 
             # Guarda imagem PIL no estado do usuário para o callback finalizar
             context.user_data[PREVIEW_KEY_NOTURNA] = {

@@ -1,0 +1,33 @@
+{
+  "_sobre": "Copie para agente_exclusoes.json (fica fora do git). DVRs que o agente/skills NAO podem modificar sem permissao explicita do operador. Checar continua liberado (so leitura). Sem o arquivo = nada excluido.",
+  "nome_contem": [
+    {
+      "texto": "SEDE",
+      "motivo": "Unidade sede: pode fugir do padrao (nome, configuracao)",
+      "desde": "2026-01-01"
+    }
+  ],
+  "dvrs": [
+    {
+      "codigo": "44",
+      "unidade": "CLIENTE SEDE",
+      "motivo": "Nome 'CLIENTE SEDE - 44' e mantido de proposito",
+      "desde": "2026-01-01"
+    }
+  ],
+  "itens": [
+    {
+      "item": "movimento.sensib",
+      "motivo": "Sensibilidade pode ser reduzida de proposito. So verificar; alerta abaixo de 50%.",
+      "desde": "2026-01-01"
+    }
+  ],
+  "canais": [
+    {
+      "codigo": "101",
+      "canal": 8,
+      "motivo": "Ajuste tecnico: recebe a saida de video de outro DVR. Nome do canal fica como esta.",
+      "desde": "2026-01-01"
+    }
+  ]
+}

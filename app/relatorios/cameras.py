@@ -36,6 +36,11 @@ def _cameras_interferencia_redirect():
 # Meta contratual: 30 dias. A barra por zona usa isso como 100% — nao o maximo
 # observado, senao a pior zona pareceria boa num parque todo ruim.
 RETENCAO_META_DIAS = 30
+# Medicao mais velha que isto fica fora das medias/percentuais (continua na tabela)
+GRAV_KPI_MAX_IDADE_DIAS = 7
+# Tendencia: queda menor que isto e a oscilacao normal da sobrescrita (169 de 338
+# "quedas" em 10/12 eram de 1-3 dias)
+GRAV_TREND_QUEDA_MIN = 5
 
 GRAV_CLASSES = ("CONFORME", "REGULAR", "ALERTA", "CRITICO",
                 "EM_FORMACAO", "SEM_DADOS", "N/A")
@@ -110,6 +115,12 @@ def _dados_gravacao(con, now):
     rank_grav = sorted(medidos, key=lambda r: (
         GRAV_SEVERIDADE.get(r["classe"], 9), r["dias"], r["dias_min"]))
 
+    # Media/percentuais/zonas so com medicao recente: DVR offline ha semanas
+    # (89 em 10/12, o mais velho de 01/09) nao representa a rede hoje. Na
+    # tabela e no ranking ele continua, com a data da medicao.
+    corte = (now - timedelta(days=GRAV_KPI_MAX_IDADE_DIAS)).strftime("%Y-%m-%d %H:%M:%S")
+    medidos = [r for r in medidos if (r["verificado_em"] or "") >= corte]
+
     # Media e mediana da rede
     valores = sorted(r["dias"] for r in medidos)
     n = len(valores)
@@ -155,7 +166,10 @@ def _dados_gravacao(con, now):
             SELECT d.codigo, d.nome_local, d.zona,
                    h.dias_gravacao AS antes, h.dia AS dia_antes,
                    ds.dias_gravacao AS agora,
-                   COALESCE(ds.gravacao_classe, '') AS classe
+                   COALESCE(ds.gravacao_classe, '') AS classe,
+                   -- HD trocado depois da medicao de referencia: queda esperada
+                   (COALESCE(ds.hd_evento, '') = 'trocado'
+                    OR COALESCE(re.ultima_hd_troca_em, '') >= h.dia) AS hd_trocado
             FROM (
                 SELECT dvr_id, MIN(dia) AS dia_ini
                 FROM dvr_retencao_hist
@@ -166,18 +180,21 @@ def _dados_gravacao(con, now):
                  ON h.dvr_id = b.dvr_id AND h.dia = b.dia_ini
             JOIN dvrs d                     ON d.id      = b.dvr_id
             JOIN dvr_diagnostico_struct ds   ON ds.dvr_id = b.dvr_id
+            LEFT JOIN dvr_ranking_eventos re ON re.dvr_id = b.dvr_id
             WHERE d.ativo = 1
               AND ds.dias_gravacao >= 0
               AND COALESCE(ds.gravacao_classe, '') NOT IN ('', 'N/A', 'SEM_DADOS')
         """, (limite, max_dia)).fetchall()
-    except Exception:
+    except Exception as e:
+        logger.warning("Cameras: tendencia de gravacao ilegivel (%s: %s)", type(e).__name__, e)
         trend_rows = []
 
     for r in trend_rows:
         row = dict(r)
         row["variacao"] = int(row["agora"]) - int(row["antes"])
-        if row["variacao"] >= 0:
-            continue                      # so quedas interessam
+        if row["variacao"] > -GRAV_TREND_QUEDA_MIN:
+            continue                      # so quedas reais interessam
+        row["hd_trocado"] = bool(row["hd_trocado"])
         cls_css, rotulo = GRAV_BADGE.get(row["classe"], ("gb-semdados", row["classe"]))
         row["classe_css"] = cls_css
         row["classe_lbl"] = rotulo
@@ -347,111 +364,108 @@ def pb_status():
                                            "ultima_rodada", "ultimo_erro")})
 
 
-@bp.route("/cameras_gravacao")
-@login_required
-@_rota_segura
-def cameras_gravacao():
-    pd  = _pd()
-    con = _conn()
-    now = datetime.now()
+# ---------------------------------------------------------------------------
+# Prioridade de atendimento / cameras inoperantes / zonas (Etapa 6 da auditoria)
+# ---------------------------------------------------------------------------
 
-    # ── 1. Prioridade de atendimento (todas as ocorrências ativas) ─────────
+# DVR sem leitura confiavel agora: fica fora da lista e dos indicadores
+# (mesma regra de Equipamentos). Diagnostico mais velho que isto tambem.
+from .equipamentos import STATUS_SEM_LEITURA_HD  # noqa: E402
+PRIORIDADE_MAX_IDADE_DIAS = 7
+
+_FILTRO_LEITURA = """
+    d.ativo = 1
+    AND COALESCE(m.status, '') NOT IN ({status})
+    AND ds.verificado_em >= ?
+""".format(status=",".join("'%s'" % s for s in sorted(STATUS_SEM_LEITURA_HD)))
+
+
+def _n_lista(x):
+    s = str(x or "").strip()
+    return len([p for p in s.split(",") if p.strip()]) if s and s != "nan" else 0
+
+
+def _pct_ok(ativos, sem_sinal):
+    """Cameras com sinal / cameras em uso. Canal SEM CAMERA nao entra."""
+    em_uso = (ativos or 0) + (sem_sinal or 0)
+    return round((ativos or 0) / em_uso * 100, 1) if em_uso else 100.0
+
+
+def dados_prioridade(con, now):
+    """Lista de prioridade, cameras inoperantes, zonas, historico 72h e abertas."""
+    limite = (now - timedelta(days=PRIORIDADE_MAX_IDADE_DIAS)).strftime("%Y-%m-%d %H:%M:%S")
     rows_int = []
-    if pd:
-        df_int = _df_from_sql("""
-            SELECT d.codigo, d.nome_local, d.zona,
-                   ds.cameras_sem_sinal, ds.canais_total, ds.canais_ativos,
-                   ds.canais_desconfig, ds.canais_intermitentes,
-                   ds.verificado_em, m.status
-            FROM dvrs d
-            JOIN dvr_diagnostico_struct ds ON ds.dvr_id = d.id
-            JOIN dvr_monitor m ON m.dvr_id = d.id
-            WHERE d.ativo = 1
-        """, con)
-        if df_int is not None and not df_int.empty:
-            df_int["canais_desconfig_n"] = df_int["canais_desconfig"].apply(
-                lambda x: len(str(x).split(",")) if x and str(x).strip() not in ("", "nan") else 0
-            )
-            df_int["canais_interm_n"] = df_int["canais_intermitentes"].apply(
-                lambda x: len(str(x).split(",")) if x and str(x).strip() not in ("", "nan") else 0
-            )
-            df_int["score_int"] = (
-                df_int["cameras_sem_sinal"].fillna(0) * 3 +
-                df_int["canais_desconfig_n"] * 2 +
-                df_int["canais_interm_n"] * 1
-            ).astype(int)
-            df_int = df_int[df_int["score_int"] > 0].sort_values("score_int", ascending=False)
-            for col in ["codigo", "nome_local", "zona", "status",
-                        "canais_desconfig", "canais_intermitentes", "verificado_em"]:
-                if col in df_int.columns:
-                    df_int[col] = df_int[col].where(df_int[col].notna(), "").astype(str).replace("nan", "")
-            for col in ["cameras_sem_sinal", "canais_total", "canais_ativos",
-                        "canais_desconfig_n", "canais_interm_n", "score_int"]:
-                if col in df_int.columns:
-                    df_int[col] = df_int[col].fillna(0).astype(int)
-            rows_int = df_int.to_dict("records")
+    for r in con.execute("""
+        SELECT d.codigo, d.nome_local, d.zona, d.bairro, d.ip,
+               ds.cameras_sem_sinal, ds.canais_total, ds.canais_ativos,
+               ds.canais_desconfig, ds.canais_intermitentes,
+               ds.verificado_em, m.status
+        FROM dvrs d
+        JOIN dvr_diagnostico_struct ds ON ds.dvr_id = d.id
+        JOIN dvr_monitor m ON m.dvr_id = d.id
+        WHERE """ + _FILTRO_LEITURA, (limite,)).fetchall():
+        row = {k: ("" if r[k] is None else str(r[k])) for k in
+               ("codigo", "nome_local", "zona", "bairro", "ip", "status", "canais_desconfig",
+                "canais_intermitentes", "verificado_em")}
+        for k in ("cameras_sem_sinal", "canais_total", "canais_ativos"):
+            row[k] = int(r[k] or 0)
+        row["canais_desconfig_n"] = _n_lista(r["canais_desconfig"])
+        row["canais_interm_n"] = _n_lista(r["canais_intermitentes"])
+        row["score_int"] = (row["cameras_sem_sinal"] * 3 + row["canais_desconfig_n"] * 2
+                            + row["canais_interm_n"])
+        if row["score_int"] > 0:
+            rows_int.append(row)
+    rows_int.sort(key=lambda r: r["score_int"], reverse=True)
 
-    # ── 2. DVRs com câmeras inoperantes (subconjunto de rows_int) ─────────
-    rows_cam = [r for r in rows_int if r.get("cameras_sem_sinal", 0) > 0]
-    # Ordena por cameras_sem_sinal desc para a seção de câmeras
-    rows_cam_sorted = sorted(rows_cam, key=lambda r: r.get("cameras_sem_sinal", 0), reverse=True)
-    # Calcula pct_ok
-    for r in rows_cam_sorted:
-        total = r.get("canais_total") or 1
-        ativos = r.get("canais_ativos") or 0
-        r["pct_ok"] = round(ativos / total * 100, 1)
+    rows_cam = sorted((r for r in rows_int if r["cameras_sem_sinal"] > 0),
+                      key=lambda r: r["cameras_sem_sinal"], reverse=True)
+    for r in rows_cam:
+        r["pct_ok"] = _pct_ok(r["canais_ativos"], r["cameras_sem_sinal"])
 
-    # ── 3. Resumo por zona (câmeras) com barras de % ok ───────────────────
+    # % ok da zona: todos os DVRs com leitura (nao so os com falha);
+    # so lista zona que tem camera sem sinal.
     zona_rows = []
-    if pd:
-        df_z = _df_from_sql("""
-            SELECT d.zona,
-                   SUM(ds.canais_total)       AS total_canais,
-                   SUM(ds.canais_ativos)       AS canais_ok,
-                   SUM(ds.cameras_sem_sinal)   AS total_sem_sinal,
-                   COUNT(DISTINCT CASE WHEN ds.cameras_sem_sinal > 0 THEN d.id END) AS dvrs_com_falha
-            FROM dvr_diagnostico_struct ds
-            JOIN dvrs d ON d.id = ds.dvr_id
-            WHERE d.ativo = 1 AND d.zona != ''
-              AND ds.cameras_sem_sinal > 0
-            GROUP BY d.zona
-            ORDER BY total_sem_sinal DESC
-        """, con)
-        if df_z is not None and not df_z.empty:
-            df_z["pct_ok"] = (
-                df_z["canais_ok"] / df_z["total_canais"].replace(0, 1) * 100
-            ).round(1)
-            zona_rows = df_z.fillna(0).to_dict("records")
-            for r in zona_rows:
-                r["pct_ok"] = round(float(r["pct_ok"]), 1)
-                r["total_sem_sinal"] = int(r["total_sem_sinal"])
-                r["dvrs_com_falha"] = int(r["dvrs_com_falha"])
+    for r in con.execute("""
+        SELECT d.zona,
+               SUM(COALESCE(ds.canais_ativos, 0))     AS canais_ok,
+               SUM(COALESCE(ds.cameras_sem_sinal, 0)) AS total_sem_sinal,
+               COUNT(DISTINCT CASE WHEN ds.cameras_sem_sinal > 0 THEN d.id END) AS dvrs_com_falha
+        FROM dvr_diagnostico_struct ds
+        JOIN dvrs d ON d.id = ds.dvr_id
+        JOIN dvr_monitor m ON m.dvr_id = d.id
+        WHERE d.zona != '' AND """ + _FILTRO_LEITURA + """
+        GROUP BY d.zona
+        HAVING total_sem_sinal > 0
+        ORDER BY total_sem_sinal DESC
+    """, (limite,)).fetchall():
+        zona_rows.append({"zona": r["zona"],
+                          "canais_ok": int(r["canais_ok"]),
+                          "total_canais": int(r["canais_ok"]) + int(r["total_sem_sinal"]),
+                          "total_sem_sinal": int(r["total_sem_sinal"]),
+                          "dvrs_com_falha": int(r["dvrs_com_falha"]),
+                          "pct_ok": _pct_ok(r["canais_ok"], r["total_sem_sinal"])})
 
-    # ── 4. Histórico 72h (ocorrências fechadas) ───────────────────────────
     limite_hist = (now - timedelta(hours=72)).strftime("%Y-%m-%d %H:%M:%S")
-    hist_rows = con.execute("""
+    historico = [dict(r) for r in con.execute("""
         SELECT ch.codigo, d.nome_local, d.zona,
                ch.canal, ch.dt_inicio, ch.dt_fim,
                ch.duracao_horas, ch.status_atend
         FROM dvr_camera_hist ch
         JOIN dvrs d ON d.id = ch.dvr_id
-        WHERE ch.dt_fim IS NOT NULL AND ch.dt_fim >= ?
+        WHERE d.ativo = 1 AND ch.dt_fim IS NOT NULL AND ch.dt_fim >= ?
         ORDER BY ch.dt_fim DESC
         LIMIT 100
-    """, (limite_hist,)).fetchall()
-    historico = [dict(r) for r in hist_rows]
+    """, (limite_hist,)).fetchall()]
 
-    # ── 5. Ranking "aberta há mais tempo" (ocorrências em aberto) ─────────
-    abertas_rows = con.execute("""
+    rank_aberto = []
+    for r in con.execute("""
         SELECT ch.codigo, d.nome_local, d.zona, ch.canal, ch.dt_inicio
         FROM dvr_camera_hist ch
         JOIN dvrs d ON d.id = ch.dvr_id
-        WHERE ch.dt_fim IS NULL
+        WHERE d.ativo = 1 AND ch.dt_fim IS NULL
         ORDER BY ch.dt_inicio ASC
         LIMIT 50
-    """).fetchall()
-    rank_aberto = []
-    for r in abertas_rows:
+    """).fetchall():
         row = dict(r)
         try:
             di = datetime.strptime(row["dt_inicio"], "%Y-%m-%d %H:%M:%S")
@@ -461,6 +475,22 @@ def cameras_gravacao():
             row["dias_aberto"] = 0
             row["horas_aberto"] = 0
         rank_aberto.append(row)
+
+    return {"rows_int": rows_int, "rows_cam": rows_cam, "zona_rows": zona_rows,
+            "historico": historico, "rank_aberto": rank_aberto}
+
+
+@bp.route("/cameras_gravacao")
+@login_required
+@_rota_segura
+def cameras_gravacao():
+    con = _conn()
+    now = datetime.now()
+
+    d = dados_prioridade(con, now)
+    rows_int, zona_rows = d["rows_int"], d["zona_rows"]
+    historico, rank_aberto = d["historico"], d["rank_aberto"]
+    rows_cam = d["rows_cam"]
 
     # ── 6. KPIs ───────────────────────────────────────────────────────────
     kpi_dvrs_sem_sinal      = len(rows_cam)
@@ -480,7 +510,7 @@ def cameras_gravacao():
 
     # ── 8. Dados para modais de ranking (JS) ─────────────────────────────
     # rank_score  → rows_int já ordenado por score_int
-    # rank_cam    → rows_cam_sorted já ordenado por cameras_sem_sinal
+    # rank_cam    → rows_cam já ordenado por cameras_sem_sinal
     # rank_zona   → zona_rows já ordenado por total_sem_sinal
     # rank_aberto → rank_aberto já ordenado por dt_inicio asc
     # rank_grav   → grav["rank_grav"] ordenado por dias asc
@@ -488,7 +518,7 @@ def cameras_gravacao():
     con.close()
     return render_template("relatorios/cameras_gravacao.html",
         rows_int=rows_int,
-        rows_cam=rows_cam_sorted,
+        rows_cam=rows_cam,
         zona_rows=zona_rows,
         historico=historico,
         rank_aberto=rank_aberto,

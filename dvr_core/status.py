@@ -8,7 +8,7 @@ geraram falso DESCONFIGURADO / PING ALTO sao testaveis sem DVR
 (testar/test_status.py). Mesmas regras e textos do monitorar() anterior.
 """
 
-LIMITE_DT_S = 600        # 10 minutos: acima disso e ERRO DE DATA/HORA
+LIMITE_DT_S = 180        # 3 minutos: acima disso e ERRO DE DATA/HORA
 
 from .config import PORTA_FABRICA   # porta de fabrica (DESCONFIGURADO)
 
@@ -98,7 +98,7 @@ def classificar_hd_rpc2(devices, is_error, total_bytes):
 def classificar_datahora(diff_segundos, diff_formatado, limite=LIMITE_DT_S):
     """-> (erro_dt, detalhe_datetime)"""
     if diff_segundos > limite:
-        return True, f"diferenca de {diff_formatado} (limite: 10min)"
+        return True, f"diferenca de {diff_formatado} (limite: {limite // 60}min)"
     return False, f"ok (diff={diff_formatado})"
 
 

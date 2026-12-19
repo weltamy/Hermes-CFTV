@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
 relatorios/comum.py -- blueprint "relatorios" e helpers (pandas, conexao, _rota_segura).
-Cada pagina mora no seu modulo (disponibilidade, manutencao, equipamentos, cameras,
-interferencia, busca, erros, exportacao); routes.py so os importa para registrar as rotas.
+Cada pagina mora no seu modulo (disponibilidade, equipamentos, cameras,
+busca, exportacao); routes.py so os importa para registrar as rotas.
 """
 import io
 import logging
@@ -16,6 +16,11 @@ from ..utils import texto_limpo, to_int
 from ..extensions import csrf
 
 logger = logging.getLogger("hermes")
+
+# Status "fora do ar" = o mesmo conjunto do monitor, inclusive os combinados
+# (ERRO DE HD+OFFLINE / +DESCONFIGURADO), que antes caiam no card "erros".
+from ..monitor import STATUS_OFFLINE  # noqa: E402
+SQL_STATUS_OFFLINE = "(" + ",".join(f"'{s}'" for s in sorted(STATUS_OFFLINE)) + ")"
 
 
 # ---------------------------------------------------------------------------
