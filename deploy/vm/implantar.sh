@@ -85,6 +85,11 @@ religar() {
 trap religar EXIT
 systemctl stop hermes-bot hermes-worker hermes-painel 2>/dev/null || true
 
+# De volta de producao para teste: o token que ficou na VM e o do bot de verdade.
+if [ "$modo" = teste ] && [ "$(cat "$ARQ_MODO" 2>/dev/null)" = producao ] && [ -f .env ]; then
+  sed -i 's/^BOT_TOKEN=.*/BOT_TOKEN=/' .env
+fi
+
 if [ -n "$codigo" ]; then
   passo "Codigo"
   tar -tf "$codigo" | grep -v '/$' | LC_ALL=C sort > .deploy-arquivos.novo
