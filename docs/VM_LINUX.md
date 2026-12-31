@@ -37,8 +37,8 @@ $Pasta = "D:\VMs"
 # A rede do PC cai por alguns segundos neste comando.
 New-VMSwitch -Name "Rede-Local" -NetAdapterName "Ethernet" -AllowManagementOS $true
 
-New-VM -Name "Hermes" -Generation 2 -MemoryStartupBytes 4GB -SwitchName "Rede-Local" `
-       -Path $Pasta -NewVHDPath "$Pasta\Hermes\Hermes.vhdx" -NewVHDSizeBytes 60GB
+New-VM -Name "Hermes" -Generation 2 -MemoryStartupBytes 2GB -SwitchName "Rede-Local" `
+       -Path $Pasta -NewVHDPath "$Pasta\Hermes\Hermes.vhdx" -NewVHDSizeBytes 50GB
 Set-VMProcessor -VMName "Hermes" -Count 4
 Set-VMMemory    -VMName "Hermes" -DynamicMemoryEnabled $false
 Set-VMFirmware  -VMName "Hermes" -SecureBootTemplate MicrosoftUEFICertificateAuthority
@@ -49,6 +49,10 @@ Set-VM -Name "Hermes" -AutomaticStartAction Start -AutomaticStopAction ShutDown
 Start-VM "Hermes"
 vmconnect localhost "Hermes"
 ```
+
+Com 4 processadores virtuais, 2 GB de RAM e 50 GB de disco dá para testar: numa VM com dados fictícios,
+sistema, painel e worker usaram 0,6 GB de RAM e 3,1 GB de disco. Vídeo ao vivo e a checagem de câmera
+P/B gastam mais. Escolha um disco com os 50 GB livres, porque o arquivo da VM cresce com o uso.
 
 Na instalação do Ubuntu:
 
