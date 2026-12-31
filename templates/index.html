@@ -101,9 +101,24 @@
                      pointer-events:none;font-size:11px;color:var(--text3);">▼</span>
       </div>
 
+      <div style="position:relative;min-width:170px;">
+        <select name="tipo_stream" class="form-control" style="padding-right:28px;"
+                onchange="this.form.submit()" title="Tipo de stream">
+          <option value="">Todos os tipos</option>
+          {% for t, n in tipos_stream %}
+            {% set val = t if t else tipo_stream_vazio %}
+            <option value="{{ val }}" {% if tipo_stream == val %}selected{% endif %}>
+              {% if not t %}Sem tipo{% elif t == 'jfl' %}JFL{% elif t == 'inpex' %}INPEX{% else %}{{ t | capitalize }}{% endif %} ({{ n }})
+            </option>
+          {% endfor %}
+        </select>
+        <span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);
+                     pointer-events:none;font-size:11px;color:var(--text3);">▼</span>
+      </div>
+
       <button type="submit" class="btn btn-ghost">Filtrar</button>
 
-      {% if busca or campo_vazio or situacao %}
+      {% if busca or campo_vazio or situacao or tipo_stream %}
         <a href="{{ url_for('dvrs.index') }}" class="btn btn-ghost" style="color:var(--danger);">
           ✕ Limpar
         </a>
@@ -298,6 +313,7 @@
     {% if busca %}{% set qs = qs ~ '&q=' ~ busca %}{% endif %}
     {% if campo_vazio %}{% set qs = qs ~ '&campo_vazio=' ~ campo_vazio %}{% endif %}
     {% if situacao %}{% set qs = qs ~ '&situacao=' ~ situacao %}{% endif %}
+    {% if tipo_stream %}{% set qs = qs ~ '&tipo_stream=' ~ (tipo_stream | urlencode) %}{% endif %}
 
     {% if pagina > 1 %}
       <a href="?page={{ pagina - 1 }}{{ qs }}" class="page-btn">← Anterior</a>
@@ -331,7 +347,7 @@
       <div class="empty-icon">🖥</div>
       <div class="empty-title">Nenhum DVR encontrado</div>
       <div class="empty-sub">
-        {% if busca or campo_vazio %}
+        {% if busca or campo_vazio or situacao or tipo_stream %}
           Sem resultados para os filtros aplicados.
           <a href="{{ url_for('dvrs.index') }}" style="color:var(--accent);">Limpar filtros</a>
         {% else %}

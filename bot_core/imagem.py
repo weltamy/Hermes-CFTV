@@ -79,18 +79,19 @@ def gerar_streams(dvr, canal, usuario, senha):
     return gerar_streams_por_tipo(tipo_preferido, dvr, canal, usuario, senha)
 
 
-def capturar_frame(rtsp_url, arquivo, timeout_s: int = FFMPEG_TO_DEFAULT):
+def capturar_frame(rtsp_url, arquivo, timeout_s: int = FFMPEG_TO_DEFAULT, filtro: str | None = None):
     """Captura um frame RTSP via FFmpeg.
 
     timeout_s: 8 para DVRs com credenciais conhecidas,
                12 padrão, 20 para noturna (playback pode demorar mais).
+    filtro: -vf do ffmpeg; None = célula do mosaico.
     """
     comando = [
         FFMPEG_BIN, "-hide_banner", "-loglevel", "error",
         "-rtsp_transport", "tcp",
         "-i", rtsp_url,
         "-frames:v", "1",
-        "-vf", obter_filtro_video(),
+        "-vf", filtro or obter_filtro_video(),
         "-y", arquivo
     ]
     try:
@@ -143,7 +144,7 @@ def montar_fila_senhas(dvr: dict, senhas_globais: list[str]):
     return fila
 
 
-def capturar_canal_com_tipos_e_senhas(dvr, canal, codigo, usuario, senhas, tipos_teste):
+def capturar_canal_com_tipos_e_senhas(dvr, canal, codigo, usuario, senhas, tipos_teste, filtro=None):
     offline_detectado = False
     timeout_detectado = False
     auth_detectado = False
@@ -163,7 +164,7 @@ def capturar_canal_com_tipos_e_senhas(dvr, canal, codigo, usuario, senhas, tipos
             for url in gerar_streams_por_tipo(tipo, dvr, canal, usuario, senha):
                 arquivo = f"temp_{codigo}_{canal}_{_uuid.uuid4().hex[:8]}.jpg"
                 try:
-                    status = capturar_frame(url, arquivo, timeout_s=_ff_to)
+                    status = capturar_frame(url, arquivo, timeout_s=_ff_to, filtro=filtro)
                     if status == "ok":
                         with Image.open(arquivo) as im:
                             return im.convert("RGB"), "ok", senha, tipo

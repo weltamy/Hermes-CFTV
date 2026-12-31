@@ -2,18 +2,19 @@
 """bot_core/handlers.py -- HANDLERS DE TEXTO E CALLBACKS
 (dividido do antigo bot.py em 27/11/2026; codigo sem alteracao)"""
 from .base import (ContextTypes, ESTADO_PEDIR_NOME, ESTADO_PEDIR_SETOR, 
-    MODO_CONSULTA_ADD_HISTORY, MODO_CONSULTA_ADD_NIGHT, MODO_CONSULTA_HISTORY, 
-    MODO_CONSULTA_LIVE, MODO_CONSULTA_NIGHT, PREVIEW_KEY_HISTORY, PREVIEW_KEY_NOTURNA, Update, 
+    MODO_CONSULTA_ADD_HISTORY, MODO_CONSULTA_CHECK_NIGHT, MODO_CONSULTA_HISTORY,
+    MODO_CONSULTA_LIVE, PREVIEW_KEY_HISTORY, Update, 
     asyncio, logging)  # noqa: F401
 from .busca import (buscar_registros_por_codigo, normalizar_codigo)  # noqa: F401
-from .menus import (montar_botoes_opcoes, montar_texto_opcoes)  # noqa: F401
+from .menus import (TEXTO_PEDIR_VERIFICAR_NOTURNA, montar_botoes_opcoes, montar_texto_opcoes)  # noqa: F401
 from .contexto import (checar_acesso, enviar_mensagem_acesso_negado, recarregar_config)  # noqa: F401
 from .painel import (aprovar_solicitacao_via_painel, obter_notifs_solicitacao, 
     registrar_solicitacao_no_painel, rejeitar_solicitacao_via_painel, salvar_imagem_no_painel)  # noqa: F401
-from .consulta import (buscar_inativo_por_id, enviar_historico_ou_noturna, tratar_dvr_desativado)  # noqa: F401
+from .consulta import (buscar_inativo_por_id, enviar_historico, tratar_dvr_desativado)  # noqa: F401
 from .print_vivo import (processar_dvr)  # noqa: F401
 from .historico import (processar_adicionar_historico)  # noqa: F401
-from .noturna import (processar_adicionar_noturna)  # noqa: F401
+from .noturna import (processar_verificar_noturna)  # noqa: F401
+from .topologia import (abrir_topologia, tratar_topologia)
 
 # =============================================================================
 # HANDLERS DE TEXTO E CALLBACKS
@@ -99,11 +100,11 @@ async def receber_texto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     codigo_exibir = dvr.get("codigo_original") or chave
 
     if modo == MODO_CONSULTA_HISTORY:
-        await enviar_historico_ou_noturna(update.message, codigo_exibir, "print_antigo")
+        await enviar_historico(update.message, codigo_exibir)
         return
 
-    if modo == MODO_CONSULTA_NIGHT:
-        await enviar_historico_ou_noturna(update.message, codigo_exibir, "imagem_noturna")
+    if modo == MODO_CONSULTA_CHECK_NIGHT:
+        await processar_verificar_noturna(update, context, chave, dvr)
         return
 
     if modo == MODO_CONSULTA_ADD_HISTORY:
@@ -112,14 +113,6 @@ async def receber_texto(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.message.reply_text("⛔ Apenas admins podem usar esta opção.")
             return
         await processar_adicionar_historico(update, context, chave, dvr)
-        return
-
-    if modo == MODO_CONSULTA_ADD_NIGHT:
-        admins = context.bot_data.get("access_control", {}).get("admin_user_ids", set())
-        if not user or user.id not in admins:
-            await update.message.reply_text("⛔ Apenas admins podem usar esta opção.")
-            return
-        await processar_adicionar_noturna(update, context, chave, dvr)
         return
 
     await processar_dvr(update, context, chave, dvr)
@@ -280,73 +273,10 @@ async def escolher_opcao(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.message.reply_text(f"❌ Falha ao salvar histórico de {codigo}.")
         return
 
-    # ── Confirmação de prévia: Noturna ────────────────────────────────────────
-    if callback.startswith("confirm_noc:") or callback.startswith("cancel_noc:"):
-        admins    = context.bot_data.get("access_control", {}).get("admin_user_ids", set())
-        operadores = context.bot_data.get("access_control", {}).get("operador_user_ids", set())
-        if not user or (user.id not in admins and user.id not in operadores):
-            await query.answer("⛔ Apenas admins e operadores.", show_alert=True)
-            return
-
-        pendente = context.user_data.get(PREVIEW_KEY_NOTURNA)
-        chave_cb = callback.split(":", 1)[1]
-
-        if callback.startswith("cancel_noc:"):
-            context.user_data.pop(PREVIEW_KEY_NOTURNA, None)
-            try:
-                await query.edit_message_caption(
-                    caption=f"❌ Cancelado — imagem noturna de {pendente['codigo'] if pendente else chave_cb} descartada.",
-                    reply_markup=None,
-                )
-            except Exception:
-                await query.message.reply_text("❌ Captura noturna cancelada.")
-            return
-
-        # confirm_noc
-        if not pendente or pendente.get("chave_json") != chave_cb:
-            await query.answer("⚠️ Prévia expirada. Capture novamente.", show_alert=True)
-            try:
-                await query.edit_message_reply_markup(reply_markup=None)
-            except Exception:
-                pass
-            return
-
-        await query.answer("Salvando…")
-        try:
-            await query.edit_message_reply_markup(reply_markup=None)
-        except Exception:
-            pass
-
-        codigo      = pendente["codigo"]
-        imagem      = pendente["imagem"]
-        inicio_str  = pendente.get("inicio_noc", "")
-        fim_str     = pendente.get("fim_noc", "")
-        canais_ok   = pendente.get("canais_ok", 0)
-        total       = pendente.get("total", 0)
-        canais_live = pendente.get("canais_live", 0)
-        context.user_data.pop(PREVIEW_KEY_NOTURNA, None)
-
-        try:
-            resultado = await asyncio.to_thread(
-                salvar_imagem_no_painel,
-                codigo, "imagem_noturna", imagem,
-                "captura_manual_admin_noturna", True,
-            )
-            nota_live = f"\n📡 {canais_live} canal(is) Intelbras — frame ao vivo" if canais_live else ""
-            status_txt = resultado.get("status", "ok")
-            await query.message.reply_text(
-                f"🌙 Imagem noturna salva — {codigo}\n"
-                f"📅 {inicio_str} → {fim_str}\n"
-                f"✅ Frames: {canais_ok}/{total}"
-                f"{nota_live}\n"
-                f"📦 Status: {status_txt}"
-            )
-        except Exception as e:
-            logging.exception("Erro ao salvar noturna confirmada para %s: %s", codigo, e)
-            await query.message.reply_text(f"❌ Falha ao salvar imagem noturna de {codigo}.")
+    # Botoes do banco de imagens noturnas (retirado em 23/12/2026) em mensagens antigas
+    if callback in ("menu:night", "menu:add_night") or callback.startswith(("confirm_noc:", "cancel_noc:")):
+        await query.message.reply_text("⚠️ Esta opção foi retirada. Envie /start para abrir o menu atual.")
         return
-
-
 
     if callback.startswith("menu:"):
         modo = callback.split(":", 1)[1]
@@ -356,21 +286,21 @@ async def escolher_opcao(update: Update, context: ContextTypes.DEFAULT_TYPE):
         elif modo == "history":
             context.user_data["modo_consulta"] = MODO_CONSULTA_HISTORY
             await query.message.reply_text("Digite o código para consultar o histórico de imagens:")
-        elif modo == "night":
-            context.user_data["modo_consulta"] = MODO_CONSULTA_NIGHT
-            await query.message.reply_text("Digite o código para consultar as imagens noturnas:")
+        elif modo == "check_night":
+            context.user_data["modo_consulta"] = MODO_CONSULTA_CHECK_NIGHT
+            await query.message.reply_text(TEXTO_PEDIR_VERIFICAR_NOTURNA)
+        elif modo == "topologia":
+            await abrir_topologia(query, context, user)
         elif modo == "add_history":
             if not user or user.id not in admins:
                 await query.message.reply_text("⛔ Apenas admins podem usar esta opção.")
                 return
             context.user_data["modo_consulta"] = MODO_CONSULTA_ADD_HISTORY
             await query.message.reply_text("Digite o código para adicionar o mosaico ao histórico:")
-        elif modo == "add_night":
-            if not user or user.id not in admins:
-                await query.message.reply_text("⛔ Apenas admins podem usar esta opção.")
-                return
-            context.user_data["modo_consulta"] = MODO_CONSULTA_ADD_NIGHT
-            await query.message.reply_text("🌙 Digite o código do DVR para capturar e salvar a imagem noturna:")
+        return
+
+    if callback.startswith("topo:"):
+        await tratar_topologia(query, context, user)
         return
 
     if callback.startswith("addhist:"):
@@ -396,7 +326,7 @@ async def escolher_opcao(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.edit_message_text("❌ Registro não encontrado. Tente novamente.")
             return
         dvr = dados[chave_json]
-        await enviar_historico_ou_noturna(query.message, dvr.get("codigo_original") or chave_json, "print_antigo")
+        await enviar_historico(query.message, dvr.get("codigo_original") or chave_json)
         return
 
     if callback.startswith("night:"):
@@ -405,7 +335,7 @@ async def escolher_opcao(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.edit_message_text("❌ Registro não encontrado. Tente novamente.")
             return
         dvr = dados[chave_json]
-        await enviar_historico_ou_noturna(query.message, dvr.get("codigo_original") or chave_json, "imagem_noturna")
+        await processar_verificar_noturna(query, context, chave_json, dvr)
         return
 
     if callback.startswith("inat:"):
@@ -415,7 +345,7 @@ async def escolher_opcao(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.edit_message_text("❌ DVR não está mais desativado (ou foi excluído). Digite o código de novo.")
             return
         chave_i, d_i = achado
-        await enviar_historico_ou_noturna(query.message, d_i.get("codigo_original") or chave_i, "print_antigo")
+        await enviar_historico(query.message, d_i.get("codigo_original") or chave_i)
         return
 
     if not callback.startswith("sel:"):
@@ -437,22 +367,16 @@ async def escolher_opcao(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     modo = context.user_data.get("modo_consulta", MODO_CONSULTA_LIVE)
     if modo == MODO_CONSULTA_HISTORY:
-        await enviar_historico_ou_noturna(query.message, codigo_exibir, "print_antigo")
+        await enviar_historico(query.message, codigo_exibir)
         return
-    if modo == MODO_CONSULTA_NIGHT:
-        await enviar_historico_ou_noturna(query.message, codigo_exibir, "imagem_noturna")
+    if modo == MODO_CONSULTA_CHECK_NIGHT:
+        await processar_verificar_noturna(query, context, chave_json, dvr)
         return
     if modo == MODO_CONSULTA_ADD_HISTORY:
         if not user or user.id not in admins:
             await query.message.reply_text("⛔ Apenas admins podem usar esta opção.")
             return
         await processar_adicionar_historico(query, context, chave_json, dvr)
-        return
-    if modo == MODO_CONSULTA_ADD_NIGHT:
-        if not user or user.id not in admins:
-            await query.message.reply_text("⛔ Apenas admins podem usar esta opção.")
-            return
-        await processar_adicionar_noturna(query, context, chave_json, dvr)
         return
 
     await processar_dvr(query, context, chave_json, dvr)

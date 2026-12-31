@@ -14,6 +14,9 @@ from ..utils import (texto_limpo, upper_limpo, to_int_seguro, obter_config, vali
 
 logger = logging.getLogger("hermes")
 
+# Valor do filtro para cadastros sem tipo de stream.
+TIPO_STREAM_VAZIO = "__vazio__"
+
 
 @bp.route("/")
 @login_required
@@ -21,6 +24,7 @@ def index():
     busca       = request.args.get("q", "").strip()
     campo_vazio = request.args.get("campo_vazio", "").strip()
     situacao    = request.args.get("situacao", "").strip()
+    tipo_stream = request.args.get("tipo_stream", "").strip()
     pagina     = max(1, to_int_seguro(request.args.get("page"), 1))
     db          = get_db()
     offset      = (pagina - 1) * ITENS_POR_PAGINA
@@ -53,6 +57,22 @@ def index():
     else:
         situacao = ""
 
+    # Opcoes do filtro de tipo de stream: valores reais do cadastro, com contagem.
+    tipos_stream = [
+        (r[0] or "", r[1]) for r in db.execute(
+            "SELECT COALESCE(tipo_stream, ''), COUNT(*) FROM dvrs"
+            " GROUP BY 1 ORDER BY 2 DESC"
+        ).fetchall()
+    ]
+    tipos_validos = {t for t, _ in tipos_stream}
+    if tipo_stream == TIPO_STREAM_VAZIO and "" in tipos_validos:
+        where_parts.append("(tipo_stream IS NULL OR tipo_stream = '')")
+    elif tipo_stream and tipo_stream in tipos_validos:
+        where_parts.append("tipo_stream = ?")
+        params.append(tipo_stream)
+    else:
+        tipo_stream = ""
+
     where_sql = ("WHERE " + " AND ".join(where_parts)) if where_parts else ""
     order_sql = "ORDER BY id DESC"
 
@@ -84,7 +104,8 @@ def index():
 
     return render_template(
         "index.html", dvrs=rows, busca=busca, campo_vazio=campo_vazio,
-        situacao=situacao, total_desativados=total_desativados,
+        situacao=situacao, tipo_stream=tipo_stream, tipos_stream=tipos_stream,
+        tipo_stream_vazio=TIPO_STREAM_VAZIO, total_desativados=total_desativados,
         campos_stats=campos_stats, pagina=pagina,
         total_paginas=total_paginas, total_registros=total,
         inicio_registros=(0 if total == 0 else offset + 1),

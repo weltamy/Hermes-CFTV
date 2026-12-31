@@ -7,6 +7,7 @@ imagens e acesso ao bot. Sem dependencia de app ou blueprints.
 """
 import os
 import json
+import ntpath
 import hashlib
 import socket
 import tempfile
@@ -33,6 +34,8 @@ logger = logging.getLogger("hermes")
 BASE_DIR     = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 STORAGE_DIR  = os.path.join(BASE_DIR, "storage")
 IMAGE_BANK_DIR = os.path.join(STORAGE_DIR, "image_bank")
+# Noturnas: so registro, fora do acervo e do backup (backup_hermes.py) desde 23/12/2026
+NOTURNAS_DIR   = os.path.join(STORAGE_DIR, "imagens_noturnas")
 JSON_PATH    = os.path.join(BASE_DIR, "saida_bot.json")
 
 TIPOS_STREAM_VALIDOS         = set(_marcas.MARCAS)   # registro de marcas (dvr_core/marcas.py)
@@ -79,7 +82,6 @@ def garantir_pastas():
         STORAGE_DIR,
         IMAGE_BANK_DIR,
         os.path.join(IMAGE_BANK_DIR, "print_antigo"),
-        os.path.join(IMAGE_BANK_DIR, "imagem_noturna"),
         os.path.join(BASE_DIR, "templates"),
     ]:
         os.makedirs(pasta, exist_ok=True)
@@ -231,7 +233,7 @@ def obter_usuarios_acesso(db=None):
     return db.execute(
         """
         SELECT id, nome, telegram_user_id, tipo, ativo, criado_em,
-               access_days, access_start, access_end, ultimo_acesso
+               access_days, access_start, access_end, ultimo_acesso, topologia
         FROM access_users
         ORDER BY CASE WHEN tipo='admin' THEN 0 ELSE 1 END, nome COLLATE NOCASE
         """
@@ -243,11 +245,13 @@ def obter_access_control_payload(db=None):
     usuarios = obter_usuarios_acesso(db)
     admins, permitidos, schedules = [], [], {}
 
-    operadores = []
+    operadores, topologia = [], []
     for u in usuarios:
         if not u["ativo"]:
             continue
         uid = int(u["telegram_user_id"])
+        if u["topologia"] or u["tipo"] == "admin":
+            topologia.append(uid)
         if u["tipo"] == "admin":
             admins.append(uid)
         elif u["tipo"] == "operador":
@@ -270,6 +274,7 @@ def obter_access_control_payload(db=None):
         "admin_user_ids":    sorted(set(admins)),
         "operador_user_ids": sorted(set(operadores)),
         "allowed_user_ids":  sorted(set(permitidos)),
+        "topologia_user_ids": sorted(set(topologia)),
         "user_schedules":    schedules,
     }
 
@@ -693,12 +698,29 @@ def _row_get(row, key: str, default: str = "") -> str:
         return default
 
 
+def pasta_da_categoria(categoria: str) -> str:
+    """Pasta onde ficam as imagens da categoria."""
+    return NOTURNAS_DIR if categoria == "imagem_noturna" else os.path.join(IMAGE_BANK_DIR, categoria)
+
+
+def _caminho_no_acervo(relativo: str) -> str:
+    """Absoluto de um caminho_arquivo relativo (<categoria>/<codigo>/<arquivo>). O banco guarda a
+    noturna como antes; se ela ainda estiver na pasta antiga, usa a antiga."""
+    relativo = relativo.replace("\\", "/")     # banco gravado no Windows e lido no Linux
+    categoria, _, resto = relativo.partition("/")
+    antigo = os.path.join(IMAGE_BANK_DIR, *relativo.split("/"))
+    if categoria != "imagem_noturna" or not resto:
+        return antigo
+    novo = os.path.join(NOTURNAS_DIR, *resto.split("/"))
+    return antigo if not os.path.exists(novo) and os.path.exists(antigo) else novo
+
+
 def resolver_caminho_imagem(row) -> str:
     """
     Resolve o caminho absoluto de um registro da tabela image_bank.
 
     Suporta três situações:
-      1. Caminho relativo (novo padrão) — junta com IMAGE_BANK_DIR.
+      1. Caminho relativo (novo padrão) — ver _caminho_no_acervo.
       2. Caminho absoluto que ainda existe (legado, mesmo path) — usa direto.
       3. Caminho absoluto que não existe (path mudou / máquina nova) —
          extrai a parte após "image_bank" e reconstrói sob IMAGE_BANK_DIR;
@@ -715,12 +737,12 @@ def resolver_caminho_imagem(row) -> str:
     # ── 1. vazio ─────────────────────────────────────────────────────────────
     if not caminho:
         if nome_arquivo and categoria and codigo:
-            return os.path.join(IMAGE_BANK_DIR, categoria, codigo, nome_arquivo)
+            return _caminho_no_acervo(os.path.join(categoria, codigo, nome_arquivo))
         return ""
 
     # ── 2. relativo (novo padrão) ─────────────────────────────────────────────
-    if not os.path.isabs(caminho):
-        return os.path.join(IMAGE_BANK_DIR, caminho)
+    if not os.path.isabs(caminho) and not ntpath.splitdrive(caminho)[0]:
+        return _caminho_no_acervo(caminho)
 
     # ── 3. absoluto que existe ────────────────────────────────────────────────
     if os.path.exists(caminho):
@@ -731,7 +753,7 @@ def resolver_caminho_imagem(row) -> str:
     try:
         idx = next(i for i, p in enumerate(partes) if p.lower() == "image_bank")
         rel = os.path.join(*partes[idx + 1:])
-        reconstruido = os.path.join(IMAGE_BANK_DIR, rel)
+        reconstruido = _caminho_no_acervo(rel)
         if os.path.exists(reconstruido):
             logger.debug("resolver_caminho_imagem: reconstruido %s → %s", caminho, reconstruido)
             return reconstruido
@@ -740,7 +762,7 @@ def resolver_caminho_imagem(row) -> str:
 
     # ── 5. último recurso: categoria/codigo/nome_arquivo ─────────────────────
     if nome_arquivo and categoria and codigo:
-        ultimo = os.path.join(IMAGE_BANK_DIR, categoria, codigo, nome_arquivo)
+        ultimo = _caminho_no_acervo(os.path.join(categoria, codigo, nome_arquivo))
         if os.path.exists(ultimo):
             logger.debug("resolver_caminho_imagem: fallback nome %s → %s", caminho, ultimo)
             return ultimo

@@ -1,0 +1,40 @@
+/* Carregamento sutil entre paginas (static/js/carregando.js).
+   Barra fina no topo -> esqueleto depois de 300 ms -> fade na pagina nova. */
+.hc-barra{position:fixed;top:0;left:0;z-index:9999;height:3px;width:0;pointer-events:none;
+  background:var(--accent,var(--cyan,#2563eb));border-radius:0 2px 2px 0;
+  box-shadow:0 0 8px var(--accent,var(--cyan,#2563eb));opacity:1}
+.hc-barra.hc-indo{width:82%;transition:width 8s cubic-bezier(.08,.6,.2,1)}
+.hc-barra.hc-fim{width:100%;opacity:0;transition:width .25s ease-out,opacity .3s ease .2s}
+
+.hc-esmaecido{opacity:.45;transition:opacity .2s}
+
+.hc-esqueleto{position:fixed;z-index:9990;box-sizing:border-box;overflow:hidden;
+  padding:clamp(14px,2.2vw,28px);display:flex;flex-direction:column;gap:18px;
+  background:var(--bg,#f4f5f7);animation:hc-aparece .15s ease-out}
+.hc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hc-card{background:var(--surface,#fff);border:1px solid var(--border,#e5e7eb);border-radius:12px;
+  padding:16px;display:flex;flex-direction:column;gap:12px}
+.hc-linha{display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:16px}
+.hc-osso{display:block;height:12px;border-radius:5px;
+  background:linear-gradient(90deg,var(--border,#eceef1) 0,var(--surface2,#f6f7f9) 40%,var(--border,#eceef1) 80%);
+  background-size:640px 100%;animation:hc-brilho 1.3s linear infinite}
+.hc-osso.hc-num{height:26px;width:55%}
+.hc-osso.hc-rot{height:10px;width:75%}
+.hc-osso.hc-tit{height:14px;width:220px;max-width:60%}
+
+.hc-entra{animation:hc-entra .22s ease-out}
+
+@keyframes hc-brilho{from{background-position:-320px 0}to{background-position:320px 0}}
+@keyframes hc-aparece{from{opacity:0}to{opacity:1}}
+@keyframes hc-entra{from{opacity:0}to{opacity:1}}
+
+@media (max-width:640px){
+  .hc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hc-linha{grid-template-columns:1fr 2fr 1fr}
+  .hc-linha .hc-osso:nth-child(4){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .hc-barra.hc-indo,.hc-barra.hc-fim,.hc-esmaecido{transition:none}
+  .hc-esqueleto,.hc-osso,.hc-entra{animation:none}
+}
+@media print{.hc-barra,.hc-esqueleto{display:none}}

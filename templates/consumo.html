@@ -74,6 +74,14 @@
   .cs-er{display:flex;flex-direction:column;gap:4px;padding:10px 18px;border-bottom:1px solid var(--border)}
   .cs-er .l1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .cs-er code{font-family:var(--mono);font-size:12px;color:var(--text);word-break:break-word;white-space:pre-wrap}
+  .cs-arm .cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--border)}
+  .cs-arm .cab span{color:var(--text2);font-size:12px}
+  .cs-arm table{min-width:760px}
+  .cs-arm .n{white-space:nowrap}
+  .cs-arm td div.fraco{font-size:12px}
+  .cs-arm .rola{max-height:420px;overflow:auto}
+  .cs-bar{height:8px;border-radius:4px;background:var(--grade);min-width:140px}
+  .cs-bar i{display:block;height:8px;border-radius:4px;background:var(--s1);min-width:2px}
   .cs-nota{color:var(--text2);font-size:12px;margin:0}
 </style>
 
@@ -118,6 +126,25 @@
   <section class="cs-box cs-graf">
     <div class="cab"><h2>Memória por serviço</h2><span>MB · alerta acima de {{ limites.mem_servico_mb|int }} MB ou subindo {{ limites.mem_subida_mb|int }} MB em 6 h</span></div>
     <div class="cs-plot" id="g-mem"></div>
+  </section>
+
+  <section class="cs-cards" aria-label="Armazenamento">
+    <div class="cs-card"><span class="r">Arquivos do Hermes</span><b id="a-total">–</b><span class="d" id="a-total-d"></span></div>
+    <div class="cs-card"><span class="r">Cresce por dia</span><b id="a-media">–</b><span class="d" id="a-media-d"></span></div>
+  </section>
+  <section class="cs-box cs-tab cs-arm" aria-label="Armazenamento por tipo de arquivo">
+    <div class="cab"><h2>Armazenamento por tipo de arquivo</h2><span>medido 1 vez por dia · não muda com o período escolhido acima</span></div>
+    <table>
+      <thead><tr><th>Arquivos</th><th class="n">Quantidade</th><th class="n">Ocupa</th><th>Comparação</th><th class="n">Últimos 7 dias</th><th class="n">Média por dia</th></tr></thead>
+      <tbody id="a-tipos"></tbody>
+    </table>
+  </section>
+  <section class="cs-box cs-tab cs-arm" aria-label="Histórico diário do armazenamento">
+    <div class="cab"><h2>Histórico diário</h2><span>últimos 30 dias medidos</span></div>
+    <div class="rola"><table>
+      <thead><tr><th>Dia</th><th class="n">Total do Hermes</th><th class="n">Cresceu</th></tr></thead>
+      <tbody id="a-hist"></tbody>
+    </table></div>
   </section>
 
   <div class="cs-duas">
@@ -304,6 +331,53 @@
     svg.addEventListener("pointerleave", esconder);
   }
 
+  function tam(b) {
+    if (b == null) return "–";
+    var m = Math.abs(b) / 1048576;
+    if (m >= 1024) return num(m / 1024, 2) + " GB";
+    if (m >= 0.1 || !b) return num(m, 1) + " MB";
+    return Math.max(1, Math.round(m * 1024)) + " KB";
+  }
+  function dif(b) { return b == null ? "–" : (b > 0 ? "+" : b < 0 ? "−" : "") + tam(b); }
+  function dia(iso) { return iso.slice(8) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4); }
+  function por(id, txt) { document.getElementById(id).textContent = txt; }
+
+  function armazenamento(a) {
+    var tb = document.getElementById("a-tipos"), th = document.getElementById("a-hist");
+    tb.textContent = ""; th.textContent = "";
+    if (!a || !a.tipos.length) {
+      ["a-total", "a-media"].forEach(function (i) { por(i, "–"); por(i + "-d", ""); });
+      [[tb, 6], [th, 3]].forEach(function (x) {
+        var tr = el("tr"), td = el("td", "cs-vazio", a ? "Ainda sem medição: a primeira sai alguns minutos depois que o Hermes-Worker inicia." : "Não foi possível ler o armazenamento.");
+        td.colSpan = x[1]; tr.appendChild(td); x[0].appendChild(tr);
+      });
+      return;
+    }
+    var maior = Math.max.apply(null, a.tipos.map(function (t) { return t.bytes || 0; })) || 1;
+    var ultimo = a.historico[0].dia, falta = a.tipos.filter(function (t) { return t.dia !== ultimo; }).length;
+    por("a-total", tam(a.total)); por("a-total-d", falta ? falta + (falta === 1 ? " tipo" : " tipos") + " sem medida em " + dia(ultimo).slice(0, 5) : "todos os tipos medidos");
+    por("a-media", dif(a.media_dia)); por("a-media-d", a.media_dia == null ? "aparece após o 2º dia medido" : "todos os arquivos");
+    a.tipos.forEach(function (t) {
+      var tr = el("tr"), n = el("td"), oc = el("td", "n");
+      n.appendChild(el("b", null, t.nome)); n.appendChild(el("div", "fraco", t.detalhe)); tr.appendChild(n);
+      tr.appendChild(el("td", "n", t.arquivos == null ? "–" : t.arquivos.toLocaleString("pt-BR")));
+      oc.appendChild(el("b", null, t.bytes == null ? "sem medida" : tam(t.bytes)));
+      if (t.dia && t.dia !== ultimo) oc.appendChild(el("div", "fraco", "em " + dia(t.dia)));
+      tr.appendChild(oc);
+      var c = el("td"), bar = el("div", "cs-bar"), i = el("i"); i.style.width = (t.bytes || 0) / maior * 100 + "%";
+      if (t.bytes) bar.appendChild(i); c.appendChild(bar); tr.appendChild(c);
+      var d7 = el("td", "n fraco", t.bytes == null ? "–" : t.desde ? dif(t.dif_7d) : "medindo"); if (t.desde && t.dias !== 7) d7.appendChild(el("div", null, "desde " + dia(t.desde).slice(0, 5)));
+      tr.appendChild(d7); tr.appendChild(el("td", "n fraco", t.bytes == null ? "–" : t.desde ? dif(t.media_dia) : "medindo"));
+      tb.appendChild(tr);
+    });
+    a.historico.forEach(function (h) {
+      var tr = el("tr"), tt = el("td", "n", tam(h.total));
+      if (h.parcial) tt.appendChild(el("div", "fraco", "medição incompleta: usa a medida anterior"));
+      tr.appendChild(el("td", null, dia(h.dia)));
+      tr.appendChild(tt); tr.appendChild(el("td", "n fraco", dif(h.dif_total))); th.appendChild(tr);
+    });
+  }
+
   function listas(d) {
     var ev = document.getElementById("cs-ev"); ev.textContent = "";
     if (!d.eventos || !d.eventos.length) ev.appendChild(el("div", "cs-vazio", "Nenhum problema registrado."));
@@ -345,6 +419,7 @@
       .then(function (d) {
         if (!d.ok) throw new Error(d.error || "falha");
         ultimo = d; coleta(d);
+        armazenamento(d.armazenamento);
         if (!d.sem_dados) { cards(d); tabela(d); listas(d); }
         grafico("g-cpu", d, 1, "%"); grafico("g-mem", d, 3, "MB");
       })

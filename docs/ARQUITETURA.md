@@ -27,13 +27,16 @@ O Hermes roda como três processos que compartilham o mesmo banco SQLite
   - `pb_auto.py` — rotina diária que acha câmeras presas em preto e branco (IR).
   - `retencao_auto.py` — quantos dias de gravação o HD guarda.
   - `consumo.py` — CPU/memória dos serviços (`instance/consumo.db`).
+  - `armazenamento.py` — medição diária do espaço em disco por tipo de arquivo (página Consumo).
   - `worker_estado.py` — estado e comandos entre painel e worker.
   - `relatorios/` — um módulo por relatório, com exportação Excel.
   - `topologia/` — croquis interativos de locais com vários DVRs (`croquis/exemplo.json`).
 - `dvr_core/` — biblioteca de acesso aos equipamentos. `dvr_tools.py` é a fachada de linha de comando.
 - `bot_core/` — o bot, um módulo por seção (cada um só importa dos anteriores).
 - `templates/`, `static/` — Jinja2, CSS e hls.js.
-- `ferramentas/` — diagnósticos avulsos (retenção, câmera sem vídeo, P/B, mosaico, serial).
+- `ferramentas/` — diagnósticos avulsos (retenção, câmera sem vídeo, P/B, mosaico, serial) e o agente
+  de configuração: `agente_lote.py` (execução, estado, freio), `agente_plano.py` (regras, sem rede),
+  `corrigir_dvr.py` (única parte que grava no DVR) e `agente_agendado.py`.
 - `testar/` — testes sem rede e fixtures anonimizadas de respostas de DVRs.
 - Raiz — scripts de operação: configurar e ativar DVR, importar configuração, sondador
   multiprotocolo (`sondar_dvr.py`), backup, serviços Windows (`*.ps1`).

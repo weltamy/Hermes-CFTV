@@ -144,6 +144,7 @@
 
 {% block scripts %}
 {% if stream_habilitado %}<script src="{{ static_v('js/hls-1.7.4.min.js') }}"></script>{% endif %}
+<script src="{{ static_v('js/confirmar.js') }}"></script>
 <script>
 const DVR_ID={{ dvr_id }};
 const STREAM_ON={{ "true" if stream_habilitado else "false" }};
@@ -247,7 +248,8 @@ const TITULOS={ajustar_datahora:"Sincronizar hora",testar:"Testar DVR",reiniciar
 document.querySelectorAll(".tool").forEach(t=>t.addEventListener("click",async()=>{
   const a=t.dataset.acao;
   if(a==="copiar"){copiarIp();return;}
-  if(a==="reiniciar"&&!confirm("Reiniciar o DVR "+(dvr?dvr.codigo:"")+"? A gravação para durante o reboot."))return;
+  if(a==="reiniciar"&&!await hcConfirmar({titulo:"Reiniciar DVR",sub:"DVR "+(dvr?dvr.codigo:DVR_ID),icone:"🔁",textoOk:"Reiniciar",
+    mensagem:"A gravação para durante o reboot (o DVR fica offline por ~60s). Continuar?"}))return;
   const sm=t.querySelector("small"),old=sm.textContent;t.disabled=true;sm.textContent="executando…";
   if(a==="print"){
     await pararVideo();

@@ -2,7 +2,7 @@
 """bot_core/consulta.py -- HANDLERS DE CONSULTA DE IMAGENS
 (dividido do antigo bot.py em 27/11/2026; codigo sem alteracao)"""
 from .base import (BytesIO, InlineKeyboardButton, InlineKeyboardMarkup, MODO_CONSULTA_HISTORY,
-    MODO_CONSULTA_NIGHT, asyncio)  # noqa: F401
+    asyncio)  # noqa: F401
 from .busca import (buscar_registros_por_codigo)  # noqa: F401
 from .painel import (baixar_imagem_do_painel, consultar_imagens_no_painel)  # noqa: F401
 
@@ -10,21 +10,14 @@ from .painel import (baixar_imagem_do_painel, consultar_imagens_no_painel)  # no
 # HANDLERS DE CONSULTA DE IMAGENS
 # =============================================================================
 
-async def enviar_historico_ou_noturna(msg, codigo_exibir: str, categoria: str):
-    label = "Histórico de imagens" if categoria == "print_antigo" else "Imagens noturnas"
-    sem_imagem_txt = (
-        "⚠️ Não há histórico de imagens para este código."
-        if categoria == "print_antigo"
-        else "⚠️ Não há imagens noturnas cadastradas para este código."
-    )
-
-    imagens = await asyncio.to_thread(consultar_imagens_no_painel, codigo_exibir, categoria)
+async def enviar_historico(msg, codigo_exibir: str) -> None:
+    imagens = await asyncio.to_thread(consultar_imagens_no_painel, codigo_exibir, "print_antigo")
 
     if not imagens:
-        await msg.reply_text(sem_imagem_txt)
+        await msg.reply_text("⚠️ Não há histórico de imagens para este código.")
         return
 
-    await msg.reply_text(f"📁 {codigo_exibir} — {label} ({len(imagens)} imagem(ns))")
+    await msg.reply_text(f"📁 {codigo_exibir} — Histórico de imagens ({len(imagens)} imagem(ns))")
 
     for imagem in imagens[:5]:
         conteudo = await asyncio.to_thread(baixar_imagem_do_painel, imagem["id"])
@@ -52,12 +45,11 @@ async def tratar_dvr_desativado(msg, context, codigo_digitado: str, modo: str) -
     if not achados:
         return False
 
-    if modo in (MODO_CONSULTA_HISTORY, MODO_CONSULTA_NIGHT):
-        categoria = "print_antigo" if modo == MODO_CONSULTA_HISTORY else "imagem_noturna"
+    if modo == MODO_CONSULTA_HISTORY:
         for chave, d in achados[:3]:
             codigo = d.get("codigo_original") or chave
             await msg.reply_text(f"ℹ️ {codigo} está desativado no Hermes. Mostrando as imagens salvas.")
-            await enviar_historico_ou_noturna(msg, codigo, categoria)
+            await enviar_historico(msg, codigo)
         return True
 
     linhas, botoes = [], []

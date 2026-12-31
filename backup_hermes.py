@@ -32,6 +32,8 @@ PROJECT_DIR    = os.environ.get("HERMES_DIR") or os.path.dirname(os.path.abspath
 DB_PATH        = os.path.join(PROJECT_DIR, "instance", "dvrs.db")
 JSON_PATH      = os.path.join(PROJECT_DIR, "saida_bot.json")
 IMAGE_BANK_DIR = os.path.join(PROJECT_DIR, "storage", "image_bank")
+# Fora do backup de imagens (FULL e INCR): noturnas sao so registro, em storage/imagens_noturnas (23/12/2026)
+CATEGORIA_SEM_BACKUP = "imagem_noturna"
 STATE_FILE     = os.path.join(PROJECT_DIR, "backup_hermes_state.json")
 
 _HOME = os.path.expanduser("~")
@@ -107,7 +109,10 @@ def backup_sqlite(dest_tmp):
 EXTENSOES = {".py", ".html", ".json", ".cfg", ".ini", ".env", ".txt", ".bat", ".ps1",
              ".css", ".js", ".md", ".toml"}
 IGNORAR   = {"__pycache__", ".git", "venv", "env", ".venv", "node_modules",
-             "instance", "backups_locais", "storage", "_to_delete", "logs"}
+             "instance", "backups_locais", "storage", "_to_delete", "logs", "worktrees"}
+# De instance/ entra so o que nao da para refazer: copias dos DVRs de antes das correcoes
+# (sem senhas) e o estado do agente.
+INSTANCE_INCLUIR = ("correcoes", "agente_lote")
 # static/ entra inteira (CSS/JS do layout, logos, hls.js) - sem ela o painel
 # restaurado sobe sem estilo. Fica em static/ so o que o painel serve (~1,5 MB).
 SEMPRE_INCLUIR = ("static",)
@@ -142,7 +147,13 @@ def criar_zip_codigo(zip_path, db_tmp):
         # cifradas — para restaurar e preciso a FLASK_SECRET_KEY do .env, que deve
         # ficar guardada FORA do backup (cofre de senhas).
         for root, dirs, files in os.walk(PROJECT_DIR):
-            dirs[:] = [d for d in dirs if d not in IGNORAR]
+            dirs[:] = [d for d in dirs if d not in IGNORAR
+                       or os.path.isfile(os.path.join(root, d, "__init__.py"))]   # app/logs e codigo
+            if root == PROJECT_DIR and os.path.isdir(os.path.join(root, "instance")):
+                dirs.append("instance")
+            elif root == os.path.join(PROJECT_DIR, "instance"):
+                dirs[:] = [d for d in dirs if d in INSTANCE_INCLUIR]
+                files = []
             for file in files:
                 ext = os.path.splitext(file)[1].lower()
                 full = os.path.join(root, file)
@@ -202,7 +213,7 @@ def _caminho_imagem(row):
         return None
     if os.path.isabs(cam):
         return cam
-    return os.path.join(IMAGE_BANK_DIR, cam)
+    return os.path.join(IMAGE_BANK_DIR, *cam.replace("\\", "/").split("/"))   # banco pode vir do Windows
 
 
 # ── ZIP FULL de imagens ───────────────────────────────────────────────────────
@@ -210,7 +221,8 @@ def backup_imagens_full(pasta_drive, stamp):
     con = _conn_db()
     rows = con.execute(
         "SELECT id, codigo, categoria, caminho_arquivo, nome_arquivo, criado_em "
-        "FROM image_bank WHERE ativo=1 ORDER BY criado_em"
+        "FROM image_bank WHERE ativo=1 AND categoria <> ? ORDER BY criado_em",
+        (CATEGORIA_SEM_BACKUP,),
     ).fetchall()
     con.close()
 
@@ -253,8 +265,8 @@ def backup_imagens_incr(pasta_drive, stamp, since_ts):
     con = _conn_db()
     rows = con.execute(
         "SELECT id, codigo, categoria, caminho_arquivo, nome_arquivo, criado_em "
-        "FROM image_bank WHERE ativo=1 AND criado_em > ? ORDER BY criado_em",
-        (since_ts,),
+        "FROM image_bank WHERE ativo=1 AND categoria <> ? AND criado_em > ? ORDER BY criado_em",
+        (CATEGORIA_SEM_BACKUP, since_ts),
     ).fetchall()
     con.close()
 

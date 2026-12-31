@@ -8,3 +8,7 @@ porta_http_padrao = 8080
 portas_alternativas = [80]
 porta_fabrica = 80
 ntp_intervalo_min = 6
+fuso_windows = "SA Western Standard Time"
+
+[agente]
+gabarito = "101"

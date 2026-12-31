@@ -117,6 +117,7 @@ PANEL_REJECT_API_URL      = _url_painel("PANEL_REJECT_API_URL", "/api/access-req
 PANEL_REQUEST_NOTIFS_URL  = _url_painel("PANEL_REQUEST_NOTIFS_URL", "/api/access-requests")
 PANEL_API_TOKEN           = os.getenv("PANEL_API_TOKEN", "").strip()
 PANEL_REGISTRO_ACESSO_URL = _url_painel("PANEL_REGISTRO_ACESSO_URL", "/api/registrar-acesso")
+PANEL_TOPOLOGIA_API_URL   = _url_painel("PANEL_TOPOLOGIA_API_URL", "/api/bot/topologia")
 
 # Padrao do mosaico (celula 640x360, q92, 4:4:4) vive em mosaico_comum.py --
 # compartilhado com os scripts standalone para os formatos nao divergirem.
@@ -145,13 +146,11 @@ ESTADO_PEDIR_SETOR = "pedir_setor"
 
 MODO_CONSULTA_LIVE = "live"
 MODO_CONSULTA_HISTORY = "history"
-MODO_CONSULTA_NIGHT = "night"
 MODO_CONSULTA_ADD_HISTORY = "add_history"
-MODO_CONSULTA_ADD_NIGHT = "add_night"
+MODO_CONSULTA_CHECK_NIGHT = "check_night"   # imagem da ultima madrugada, so consulta
 
-# Chaves para prévia pendente de confirmação (add_history / add_night)
+# Chaves para prévia pendente de confirmação (add_history)
 PREVIEW_KEY_HISTORY = "preview_pendente_historico"
-PREVIEW_KEY_NOTURNA = "preview_pendente_noturna"
 
 # ── Logging: console + arquivo (compatível com visualizador do painel) ────────
 def _configurar_logging_bot():

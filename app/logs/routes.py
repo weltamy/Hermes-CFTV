@@ -231,6 +231,16 @@ def consumo():
                            retencao=C.RETENCAO_DIAS)
 
 
+def _dados_armazenamento():
+    """None = falhou: o bloco avisa, sem derrubar o resto da pagina."""
+    from .. import armazenamento
+    try:
+        return armazenamento.dados()
+    except Exception as e:
+        logger.warning("Armazenamento: falha ao ler dados (%s: %s)", type(e).__name__, e)
+        return None
+
+
 @bp.route("/logs/consumo/dados")
 @login_required
 def consumo_dados():
@@ -241,7 +251,7 @@ def consumo_dados():
     if periodo not in C.PERIODOS:
         periodo = "1h"
     try:
-        return jsonify(C.dados(periodo))
+        return jsonify({**C.dados(periodo), "armazenamento": _dados_armazenamento()})
     except Exception as e:
         logger.warning("Consumo: falha ao ler dados (%s: %s)", type(e).__name__, e)
         return jsonify({"ok": False, "error": "falha ao ler o historico"}), 500

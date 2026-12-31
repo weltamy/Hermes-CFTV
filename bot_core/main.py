@@ -2,10 +2,10 @@
 """bot_core/main.py -- MAIN: monta o Application e registra os handlers
 (dividido do antigo bot.py em 27/11/2026; codigo sem alteracao)"""
 from .base import (ARQUIVO_DVRS, ApplicationBuilder, CallbackQueryHandler, CommandHandler, 
-    MessageHandler, TOKEN, filters)  # noqa: F401
+    MessageHandler, TOKEN, filters, logging)  # noqa: F401
 from .config import (carregar_config)  # noqa: F401
-from .comandos import (comando_adicionar_historico, comando_adicionar_noturna, set_commands, 
-    start)  # noqa: F401
+from .comandos import (comando_adicionar_historico,
+    comando_verificar_noturna, set_commands, start)  # noqa: F401
 from .handlers import (comando_desconhecido, escolher_opcao, receber_texto, tratar_erro)  # noqa: F401
 
 # =============================================================================
@@ -38,13 +38,16 @@ def main():
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("adicionar_historico", comando_adicionar_historico))
-    app.add_handler(CommandHandler("adicionar_imagens_noturnas", comando_adicionar_noturna))
+    app.add_handler(CommandHandler("verificar_imagens_noturnas", comando_verificar_noturna))
     app.add_handler(CallbackQueryHandler(escolher_opcao))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, receber_texto))
     app.add_handler(MessageHandler(filters.COMMAND, comando_desconhecido))
     app.add_error_handler(tratar_erro)
 
-    app.run_polling(drop_pending_updates=True)
+    # -1: Telegram fora do ar no inicio -> insiste ate conectar (o padrao 0 derrubava o servico
+    # no 1o timeout). Token invalido continua parando na hora.
+    logging.info("Conectando ao Telegram...")
+    app.run_polling(drop_pending_updates=True, bootstrap_retries=-1)
 
 
 if __name__ == "__main__":

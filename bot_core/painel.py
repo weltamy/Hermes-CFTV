@@ -3,7 +3,7 @@
 (dividido do antigo bot.py em 27/11/2026; codigo sem alteracao)"""
 from .base import (BytesIO, Image, MOSAICO_JPEG_Q, MOSAICO_SUBSAMPLING, PANEL_API_TOKEN, 
     PANEL_API_URL, PANEL_APPROVE_API_URL, PANEL_IMAGE_API_URL, PANEL_IMAGE_FILE_API_URL, 
-    PANEL_IMAGE_LIST_API_URL, PANEL_REJECT_API_URL, PANEL_REQUEST_NOTIFS_URL, 
+    PANEL_IMAGE_LIST_API_URL, PANEL_REJECT_API_URL, PANEL_REQUEST_NOTIFS_URL, PANEL_TOPOLOGIA_API_URL,
     base64, datetime, logging, requests)  # noqa: F401
 
 # =============================================================================
@@ -115,6 +115,18 @@ def consultar_imagens_no_painel(codigo: str, categoria: str) -> list[dict]:
     except Exception as e:
         logging.exception("Falha ao consultar imagens no painel: %s", e)
         return []
+
+
+def consultar_topologia() -> dict | None:
+    """Croqui da Topologia com o estado ao vivo; None se o painel falhar."""
+    try:
+        resp = requests.get(PANEL_TOPOLOGIA_API_URL, headers={"X-Panel-Token": PANEL_API_TOKEN}, timeout=15)
+        resp.raise_for_status()
+        data = resp.json()
+        return data if data.get("ok") else None
+    except Exception as e:
+        logging.exception("Falha ao consultar a topologia no painel: %s", e)
+        return None
 
 
 def baixar_imagem_do_painel(imagem_id: int) -> bytes | None:
