@@ -66,6 +66,19 @@ install -d -o "$USUARIO" -g "$USUARIO" -m 750 "$DESTINO" "$BACKUPS"
 cd "$DESTINO"
 
 passo "Parando os servicos"
+ativos=()
+for s in hermes-painel hermes-worker hermes-bot; do
+  if systemctl is-active -q "$s"; then ativos+=("$s"); fi
+done
+# Se algo falhar daqui em diante (ex.: sem internet), religa o que estava rodando.
+religar() {
+  local cod=$?
+  if [ $cod != 0 ] && [ ${#ativos[@]} -gt 0 ]; then
+    echo "O deploy falhou no meio. Religando: ${ativos[*]}" >&2
+    systemctl start "${ativos[@]}" || true
+  fi
+}
+trap religar EXIT
 systemctl stop hermes-bot hermes-worker hermes-painel 2>/dev/null || true
 
 if [ -n "$codigo" ]; then
