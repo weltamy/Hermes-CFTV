@@ -66,16 +66,18 @@ try {
     if ($Producao) { $Opcoes += " --modo producao" }
 
     Write-Host "== Enviando para $Vm" -ForegroundColor Cyan
-    # Pasta so do usuario: o pacote de dados tem senhas.
-    ssh -p $Porta $Vm "rm -rf ~/.hermes-deploy && mkdir -m 700 ~/.hermes-deploy"
+    # Pasta so do usuario (o pacote de dados tem senhas) e so deste deploy. Sobras de um
+    # deploy interrompido ha mais de uma hora sao apagadas.
+    $Remota = ".hermes-deploy-" + (Get-Date -Format "yyyyMMddHHmmss")
+    ssh -p $Porta $Vm "find . -maxdepth 1 -name '.hermes-deploy-*' -mmin +60 -exec rm -rf {} + ; mkdir -m 700 $Remota"
     Conferir "Conexao com a VM"
     # Caminho relativo: o scp le "C:" como nome de servidor.
     Push-Location $Tmp
-    try { scp -q -P $Porta @Arquivos "${Vm}:.hermes-deploy/" } finally { Pop-Location }
+    try { scp -q -P $Porta @Arquivos "${Vm}:$Remota/" } finally { Pop-Location }
     Conferir "Envio"
 
     Write-Host "== Instalando na VM" -ForegroundColor Cyan
-    ssh -t -p $Porta $Vm "cd ~/.hermes-deploy && tar -xf deploy.tar && sudo bash deploy/vm/implantar.sh $Opcoes; r=`$?; rm -rf ~/.hermes-deploy; exit `$r"
+    ssh -t -p $Porta $Vm "cd $Remota && tar -xf deploy.tar && sudo bash deploy/vm/implantar.sh $Opcoes; r=`$?; rm -rf ~/$Remota; exit `$r"
     Conferir "Instalacao na VM"
     Write-Host "Deploy concluido." -ForegroundColor Green
 }
