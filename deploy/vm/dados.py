@@ -32,7 +32,8 @@ CROQUIS = "app/topologia/croquis"
 PASTAS = ("storage", "configs", CROQUIS)
 # De instance/ so vai o que esta aqui. O resto e listado na tela e fica de fora
 # (use --incluir NOME para levar).
-INSTANCE = ("dvrs.db", "consumo.db", "pb_limiares.json", "pb_amostras", "modelos", "config_dvrs")
+INSTANCE = ("dvrs.db", "consumo.db", "pb_limiares.json", "pb_amostras", "modelos", "config_dvrs",
+            "correcoes", "agente_lote")
 SQLITE_AUX = ("-wal", "-shm", "-journal")
 
 

@@ -7,7 +7,7 @@
 # e chama este script; docs/VM_LINUX.md tem o passo a passo.
 #
 #   teste     painel e worker. Bot so com um BOT_TOKEN proprio da VM. (padrao)
-#   producao  painel, worker, bot e backup diario. Use so com o Hermes antigo parado.
+#   producao  painel, worker, bot, backup diario e agente (se ativo no hermes.toml). Use so com o Hermes antigo parado.
 #
 # O modo fica gravado em /etc/hermes-modo e vale para as proximas atualizacoes.
 set -euo pipefail
@@ -45,7 +45,7 @@ fi
 
 passo "Pacotes do sistema"
 faltam=()
-for p in python3 python3-venv ffmpeg iputils-ping tzdata curl ca-certificates; do
+for p in python3 python3-venv ffmpeg iputils-ping fonts-dejavu-core tzdata curl ca-certificates; do
   dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'ok installed' || faltam+=("$p")
 done
 if [ ${#faltam[@]} -gt 0 ]; then
@@ -177,7 +177,7 @@ else
   systemctl disable -q hermes-bot 2>/dev/null || true
   echo "Bot desligado."
 fi
-timers="hermes-backup-completo.timer hermes-backup-incremental.timer"
+timers="hermes-backup-completo.timer hermes-backup-incremental.timer hermes-agente.timer"
 if [ "$modo" = producao ]; then
   systemctl enable -q --now $timers
 else

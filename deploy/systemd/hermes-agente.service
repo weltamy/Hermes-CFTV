@@ -1,0 +1,16 @@
+# Hermes -- Agente de configuracao, chamado por hermes-agente.timer.
+# ESCREVE NOS DVRs, e so com agente.ativo = true no hermes.toml.
+[Unit]
+Description=Hermes CFTV -- Agente de configuracao
+ConditionPathExists=/opt/hermes/ferramentas/agente_agendado.py
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=hermes
+Group=hermes
+WorkingDirectory=/opt/hermes
+# Log: instance/agente_lote/agendado.log
+ExecStart=/opt/hermes/.venv/bin/python /opt/hermes/ferramentas/agente_agendado.py
+NoNewPrivileges=true

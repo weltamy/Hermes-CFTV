@@ -109,6 +109,12 @@ sudo systemctl enable --now hermes-painel hermes-worker   # e hermes-bot, se usa
 Os arquivos assumem o Hermes em `/opt/hermes`, com o ambiente virtual em `.venv` e o usuário
 `hermes`; ajuste `User` e `WorkingDirectory` se for diferente. Use `HERMES_THREADS=worker` no `.env`.
 
+### Do Windows para uma VM Linux
+
+[docs/VM_LINUX.md](docs/VM_LINUX.md) mostra como criar a VM no Hyper-V e enviar código, banco,
+imagens e configuração com um comando (`deploy/windows/deploy_vm.ps1`). Dá para testar a VM com o
+Hermes do Windows ainda no ar.
+
 ### Docker (Linux)
 
 ```bash
@@ -139,6 +145,7 @@ dvr_core/     acesso aos equipamentos: ISAPI, RPC2, ONVIF+LAPI
 bot_core/     bot Telegram
 templates/    páginas Jinja2          static/   CSS, imagens, hls.js
 ferramentas/  diagnósticos avulsos    testar/   testes e fixtures
+deploy/       systemd e deploy para VM Linux
 docs/         arquitetura e operação
 ```
 
