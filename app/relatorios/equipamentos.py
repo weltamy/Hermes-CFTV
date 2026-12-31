@@ -116,6 +116,7 @@ def equipamentos():
 
     rows_eq = []
     alertas_hd = []
+    pendentes_offline = []
     if pd:
         df = _df_from_sql(SQL_EQUIPAMENTOS, con)
         if df is not None and not df.empty:
@@ -291,7 +292,7 @@ def equipamentos():
     con.close()
     return render_template("relatorios/equipamentos.html",
         rows_eq=rows_eq, alertas_hd=alertas_hd,
-        pendentes_offline=pendentes_offline if pd else [],
+        pendentes_offline=pendentes_offline,
         fw_resumo=fw_resumo if pd else [],
         modelo_resumo=modelo_resumo if pd else [],
         fab_canais_resumo=fab_canais_resumo if pd else {},
