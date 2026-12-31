@@ -30,8 +30,8 @@ ajuste os caminhos e rode, também como Administrador:
 
 ```powershell
 Get-NetAdapter -Physical                     # veja o nome da placa de rede com cabo
-$Iso   = "D:\ISO\ubuntu-26.04-live-server-amd64.iso"
-$Pasta = "D:\VMs"
+$Iso   = "C:\ISO\ubuntu-26.04-live-server-amd64.iso"
+$Pasta = "C:\VMs"
 
 # A VM entra na rede como um computador a mais e alcança os DVRs.
 # A rede do PC cai por alguns segundos neste comando.
@@ -132,7 +132,7 @@ O backup roda às 07:00 e às 16:30 e grava em `/var/backups/hermes`, **dentro d
 PC falhar, os dois se perdem: copie essa pasta para outro lugar. Para mudar o destino, use
 `sudo systemctl edit hermes-backup-completo` (e `-incremental`) e troque `HERMES_BACKUP_DIRS`.
 
-O agente de configuração, que corrige e reinicia DVRs, roda às 11:00 e às 15:00 e só grava com
-`agente.ativo = true` no `hermes.toml`.
+O agente de configuração, que corrige e reinicia DVRs, roda às 11:00 e às 15:00. O deploy só o liga
+se o `hermes.toml` tiver `agente.ativo = true`; depois de mudar isso, rode o deploy de novo.
 
 A tarefa da planilha de offline do Windows não é criada na VM.

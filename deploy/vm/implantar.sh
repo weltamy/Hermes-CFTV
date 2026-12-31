@@ -194,11 +194,16 @@ else
   systemctl disable -q hermes-bot 2>/dev/null || true
   echo "Bot desligado."
 fi
-timers="hermes-backup-completo.timer hermes-backup-incremental.timer hermes-agente.timer"
+timers="hermes-backup-completo.timer hermes-backup-incremental.timer"
 if [ "$modo" = producao ]; then
   systemctl enable -q --now $timers
 else
   systemctl disable -q --now $timers 2>/dev/null || true
+fi
+if [ "$modo" = producao ] && [ "$(ler_toml agente ativo False)" = True ]; then
+  systemctl enable -q --now hermes-agente.timer
+else
+  systemctl disable -q --now hermes-agente.timer 2>/dev/null || true
 fi
 
 passo "Pronto"
