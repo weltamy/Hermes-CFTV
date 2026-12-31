@@ -1,0 +1,11 @@
+# Mesmo horario do agendar_backup_hermes.ps1 no Windows.
+[Unit]
+Description=Hermes CFTV -- Backup completo (07:00)
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+# Se a VM estava desligada na hora, roda assim que ligar.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

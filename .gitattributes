@@ -1,0 +1,5 @@
+# Scripts e units de Linux precisam de LF mesmo em clone feito no Windows.
+*.sh       text eol=lf
+*.service  text eol=lf
+*.timer    text eol=lf
+Dockerfile text eol=lf
