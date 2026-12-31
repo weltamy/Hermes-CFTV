@@ -46,6 +46,10 @@ if [ -n "$codigo" ]; then
     || erro "este codigo nao tem hermes_config/: e anterior ao suporte a Linux. Use o repositorio publico."
 fi
 
+# Dois deploys juntos apagariam os arquivos um do outro (ex.: janela fechada no meio e aberta de novo).
+exec 9>/run/hermes-deploy.lock
+flock -n 9 || erro "ja ha um deploy em andamento nesta maquina. Espere terminar e tente de novo."
+
 passo "Pacotes do sistema"
 faltam=()
 for p in python3 python3-venv ffmpeg iputils-ping fonts-dejavu-core tzdata curl ca-certificates; do
