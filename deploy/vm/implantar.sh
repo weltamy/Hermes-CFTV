@@ -37,6 +37,9 @@ como_hermes() { runuser -u "$USUARIO" -- "$@"; }
 case "$modo" in teste|producao) ;; *) erro "modo invalido: $modo" ;; esac
 [ -z "$codigo" ] || [ -f "$codigo" ] || erro "nao achei $codigo"
 [ -z "$dados" ]  || [ -f "$dados" ]  || erro "nao achei $dados"
+# Caminhos completos: o script muda de pasta mais adiante.
+[ -z "$codigo" ] || codigo="$(realpath "$codigo")"
+[ -z "$dados" ]  || dados="$(realpath "$dados")"
 [ -n "$codigo" ] || [ -f "$DESTINO/wsgi.py" ] || erro "primeira instalacao: informe --codigo"
 if [ -n "$codigo" ]; then
   tar -tf "$codigo" | grep -x 'hermes_config/__init__.py' >/dev/null \
