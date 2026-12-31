@@ -167,6 +167,7 @@ for (s,) in con.execute("SELECT senha_principal FROM dvrs WHERE senha_principal 
         sys.exit(1)
 PY
 fi
+[ $chave_ok = 1 ] || ativos=()   # nem numa falha o worker pode voltar com a chave errada
 
 systemctl enable -q hermes-painel
 systemctl restart hermes-painel
