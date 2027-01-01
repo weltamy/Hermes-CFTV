@@ -26,6 +26,7 @@ ROTINAS = (
     ("pb",          "app.pb_auto",       ("iniciar_thread_pb",),                         None,      True),
     # consumo mede os servicos Windows: so faz sentido no processo worker
     ("consumo",     "app.consumo",       ("iniciar_thread_consumo",),                    "consumo", False),
+    ("armazenamento", "app.armazenamento", ("iniciar_thread_armazenamento",),        "consumo", False),
 )
 
 

@@ -94,7 +94,8 @@ async def processar_dvr(update_or_query, context: ContextTypes.DEFAULT_TYPE, cha
     tipos_teste = obter_tipos_teste(dvr)
 
     if not dvr_online(dvr["ip"], int(dvr.get("rtsp_port", 554))):
-        await msg.reply_text(montar_texto_offline(codigo, dvr), reply_markup=montar_botoes_pos_consulta(chave_json))
+        await msg.reply_text(montar_texto_offline(codigo, dvr),
+                             reply_markup=montar_botoes_pos_consulta(chave_json, noturna=False))
         return
 
     status_msg = await msg.reply_text("🔄 Processando...")

@@ -3,7 +3,8 @@
 
 DVRs listados em agente_exclusoes.json -- por codigo ou por texto no nome (ex.: SEDE) -- NAO podem
 ser modificados pelo agente nem pelas skills (renomear, corrigir configuracao) sem permissao
-explicita do operador. Ler/checar continua liberado. "itens": configuracoes que nao se altera em
+explicita do operador. "liberados": codigos que a regra do nome nao bloqueia. Ler/checar continua
+liberado. "itens": configuracoes que nao se altera em
 nenhum DVR (ex.: movimento.sensib) -- ver item_protegido().
 
 Uso:
@@ -32,6 +33,7 @@ def carregar(arquivo: str = ARQUIVO) -> dict:
     except FileNotFoundError:
         dados = {}
     return {"nome_contem": tuple(dados.get("nome_contem") or ()), "dvrs": tuple(dados.get("dvrs") or ()),
+            "liberados": tuple(dados.get("liberados") or ()),
             "itens": tuple(dados.get("itens") or ()), "canais": tuple(dados.get("canais") or ())}
 
 
@@ -45,6 +47,8 @@ def excluido(codigo: str, nome_atual: str | None = None, arquivo: str = ARQUIVO)
     for item in dados["dvrs"]:
         if _normalizar(str(item.get("codigo", ""))) == chave:
             return f"{item.get('unidade', '')}: {item.get('motivo', 'na lista de exclusao')}".strip(": ")
+    if any(_normalizar(str(item.get("codigo", ""))) == chave for item in dados["liberados"]):
+        return None   # excecao da regra do nome; quem esta em "dvrs" continua bloqueado
     nome = (nome_atual or "").upper()
     for regra in dados["nome_contem"]:
         texto = str(regra.get("texto", "")).upper()

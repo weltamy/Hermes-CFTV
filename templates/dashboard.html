@@ -177,6 +177,7 @@
 .dc-ip    {font-family:var(--mono);font-size:10px;color:#7dd3fc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;}
 .dc-acts  {display:flex;gap:5px;flex-shrink:0;}
 .dc-btn-cam {color:var(--accent);padding:4px;}
+.dc-btn-cam:disabled {opacity:.3;cursor:not-allowed;pointer-events:none;}
 /* Stream mosaico */
 .sc{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;}
 .sc-load,.sc-err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:6px;background:rgba(0,0,0,.7);}
@@ -572,8 +573,7 @@
   </div>
 </div>
 
-<script src="{{ static_v('js/hls-1.7.4.min.js') }}"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ static_v('js/hls-1.7.4.min.js') }}"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 /* Escape de HTML para todo dado vindo do banco (nome, codigo, observacao...):
    antes era interpolado cru em innerHTML -> um operador que editasse o nome do
@@ -640,7 +640,7 @@ function menuItemDesativar(id){if(IS_MONITOR)return"";return`<div class="dc-menu
 async function desativarDVR(id){
   const card=document.querySelector(`.dvr-card[data-id="${id}"]`);
   const codigo=card?card.getAttribute("data-codigo"):String(id);
-  if(!confirm("Desativar o DVR "+codigo+"? Ele sera removido do monitoramento."))return;
+  if(!await hcConfirmar({..._HC_ACOES.desativar,titulo:"Desativar dispositivo",sub:"DVR "+codigo,mensagem:"Ele será removido do monitoramento. Continuar?"}))return;
   openModal("Desativar dispositivo","DVR "+codigo);
   const data=await apiFetch(`/api/dashboard/action/${id}/desativar`,{method:"POST"});
   if(data.ok){setModalOutput("DVR "+codigo+" desativado com sucesso.\nO dispositivo foi removido do monitoramento.");setTimeout(()=>{if(card)card.remove();},1500);}
@@ -683,9 +683,12 @@ function renderCard(dd){
 <div class="dc-menu-wrap"><button class="dc-menu-btn" title="Ações" data-menuid="${d.id}" onclick="openPortalMenu(event,${d.id})">⋮</button></div></div>
 <div class="dc-body">${nome?`<div class="dc-nome" title="${d.nome_local}">${nome}</div>`:""}${timerHtml}${hdTimerHtml}${subEstadoHtml}${camerasHtml}${pbHtml}${metaHtml}${tags?`<div class="dc-tags">${tags}</div>`:""}</div>
 ${detHtml}<div class="dc-notify">🔔 <span>Nenhuma notificação restante</span></div>
-<div class="dc-foot"><div class="dc-ip">${d.ip}<span style="opacity:.5">:${parseInt(raw.http_port)||PORTA_HTTP}</span></div><div class="dc-acts"><button class="dc-btn" title="Copiar ${d.ip}:${parseInt(raw.http_port)||PORTA_HTTP}" onclick="copyIP(${jsArg(raw.ip)},${parseInt(raw.http_port)||PORTA_HTTP},event)">📋</button><button class="dc-btn" title="Verificar agora" id="chk-${d.id}" onclick="checkOne(${d.id})">🔄</button>${STREAM_HABILITADO?`<button class="dc-btn dc-btn-cam" title="Ver câmera ao vivo" ${d.status==='OFFLINE'?'style="opacity:.3;cursor:not-allowed;pointer-events:none;" disabled':''} onclick="openStream(${d.id},${jsArg(raw.codigo)},${parseInt(d.canais_detectados||d.canais)||1},${jsArg(raw.tipo_equipamento||"dvr")},${jsArg(raw.tipo_stream||"")})"><svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M23 7l-7 5 7 5V7z'/><rect x='1' y='5' width='15' height='14' rx='2' ry='2'/></svg></button>`:''}</div></div>
+<div class="dc-foot"><div class="dc-ip">${d.ip}<span style="opacity:.5">:${parseInt(raw.http_port)||PORTA_HTTP}</span></div><div class="dc-acts"><button class="dc-btn" title="Copiar ${d.ip}:${parseInt(raw.http_port)||PORTA_HTTP}" onclick="copyIP(${jsArg(raw.ip)},${parseInt(raw.http_port)||PORTA_HTTP},event)">📋</button><button class="dc-btn" title="Verificar agora" id="chk-${d.id}" onclick="checkOne(${d.id})">🔄</button>${STREAM_HABILITADO?`<button class="dc-btn dc-btn-cam" title="Ver câmera ao vivo" ${camVivoLiberado(st)?'':'disabled'} onclick="openStream(${d.id},${jsArg(raw.codigo)},${parseInt(d.canais_detectados||d.canais)||1},${jsArg(raw.tipo_equipamento||"dvr")},${jsArg(raw.tipo_stream||"")})"><svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M23 7l-7 5 7 5V7z'/><rect x='1' y='5' width='15' height='14' rx='2' ry='2'/></svg></button>`:''}</div></div>
 ${ts?`<div class="dc-ts">Verificado: ${ts}</div>`:""}</div>`;
 }
+
+/* Regra unica do botao "Ver camera ao vivo": vale no desenho do card e em cada patchCard */
+function camVivoLiberado(status){return (status||"")!=="OFFLINE";}
 
 /* ── patchCard ── */
 function patchCard(id,status,verificado_em,detalhe_hd="",detalhe_dt="",offline_desde="",detalhe_grav="",sub_estado="",cameras_sem_sinal=0,cameras_atendimento=false,hd_erro_desde="",pb=null){
@@ -693,6 +696,7 @@ function patchCard(id,status,verificado_em,detalhe_hd="",detalhe_dt="",offline_d
   card.setAttribute("data-status",status||"");
   card.setAttribute("data-sub",sub_estado||"");
   card.setAttribute("data-camsinal",cameras_sem_sinal||0);
+  const camBtn=card.querySelector(".dc-btn-cam");if(camBtn)camBtn.disabled=!camVivoLiberado(status);
   const badge=card.querySelector(".dc-badge");if(badge)badge.textContent=LABELS[status]||"";
   const ts=verificado_em?verificado_em.substring(11,16):"";
   let tsEl=card.querySelector(".dc-ts");
@@ -1041,7 +1045,8 @@ function openModal(title,sub){document.getElementById("modal-title").textContent
 function closeModal(e){if(e&&e.target!==document.getElementById("act-overlay"))return;document.getElementById("act-overlay").style.display="none";}
 function setModalOutput(text){const el=document.getElementById("modal-output");el.className="act-output";el.innerHTML=text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/(OK\b[^\n]*)/g,'<span class="ok">$1</span>').replace(/(FALHA\b[^\n]*|ERRO\b[^\n]*)/g,'<span class="fail">$1</span>');}
 async function runAction(id,acao,titulo,codigo){openModal(titulo,`DVR ${codigo}`);const data=await apiFetch(`/api/dashboard/action/${id}/${acao}`,{method:"POST"});if(data.ok)setModalOutput(data.output||"Concluído.");else setModalOutput(`ERRO: ${data.error}\n\n${data.output||""}`);setTimeout(()=>checkOne(id),1000);}
-async function confirmAction(id,acao,titulo,codigo,mensagem){if(!confirm(mensagem))return;if(acao==="desativar"){openModal(titulo,`DVR ${codigo}`);const data=await apiFetch(`/api/dashboard/action/${id}/desativar`,{method:"POST"});if(data.ok){setModalOutput(`DVR ${codigo} desativado com sucesso.\nO dispositivo foi removido do monitoramento.`);setTimeout(()=>{const card=document.querySelector(`.dvr-card[data-id="${id}"]`);if(card)card.remove();},1500);}else setModalOutput(`ERRO: ${data.error}`);return;}runAction(id,acao,titulo,codigo);}
+const _HC_ACOES={reiniciar:{icone:"🔁",textoOk:"Reiniciar",perigo:false},desativar:{icone:"🗑",textoOk:"Desativar",perigo:true}};
+async function confirmAction(id,acao,titulo,codigo,mensagem){if(!await hcConfirmar({...(_HC_ACOES[acao]||{}),titulo,sub:`DVR ${codigo}`,mensagem}))return;if(acao==="desativar"){openModal(titulo,`DVR ${codigo}`);const data=await apiFetch(`/api/dashboard/action/${id}/desativar`,{method:"POST"});if(data.ok){setModalOutput(`DVR ${codigo} desativado com sucesso.\nO dispositivo foi removido do monitoramento.`);setTimeout(()=>{const card=document.querySelector(`.dvr-card[data-id="${id}"]`);if(card)card.remove();},1500);}else setModalOutput(`ERRO: ${data.error}`);return;}runAction(id,acao,titulo,codigo);}
 function tickTimers(){
   document.querySelectorAll(".dc-offline-timer[data-since]").forEach(el=>{const card=el.closest(".dvr-card"),status=card?card.getAttribute("data-status"):"",since=el.getAttribute("data-since");if(!since)return;const dur=formatOffline(since),label=status==="PING ALTO"?"Sem acesso HTTP":status==="DESCONFIGURADO"?"Desconf.":"Offline",icone=status==="PING ALTO"?"⚠":status==="DESCONFIGURADO"?"⚙":"⏱";el.innerHTML=`<span class="timer-icon">${icone}</span><span class="timer-val">${label} há ${dur}</span>`;});
   document.querySelectorAll(".dc-hd-timer[data-since]").forEach(el=>{const since=el.getAttribute("data-since");if(!since)return;const dur=formatOffline(since);el.innerHTML=`<span class="timer-icon">💾</span><span class="timer-val">Erro HD há ${dur}</span>`;});
@@ -1670,7 +1675,8 @@ async function _qualTodos(qual){
   for(var c=1;c<=n;c++)if(_qualDe(c)!==qual){muda=true;break;}
   if(!muda)return;
   if(qual==="main"&&qtd>_Q_CONFIRMA_ACIMA&&
-     !confirm("Abrir "+qtd+" canais em mainstream (1280x720)?\n\nCada canal usa um ffmpeg mais pesado no servidor."))return;
+     !await hcConfirmar({titulo:"Abrir em mainstream",sub:qtd+" canais · 1280x720",icone:"🎞",textoOk:"Abrir em main",
+       mensagem:"Abrir "+qtd+" canais em mainstream?\nCada canal usa um ffmpeg mais pesado no servidor."}))return;
   _hlsQual={};
   if(qual==="main")for(var k=1;k<=n;k++)_hlsQual[k]="main";
   _pagTrocando=true;_pagPintar();

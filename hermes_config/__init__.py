@@ -86,6 +86,9 @@ PADROES = {
         # e nome (TimeZoneDesc). Vazio = calculado de instalacao.fuso.
         "fuso_rpc2": "",
         "fuso_rpc2_nome": "",
+        # Cidade do fuso no menu Hikvision (campo windowsZone, V4.8x), ex.:
+        # "SA Western Standard Time". Vazio = a acao "fuso" do corrigir_dvr nao grava.
+        "fuso_windows": "",
         "marca_padrao": "hikvision",
         # Senha do admin ao padronizar/ativar um equipamento (configurar_dvr, ativar_dvr):
         #   manter         -> nao troca (padrao)
@@ -128,6 +131,23 @@ PADROES = {
     "checar_config": {
         "prefixo_por_cliente": {},
     },
+    # croqui_padrao: arquivo de app/topologia/croquis (sem .json). pontas: nomes no mapa do bot.
+    "topologia": {"croqui_padrao": "exemplo", "pontas": ["Cidade A", "Cidade B"]},
+    # Agente que checa, corrige e reinicia DVRs sozinho (ferramentas/agente_lote.py).
+    # ESCREVE NOS EQUIPAMENTOS: desligado ate alguem ligar de proposito.
+    "agente": {
+        "ativo": False,
+        "gabarito": "",            # codigo do DVR modelo, com que os outros sao comparados
+        "inicio": "07:30",         # nao comeca DVR antes disto...
+        "fim_dvr": "16:25",        # ...nem depois disto
+        "fim_reinicio": "16:35",   # nem reinicia depois disto
+        "avisar_telegram": True,   # aos admins do bot, quando o freio para o agente
+        # Valores gravados pelas acoes do corrigir_dvr.py (iguais aos do gabarito).
+        "idioma": "Portuguese",
+        "regiao": "BR",
+        "osd_data": "DD-MM-YYYY",
+        "osd_fonte": "64*64",
+    },
     # Cada rotina de fundo pode ser desligada com ativo = false.
     "rotinas": {
         "monitor":     {"intervalo_min": 15, "workers": 6},
@@ -144,8 +164,12 @@ _cache = {"dados": None, "arquivo": None, "mtime": None}
 
 
 def caminho_arquivo():
-    """Arquivo TOML da instalacao (pode nao existir)."""
-    return os.environ.get("HERMES_CONFIG") or os.path.join(RAIZ, "hermes.toml")
+    """Arquivo TOML da instalacao (pode nao existir). HERMES_CONFIG relativo: vale o da pasta
+    atual; se nao houver, a partir da raiz do projeto (servico iniciado de outra pasta)."""
+    caminho = os.environ.get("HERMES_CONFIG") or "hermes.toml"
+    if os.environ.get("HERMES_CONFIG") and os.path.exists(caminho):
+        return os.path.abspath(caminho)
+    return os.path.join(RAIZ, caminho)
 
 
 def _mesclar(base, extra):

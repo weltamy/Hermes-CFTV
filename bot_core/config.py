@@ -95,6 +95,13 @@ def carregar_access_control(config: dict):
         except Exception:
             pass
 
+    topologia_user_ids = set(admin_user_ids)      # admin sempre; demais pelo painel
+    for x in ac.get("topologia_user_ids", []):
+        try:
+            topologia_user_ids.add(int(x))
+        except Exception:
+            pass
+
     start_time = parse_hora_hhmm(ac.get("start_time"), padrao["access_start_time"])
     end_time = parse_hora_hhmm(ac.get("end_time"), padrao["access_end_time"])
 
@@ -106,4 +113,5 @@ def carregar_access_control(config: dict):
         "admin_user_ids":    admin_user_ids,
         "operador_user_ids": operador_user_ids,
         "allowed_user_ids":  allowed_user_ids,
+        "topologia_user_ids": topologia_user_ids,
     }

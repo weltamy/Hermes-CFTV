@@ -46,6 +46,11 @@ from .extensions import csrf, limiter
 from .crypto import dec
 from dvr_core import marcas as _marcas
 
+
+def _achar_ffmpeg():
+    """FFMPEG_BIN (caminho ou so o nome) ou o ffmpeg do PATH; None se nao houver."""
+    return shutil.which(os.getenv("FFMPEG_BIN") or "ffmpeg")
+
 bp = Blueprint("stream", __name__, url_prefix="/stream")
 
 logger = logging.getLogger("hermes")
@@ -559,8 +564,8 @@ def stream_start(dvr_id):
     usuario = row["usuario_login"] or cfg.get("global_user", "admin")
     senha   = _resolver_senha(dvr_id, row["senha_principal"], cfg)
 
-    ffmpeg_bin = os.getenv("FFMPEG_BIN", "ffmpeg")
-    if not os.path.isfile(ffmpeg_bin):
+    ffmpeg_bin = _achar_ffmpeg()
+    if not ffmpeg_bin:
         with _lock:
             _starting.discard(source_key)
         return jsonify({"ok": False, "error": "ffmpeg_nao_encontrado"}), 503
@@ -730,8 +735,8 @@ def stream_print(dvr_id):
         total_canais = 1
     total_canais = max(1, min(total_canais, 64))
 
-    ffmpeg_bin = os.getenv("FFMPEG_BIN", "ffmpeg")
-    if not os.path.isfile(ffmpeg_bin):
+    ffmpeg_bin = _achar_ffmpeg()
+    if not ffmpeg_bin:
         return jsonify({"ok": False, "error": "ffmpeg_nao_encontrado"}), 503
 
     usuario = row["usuario_login"] or cfg.get("global_user", "admin")

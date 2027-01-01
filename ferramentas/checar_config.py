@@ -77,13 +77,24 @@ def nome_padrao(codigo: str, cliente: str) -> str:
 
 
 def _cliente(codigo: str) -> str:
+    return _do_cadastro(codigo)[0]
+
+
+def _do_cadastro(codigo: str) -> tuple[str, str]:
+    """(cliente, nome da unidade) do cadastro."""
     import sqlite3
     con = sqlite3.connect(f"file:{os.path.join(_RAIZ, 'instance', 'dvrs.db')}?mode=ro", uri=True)
     try:
-        row = con.execute("SELECT cliente FROM dvrs WHERE codigo = ?", (codigo,)).fetchone()
+        row = con.execute("SELECT cliente, nome_local FROM dvrs WHERE codigo = ?", (codigo,)).fetchone()
     finally:
         con.close()
-    return row[0] if row else ""
+    return (row[0] or "", row[1] or "") if row else ("", "")
+
+
+def motivo_exclusao(codigo: str, nome_dvr: str | None) -> str | None:
+    """Lista de exclusao pelo codigo, pelo nome gravado no DVR e pelo nome da unidade (o DVR de
+    uma sede pode ter outro nome gravado: so o cadastro diz que e sede)."""
+    return excluido(codigo, f"{nome_dvr or ''} | {_do_cadastro(codigo)[1]}")
 
 
 # ----------------------------------------------------------------------------- coleta
@@ -106,7 +117,7 @@ def coletar(codigo):
     dvr = carregar_dvr(codigo)
     if not dvr:
         return "dvr nao encontrado"
-    ip, porta = dvr["ip"], porta_http_dvr(dvr, 8080)
+    ip, porta = dvr["ip"], porta_http_dvr(dvr)
     if dvr["tipo"] in SERIE_RPC2:
         return rpc2.coletar(dvr, porta, _pasta_dvr(codigo))
     if dvr["tipo"] not in SERIE_ISAPI:
@@ -118,6 +129,8 @@ def coletar(codigo):
         return "autenticacao falhou"
     pasta = _pasta_dvr(codigo)
     os.makedirs(pasta, exist_ok=True)
+    if rpc2.eh_rpc2(pasta):   # era Intelbras e foi trocado: a coleta velha faria o checador ler o aparelho antigo
+        os.remove(os.path.join(pasta, "Encode.json"))
     sem_resposta = []
 
     def baixar_todas(rotas):
@@ -198,7 +211,7 @@ def _geral(pasta):
     sem_idioma = _modelo_firmware(pasta) in IDIOMA_FIXO
     idioma = _v(_ler(pasta, "idioma"), "language", "(sem rota)")
     # BrazilianPortuguese = Portuguese (17/12/2026): o firmware novo so muda o rotulo
-    idioma = "Portuguese" if idioma == "BrazilianPortuguese" else idioma
+    idioma = "Portuguese" if idioma in ("BrazilianPortuguese", "BrazilianPortugues") else idioma
     c = {"idioma": rpc2.NA if jfl or sem_idioma else idioma}
     hora, ntp = _ler(pasta, "hora"), _ler(pasta, "ntp")
     c["hora.modo"] = _v(hora, "timeMode")
@@ -258,16 +271,29 @@ def _agenda(track):
 
 # Limitacoes de menu por modelo + firmware (conferidas na interface):
 # IDIOMA_FIXO: sem opcao de trocar o idioma (o capabilities pode listar Portuguese mesmo assim) ->
-#   idioma nao e cobrado. 6007, 4075, 4187 - C, 44, 122 - B e 4181 (17/12/2026; V4.30.201 e V4.26.130
-#   nem tem rota, mas ja vem em portugues).
-# SEM_GRAV_MOVIMENTO: so gravacao continua e por evento -> AllEvent conta como MOTION. 4075, 44 e
-#   122 - B (17/12/2026).
+#   idioma nao e cobrado (V4.30.201, V4.26.130 e V4.26.011 nem tem rota, mas ja vem em portugues;
+#   iDS-7204HQHI-M1/FA V4.75.013 e de regiao asiatica, capabilities sem Portuguese).
+#   Fora da lista de proposito: DS-7204HGHI-K1/CVBS V4.83.612 asiatico -> atualizar para V4.83.614 resolve.
+# SEM_GRAV_MOVIMENTO: so gravacao continua e por evento -> AllEvent conta como MOTION.
 #   Os JFL (DHD-*) inteiros ja entram nessa regra por _eh_jfl.
 IDIOMA_FIXO = {("DS-7208HGHI-K1/CVBS", "V4.71.410"), ("DS-7216HGHI-K1/CVBS", "V4.30.100"),
                ("DS-7204HGHI-K1/CVBS", "V4.70.170"), ("DS-7204HGHI-K1/CVBS", "V4.30.201"),
-               ("DS-7208HGHI-K1/CVBS", "V4.30.201"), ("iDS-7204HQHI-M1/S", "V4.26.130")}
+               ("DS-7204HGHI-K1/CVBS", "V4.30.203"), ("DS-7208HGHI-K1/CVBS", "V4.70.170"),
+               ("DS-7208HGHI-K1/CVBS", "V4.30.201"), ("iDS-7204HQHI-M1/S", "V4.26.130"),
+               ("iDS-7208HGHI-M1/CVBS", "V4.71.411"), ("iDS-7204HQHI-M1/FA", "V4.75.013"),
+               ("DS-7204HGHI-K1/CVBS", "V4.71.410"), ("iDS-7204HQHI-M1/S", "V4.26.011")}
 SEM_GRAV_MOVIMENTO = {("DS-7216HGHI-K1/CVBS", "V4.30.100"), ("DS-7204HGHI-K1/CVBS", "V4.30.201"),
-                      ("DS-7208HGHI-K1/CVBS", "V4.30.201")}
+                      ("DS-7204HGHI-K1/CVBS", "V4.30.203"), ("DS-7208HGHI-K1/CVBS", "V4.30.201")}
+
+
+# Firmware V3.x da a fonte do OSD como numero e o capabilities nao lista opcoes: "2" e o maior
+# tamanho (conferido na tela de um JFL DHD-2108N V3.4.89) -> conta como 64*64.
+FONTE_V3_MAIOR = "2"
+
+
+def _fonte_osd(pasta, valor):
+    firmware = _modelo_firmware(pasta)[1] or ""
+    return "64*64" if firmware.upper().startswith("V3.") and valor == FONTE_V3_MAIOR else valor
 
 
 def _modelo_firmware(pasta):
@@ -319,6 +345,14 @@ def _posicao_isapi(overlays, bloco):
     return rpc2.quadrante(float(x), float(y), largura, altura, y_de_baixo=True)
 
 
+def _movimento(canal, mv):
+    """Deteccao desligada em canal SEM CAMERA e sem sinal nao e diferenca."""
+    sem_camera = (_v(canal, "name") or "").strip().upper() == "SEM CAMERA"
+    if sem_camera and "NO VIDEO" in (_v(canal, "resDesc") or "").upper():
+        return rpc2.NA
+    return _v(mv, "enabled")
+
+
 def _canal(pasta, n, canais, streams, tracks):
     c = {}
     ov, mv = _ler(pasta, f"overlays_{n}"), _ler(pasta, f"movimento_{n}")
@@ -330,7 +364,7 @@ def _canal(pasta, n, canais, streams, tracks):
     c["videoloss"] = rpc2.regra_videoloss(
         _v(canal, "name"), _v(perda, "enabled") == "true",
         "central" in _gatilhos(pasta).get(("videoloss", n), set())) if perda else None
-    c["osd.fonte"] = _v(ov, "fontSize")
+    c["osd.fonte"] = _fonte_osd(pasta, _v(ov, "fontSize"))
     c["osd.data"] = rpc2.ordem_data(_v(ov, "dateStyle"))      # so a ordem: DD MM YYYY
     c["osd.hora"] = _v(ov, "timeStyle")
     c["osd.dia_semana"] = _v(ov, "displayWeek")
@@ -339,7 +373,7 @@ def _canal(pasta, n, canais, streams, tracks):
     c["osd.nome_ligado"] = _v(nome_ov, "enabled")
     c["osd.data_posicao"] = _posicao_isapi(ov, data_ov)
     c["osd.nome_posicao"] = _posicao_isapi(ov, nome_ov)
-    c["movimento"] = _v(mv, "enabled")
+    c["movimento"] = _movimento(canal, mv)
     c["movimento.sensib"] = rpc2.regra_sensib(_sensib_0a100(pasta, _v(mv, "sensitivityLevel")))
     for sufixo, nome in (("01", "principal"), ("02", "extra")):
         s = _bloco(streams, "StreamingChannel", f"{n}{sufixo}")
@@ -382,9 +416,28 @@ def extrair(codigo):
     canais = _ler(pasta, "canais")
     streams, tracks = _ler(pasta, "streams"), _ler(pasta, "gravacao_tracks")
     n_canais = len(re.findall(r"<VideoInputChannel[ >]", canais))
-    return _marcar_canais_especiais(codigo, {
+    por_canal = {n: _canal(pasta, n, canais, streams, tracks) for n in range(1, n_canais + 1)}
+    sem_stream = _canais_sem_stream(streams, por_canal)
+    return {**_marcar_canais_especiais(codigo, {
         "geral": _geral(pasta),
-        "canais": {n: _canal(pasta, n, canais, streams, tracks) for n in range(1, n_canais + 1)}})
+        "canais": {n: _sem_itens_de_video(c) if n in sem_stream else c for n, c in por_canal.items()}}),
+        "sem_stream": sem_stream}
+
+
+# Entrada que o DVR lista mas nao oferece: um JFL V4.30.202 mostra 8 entradas e so tem
+# stream nas 4 primeiras; overlays/motionDetection das outras dao 403 -> tudo None = diferenca falsa.
+# Nome, video loss e agenda de gravacao desses canais continuam cobrados.
+_ITENS_DE_VIDEO = ("osd.", "movimento", "principal.", "extra.")
+
+
+def _canais_sem_stream(streams: str, canais) -> list[int]:
+    """Canais fora da lista de streams do DVR. Lista vazia (leitura falhou) nao isenta nenhum canal."""
+    com_stream = {int(i) // 100 for i in re.findall(r"<StreamingChannel[^>]*>\s*<id>(\d+)</id>", streams)}
+    return [n for n in canais if n not in com_stream] if com_stream else []
+
+
+def _sem_itens_de_video(canal: dict) -> dict:
+    return {k: rpc2.NA if k.startswith(_ITENS_DE_VIDEO) else v for k, v in canal.items()}
 
 
 def _marcar_canais_especiais(codigo, dados):
@@ -402,7 +455,7 @@ def _marcar_canais_especiais(codigo, dados):
 
 # ----------------------------------------------------------------------------- comparacao
 REGRAS_FIXAS = {"nome", "principal.bitrate", "principal.fps", "principal.codec", "principal.tipo_taxa", "videoloss",
-                "movimento.sensib", "principal.codec_ia"}   # codec_ia: so Intelbras (o gabarito nao tem)   # + todo "excecao.*" (geral)
+                "movimento.sensib", "principal.codec_ia", "osd.marca_dagua"}   # os 2 ultimos: so Intelbras (o gabarito nao tem)   # + todo "excecao.*" (geral)
 # Itens livres (qualquer valor passa). SDK_OVER_TLS (8443): porta nova do V4.84, pode ficar ligada
 # (16/12/2026).
 # padrao_video (PAL/NTSC): o DVR segue a camera; so se altera se der erro na saida para a TV
@@ -458,6 +511,9 @@ def _nome_e_firmware(pasta):
     return _v(info, "deviceName"), f"{_v(info, 'firmwareVersion')} {_v(info, 'firmwareReleasedDate')}"
 
 
+ORIGEM_LOG = "agente"
+OBS_LOG = "Checador de configuracao: lido do DVR"
+
 # ----------------------------------------------------------------------------- cadastro x DVR
 # O relatorio de equipamentos (dvrs.modelo + dvr_diagnostico_struct firmware/build_fw/serial) pode estar
 # velho: o diagnostico roda 1x por dia e so le o firmware na 1a vez, e o DVR pode ter sido trocado (outro
@@ -484,8 +540,10 @@ def equipamento_ao_vivo(pasta):
 
 def conferir_cadastro(codigo, pasta, banco=None):
     """Compara modelo/firmware/build/serial do DVR com o cadastro e atualiza o que divergir.
+    Cada campo gravado aparece em /logs-aprendizado com origem "agente".
     Devolve a lista de (campo, cadastro, dvr) que mudou. Campo que o DVR nao informou nao e mexido."""
     import sqlite3
+    from app.utils import registrar_log_aprendizado
     vivo = equipamento_ao_vivo(pasta)
     con = sqlite3.connect(banco or os.path.join(_RAIZ, "instance", "dvrs.db"), timeout=15)
     try:
@@ -514,6 +572,9 @@ def conferir_cadastro(codigo, pasta, banco=None):
         if diag:
             con.execute(f"UPDATE dvr_diagnostico_struct SET {', '.join(c + ' = ?' for c, _, _ in diag)} "
                         f"WHERE dvr_id = ?", [n for _, _, n in diag] + [dvr_id])
+        for campo, antes, novo in mudou:   # so o que foi gravado; "diagnostico" e aviso
+            if campo != "diagnostico":
+                registrar_log_aprendizado(con, dvr_id, codigo, campo, antes, novo, ORIGEM_LOG, OBS_LOG)
         con.commit()
         return mudou
     finally:
@@ -560,17 +621,20 @@ def main(argv):
             continue
         alvo = extrair(codigo)
         difs = comparar(ref, alvo)
-        exc = excluido(codigo, _nome_e_firmware(_pasta_dvr(codigo))[0])
+        exc = motivo_exclusao(codigo, _nome_e_firmware(_pasta_dvr(codigo))[0])
         aviso = "  [EXCLUIDO: so informar, nao alterar sem permissao]" if exc else ""
         print(f"\n=== {codigo} ({len(alvo['canais'])} canais) x gabarito {codigos[0]}: {len(difs)} diferenca(s){aviso}")
         _resumo(difs)
         for n, motivo in sorted(alvo.get("especiais", {}).items()):
             print(f"  EXC  canal {n}: {motivo}")
+        if alvo.get("sem_stream"):
+            print(f"  INF  canais {','.join(map(str, alvo['sem_stream']))}: o DVR nao tem stream neles "
+                  "(video, OSD e movimento nao cobrados)")
     print("\n--- nome do equipamento (regra propria, nao vem do gabarito)")
     for codigo in (c for c in codigos if c not in falhou):
         atual, firmware = _nome_e_firmware(_pasta_dvr(codigo))
         esperado = nome_padrao(codigo, _cliente(codigo))
-        motivo = excluido(codigo, atual)
+        motivo = motivo_exclusao(codigo, atual)
         if motivo:   # lista de exclusao: so informa, nunca cobra nem sugere renomear
             print(f"  EXC  {codigo:<10} atual={atual!s:<22} (nao alterar sem permissao: {motivo})")
             continue

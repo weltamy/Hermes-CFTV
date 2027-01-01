@@ -515,6 +515,10 @@ def init_db():
         ON dvr_retencao_hist(dia)
     """)
 
+    # clientes: o banco de instalacao nova nao tinha a tabela (/novo e /clientes davam 500)
+    db.execute("CREATE TABLE IF NOT EXISTS clientes (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL UNIQUE)")
+    adicionar_coluna_se_necessario(db, "dvrs", "cliente_id INTEGER")
+
     # dvr_canal_pb: canais preto e branco (camera presa no IR) -- app/pb_auto.py
     from .pb_auto import garantir_tabela as _garantir_pb
     _garantir_pb(db)
@@ -550,6 +554,7 @@ def init_db():
         'access_days TEXT DEFAULT ""',
         'access_start TEXT DEFAULT ""',
         'access_end TEXT DEFAULT ""',
+        "topologia INTEGER NOT NULL DEFAULT 0",   # modulo Topologia do bot (admin sempre tem)
     ]:
         adicionar_coluna_se_necessario(db, "access_users", col)
 

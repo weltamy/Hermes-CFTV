@@ -41,6 +41,14 @@
             <option value="0">○ Inativo</option>
           </select>
         </div>
+        <div class="form-group">
+          <label class="form-label">Topologia no bot</label>
+          <select name="topologia" class="form-control">
+            <option value="0">Não</option>
+            <option value="1">Sim</option>
+          </select>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px;">Admin sempre tem acesso.</div>
+        </div>
       </div>
 
       <hr class="divider">
@@ -105,6 +113,7 @@
           <th>Nome</th>
           <th>Telegram ID</th>
           <th>Tipo</th>
+          <th>Topologia</th>
           <th>Agendamento individual</th>
           <th>Status</th>
           <th>Cadastrado</th>
@@ -153,6 +162,21 @@
               {% else %}
                 <span class="badge badge-comum">Comum</span>
               {% endif %}
+            {% endif %}
+          </td>
+
+          <td>
+            {% if u.tipo == 'admin' %}
+              <span class="text-muted" style="font-size:12px;" title="Admin sempre tem acesso à Topologia no bot">Sempre</span>
+            {% elif current_user.is_admin %}
+            <select name="topologia" form="form-u-{{ u.id }}" class="form-control"
+                    style="width:76px;" aria-label="Topologia no bot para {{ u.nome }}"
+                    onchange="markDirty({{ u.id }})">
+              <option value="0" {% if not u.topologia %}selected{% endif %}>Não</option>
+              <option value="1" {% if u.topologia %}selected{% endif %}>Sim</option>
+            </select>
+            {% else %}
+              {{ 'Sim' if u.topologia else 'Não' }}
             {% endif %}
           </td>
 

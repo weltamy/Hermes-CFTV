@@ -21,6 +21,8 @@ from flask import Blueprint, render_template, jsonify, abort, send_file, url_for
 from flask_login import login_required, current_user
 from flask_wtf.csrf import generate_csrf
 
+import hermes_config as _hc
+
 from ..database import get_db
 from ..utils import resolver_caminho_imagem, EXTENSOES_IMAGEM_PERMITIDAS, obter_config, _audit
 from .switches import ips_do_campo, status_switches
@@ -29,7 +31,7 @@ bp = Blueprint("topologia", __name__, url_prefix="/topologia")
 logger = logging.getLogger("hermes")
 
 CROQUIS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "croquis")
-CROQUI_PADRAO = "exemplo"
+CROQUI_PADRAO = str(_hc.cfg("topologia.croqui_padrao"))
 PRINTS_POR_CATEGORIA = 3
 
 _cache = {}   # slug -> (mtime, dados)
@@ -100,7 +102,7 @@ def ver(slug=CROQUI_PADRAO):
     cfg = obter_config()
     return render_template(
         "topologia.html",
-        croqui=dados, slug=slug,
+        croqui=dados, slug=slug, pontas=_hc.cfg("topologia.pontas"),
         stream_habilitado=str(cfg.get("stream_habilitado", "0")) == "1",
         pode_editar=current_user.is_admin,
         base_hash=_hash_arquivo(os.path.join(CROQUIS_DIR, slug + ".json")),
@@ -114,7 +116,26 @@ def estado(slug):
     dados = _carregar_croqui(slug)
     if dados is None:
         return jsonify({"ok": False, "error": "croqui_nao_encontrado"}), 404
+    resultado, switches = _coletar_estado(dados)
+    resp = {"ok": True, "dvrs": resultado, "switches": switches}
+    if current_user.is_admin:   # token novo a cada poll: a edicao pode passar de 1 h
+        resp["csrf"] = generate_csrf()
+    return jsonify(resp)
 
+
+def dados_para_bot(slug=CROQUI_PADRAO):
+    """Croqui + estado ao vivo para o bot do Telegram (/api/bot/topologia).
+    None se o croqui nao existir."""
+    dados = _carregar_croqui(slug)
+    if dados is None:
+        return None
+    resultado, switches = _coletar_estado(dados)
+    return {"titulo": dados.get("titulo", ""), "itens": dados.get("dvrs", []),
+            "cameras": dados.get("cameras", []), "dvrs": resultado, "switches": switches}
+
+
+def _coletar_estado(dados):
+    """(estado por code do mapa, status dos switches) do croqui."""
     db = get_db()
     itens = dados.get("dvrs", [])
     codigos = [d.get("codigo") for d in itens if d.get("codigo")]
@@ -192,11 +213,9 @@ def estado(slug):
             cats = por_cod.get(cod, {})
             resultado[code]["prints"] = cats.get("print_antigo", []) + cats.get("imagem_noturna", [])
 
-    ips_sw = [ip for d in itens for ip in ips_do_campo(d.get("switch"))]
-    resp = {"ok": True, "dvrs": resultado, "switches": status_switches(ips_sw)}
-    if current_user.is_admin:   # token novo a cada poll: a edicao pode passar de 1 h
-        resp["csrf"] = generate_csrf()
-    return jsonify(resp)
+    ips_sw = [ip for x in [*itens, *dados.get("cameras", [])]
+              for ip in ips_do_campo(x.get("switch"))]
+    return resultado, status_switches(ips_sw)
 
 
 def _cameras_sem_sinal(db, ids_dvr, resultado):
@@ -239,7 +258,7 @@ HISTORICO_DIR = os.path.join(CROQUIS_DIR, "_historico")
 TIPOS_CAMERA = ("Analógica", "IP", "LPR", "Speed dome")
 STATUS_CAMERA = ("confirmada", "a confirmar")
 CAMPOS_DVR_EDITAVEIS = ("rack", "qtd", "ip", "switch", "codigo")
-CAMPOS_CAMERA_INFO = ("marca", "modelo", "serie")   # informativo (ex.: LPR); ao vivo segue pelo DVR/NVR
+CAMPOS_CAMERA_INFO = ("marca", "modelo", "serie", "switch")   # informativo (ex.: LPR); ao vivo segue pelo DVR/NVR
 MAX_CAMERAS = 2000
 
 

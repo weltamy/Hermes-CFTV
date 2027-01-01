@@ -328,12 +328,24 @@ def _osd_data(formato: str) -> tuple:
     return ordem_data(data), ("24hour" if "HH" in hora else "12hour" if hora else None)
 
 
+def regra_marca_dagua(widget: dict) -> str:
+    """Logo "Intelbras" no canto superior esquerdo: cobre a data (iMHDX3008) -> desligado."""
+    ligada = (widget.get("PictureTitle") or {}).get("EncodeBlend")
+    return "ligada, cobre a data (padrao desligada)" if ligada else PADRAO
+
+
+def texto_na_esquerda(rect: list) -> bool:
+    """Caixa larga que comeca na borda esquerda mostra o texto na ESQUERDA, mesmo com o centro a direita
+    (visto num iMHDX3008: nome em [186, .., 8192] apareceu a esquerda; data em [3910, .., 8192], a direita)."""
+    return rect[0] < 2048 or (rect[0] + rect[2]) / 2 < 4096
+
+
 def _posicao(titulo: dict) -> str | None:
     """VideoWidget Rect [x1, y1, x2, y2] em 0..8191, origem em cima -> canto da tela."""
     rect = (titulo or {}).get("Rect") or []
     if len(rect) != 4:
         return None
-    return quadrante((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2, 8192, 8192, y_de_baixo=False)
+    return quadrante(0 if texto_na_esquerda(rect) else 8191, (rect[1] + rect[3]) / 2, 8192, 8192, y_de_baixo=False)
 
 
 def _canal(i: int, enc: dict, tabelas: dict, data_hora: tuple) -> dict:
@@ -353,6 +365,7 @@ def _canal(i: int, enc: dict, tabelas: dict, data_hora: tuple) -> dict:
         "osd.nome_ligado": _txt((widget.get("ChannelTitle") or {}).get("EncodeBlend")),
         "osd.data_posicao": _posicao(widget.get("TimeTitle")),
         "osd.nome_posicao": _posicao(widget.get("ChannelTitle")),
+        "osd.marca_dagua": regra_marca_dagua(widget),
         "movimento": _txt(mv.get("Enable")),
         "movimento.sensib": regra_sensib(_txt(janela.get("Sensitive"))),
         "principal.audio": _txt(principal.get("AudioEnable")),

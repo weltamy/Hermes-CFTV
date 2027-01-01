@@ -8,6 +8,9 @@ from .busca import (abreviar_codigo)  # noqa: F401
 # MENUS E TECLADOS
 # =============================================================================
 
+TEXTO_PEDIR_VERIFICAR_NOTURNA = "🌙 Digite o código do DVR para ver a imagem noturna da última madrugada (23h às 5h):"
+
+
 def montar_botoes_opcoes(encontrados):
     teclado = []
     for chave_json, dvr in encontrados:
@@ -30,20 +33,23 @@ def obter_message_obj(update_or_query):
     return None
 
 
-def montar_menu_principal(eh_admin: bool = False, eh_operador: bool = False):
+def montar_menu_principal(eh_admin: bool = False, eh_operador: bool = False, topologia: bool = False):
     linhas = [
         [InlineKeyboardButton("Print ao vivo", callback_data="menu:live")],
+        [InlineKeyboardButton("Verificar imagem noturna", callback_data="menu:check_night")],
         [InlineKeyboardButton("Histórico de imagens", callback_data="menu:history")],
-        [InlineKeyboardButton("Imagens noturnas", callback_data="menu:night")],
     ]
+    if topologia:
+        linhas.append([InlineKeyboardButton("🗺 Topologia", callback_data="menu:topologia")])
     if eh_admin or eh_operador:
         linhas.append([InlineKeyboardButton("Adicionar histórico", callback_data="menu:add_history")])
-        linhas.append([InlineKeyboardButton("Adicionar imagem noturna", callback_data="menu:add_night")])
     return InlineKeyboardMarkup(linhas)
 
 
-def montar_botoes_pos_consulta(chave_json: str):
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton("Histórico de imagens", callback_data=f"hist:{chave_json}")],
-        [InlineKeyboardButton("Imagens noturnas", callback_data=f"night:{chave_json}")],
-    ])
+def montar_botoes_pos_consulta(chave_json: str, noturna: bool = True):
+    """Botoes do print ao vivo. noturna=False com o DVR offline (sem acesso a gravacao).
+    `night:` ja existia nos prints antigos (era o historico noturno, retirado em 23/12/2026)."""
+    linhas = [[InlineKeyboardButton("Histórico de imagens", callback_data=f"hist:{chave_json}")]]
+    if noturna:
+        linhas.append([InlineKeyboardButton("Verificar imagem noturna", callback_data=f"night:{chave_json}")])
+    return InlineKeyboardMarkup(linhas)
