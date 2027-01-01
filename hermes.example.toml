@@ -71,6 +71,9 @@ fuso_isapi = ""
 # 22 = UTC-03:00) e o nome gravado (ex.: "Brasilia"). Vazio = calculado de instalacao.fuso.
 fuso_rpc2 = ""
 fuso_rpc2_nome = ""
+# Cidade do fuso no menu Hikvision V4.8x (windowsZone), ex.: "SA Western Standard Time".
+# Vazio = a acao "fuso" do corrigir_dvr.py nao grava nada.
+fuso_windows = ""
 # Marca assumida quando o cadastro nao diz uma conhecida (chave de [marcas.*]).
 marca_padrao = "hikvision"
 
@@ -137,6 +140,12 @@ mobile = true            # versao smartphone (/m)
 consumo = true           # CPU/memoria dos servicos (/logs/consumo, coletado pelo worker)
 croqui_externo = false   # painel/bot de croqui separado, em outra pasta e porta
 
+[topologia]
+# Croqui que abre primeiro: arquivo de app/topologia/croquis, sem o .json.
+croqui_padrao = "exemplo"
+# Mapa no bot: nome das duas pontas do trecho.
+pontas = ["Cidade A", "Cidade B"]
+
 [croqui_externo]
 pasta = "../../Bot_croqui"   # relativa a raiz do Hermes
 porta = 5100
@@ -154,3 +163,19 @@ secao_offline = "DVRS OFFLINE"
 # (codigo com letra: "48 - A" -> "48 A"). Prefixo por cliente; fora da lista = o nome do cliente.
 prefixo_por_cliente = {}
 # Ex.: prefixo_por_cliente = { "CLIENTE A" = "CA", "CLIENTE B" = "CB" }
+
+[agente]
+# ferramentas/agente_lote.py: checa, corrige e reinicia DVRs Hikvision/JFL sozinho.
+# ESCREVE NOS EQUIPAMENTOS. Antes de ligar: crie o agente_exclusoes.json e rode
+#   python ferramentas/agente_lote.py --simular
+ativo = false
+gabarito = ""            # codigo do DVR modelo, com que os outros sao comparados
+inicio = "07:30"         # hora do servidor: nao comeca DVR antes disto...
+fim_dvr = "16:25"        # ...nem depois disto
+fim_reinicio = "16:35"   # nem reinicia depois disto
+avisar_telegram = true   # avisa os admins do bot quando o freio para o agente
+# Valores que o corrigir_dvr.py grava (use os mesmos do gabarito).
+idioma = "Portuguese"
+regiao = "BR"
+osd_data = "DD-MM-YYYY"
+osd_fonte = "64*64"

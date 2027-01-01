@@ -45,11 +45,11 @@ anterior = os.environ.get("HERMES_CONFIG")
 # 1. Padrao: tudo ligado; consumo so no worker
 usar("")
 ok(R.iniciar("painel") == ["monitor", "diagnostico", "serial", "retencao", "pb"],
-   "painel sobe as 5 rotinas, sem consumo")
+   "painel sobe as 5 rotinas, sem consumo nem armazenamento")
 ok("iniciar_watchdog" in chamadas, "monitor tambem sobe o watchdog")
 chamadas.clear()
-ok(R.iniciar("worker") == ["monitor", "diagnostico", "serial", "retencao", "pb", "consumo"],
-   "worker sobe as 6 rotinas")
+ok(R.iniciar("worker") == ["monitor", "diagnostico", "serial", "retencao", "pb", "consumo", "armazenamento"],
+   "worker sobe as 7 rotinas")
 
 # 2. Desligar rotina e modulo
 chamadas.clear()

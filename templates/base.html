@@ -9,6 +9,9 @@
   <link rel="icon" type="image/png" href="{{ static_v('img/favicon-64.png') }}">
   <script>(function(){var t=localStorage.getItem('cftv_theme')||'light';document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="stylesheet" href="{{ static_v('css/hermes.css') }}">
+  <link rel="stylesheet" href="{{ static_v('css/carregando.css') }}">
+  <script src="{{ static_v('js/carregando.js') }}" defer></script>
+  <script src="{{ static_v('js/confirmar.js') }}"></script>
 </head>
 <body>
 
@@ -277,11 +280,7 @@ function _applyThemeBtn(t){
 }
 (function(){_applyThemeBtn(document.documentElement.getAttribute('data-theme')||'light');})();
 
-document.querySelectorAll('[data-confirm]').forEach(form => {
-  form.addEventListener('submit', e => {
-    if (!confirm(form.dataset.confirm)) e.preventDefault();
-  });
-});
+hcConfirmarForms();  // <form data-confirm="..."> -> modal no tema (static/js/confirmar.js)
 
 function toggleDvrSub(e) {
   e.preventDefault(); e.stopPropagation();

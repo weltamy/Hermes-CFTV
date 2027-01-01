@@ -31,9 +31,13 @@ Hoje suporta **Hikvision/JFL (ISAPI)**, **Intelbras/Dahua (RPC2)** e **INPEX/Uni
 - **Conferência de configuração** (`ferramentas/checar_config.py`, só leitura): compara
   DVRs Hikvision/JFL (ISAPI) e Intelbras (RPC2) com um DVR gabarito. Equipamentos que não
   devem ser alterados ficam em `agente_exclusoes.json` (modelo: `agente_exclusoes.example.json`).
+- **Agente de configuração** (`ferramentas/agente_lote.py`): checa cada DVR Hikvision/JFL contra
+  o gabarito, corrige o que tem regra segura, reinicia quando preciso e confere de novo.
+  Vem desligado: ver [Agente de configuração](#agente-de-configuração).
 - **Vídeo ao vivo** no navegador (RTSP → HLS via ffmpeg), versão mobile e croquis de topologia.
 - **Configuração remota:** usuários, NTP e importação de configuração por modelo.
-- **Bot Telegram** para a equipe de campo: mosaico de câmeras, histórico e consultas.
+- **Bot Telegram** para a equipe de campo: mosaico de câmeras, histórico, consultas,
+  imagem noturna e mapa da topologia (liberado por usuário no painel).
 
 ## Requisitos
 
@@ -121,6 +125,23 @@ Antes, crie `.env`, `credentials.json` e `hermes.toml` a partir dos modelos. Os 
 a rede do servidor (`network_mode: host`) para alcançar os DVRs da rede local. Os dados ficam
 nas pastas `instance/`, `logs/` e `storage/` do servidor; `HERMES_UID`/`HERMES_GID` no `.env`
 definem o dono delas.
+
+### Agente de configuração
+
+O agente **escreve nos DVRs** (configura e reinicia), por isso vem desligado. Para usar:
+
+1. No `hermes.toml`, preencha `[agente]`: `gabarito` (código do DVR modelo) e os valores gravados
+   (idioma, data e fonte do OSD). O fuso do menu vem de `dvr.fuso_windows` e o NTP de `[dvr]`.
+2. Copie `agente_exclusoes.example.json` para `agente_exclusoes.json` e liste os DVRs que ele não
+   pode alterar. Sem esse arquivo o agente não roda.
+3. Guarde a configuração do gabarito com `python ferramentas/checar_config.py <gabarito> <outro DVR>`.
+4. Rode `python ferramentas/agente_lote.py --simular` e confira o plano. Só então use `ativo = true`.
+
+Para agendar: `agendar_agente_config.ps1` (Windows, 11h e 15h) ou cron/timer no Linux chamando
+`python ferramentas/agente_agendado.py`. Ele só trabalha no horário de `[agente]`, reinicia cada
+aparelho uma vez e para sozinho depois de falhas repetidas, avisando os administradores do bot no
+Telegram. Depois de conferir a causa: `agente_lote.py --liberar-freio`. Pausa a qualquer momento:
+criar o arquivo `instance/agente_lote/PARAR`.
 
 ## Testes
 

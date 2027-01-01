@@ -12,7 +12,7 @@ from ..utils import (texto_limpo, to_int_seguro, salvar_imagem_indexada,
                       _validar_arquivo_imagem,
                       resolver_caminho_imagem,
                       CATEGORIAS_IMAGEM, EXTENSOES_IMAGEM_PERMITIDAS,
-                      IMAGE_BANK_DIR, ITENS_POR_PAGINA, MAX_IMAGENS_POR_CODIGO_CATEGORIA)
+                      pasta_da_categoria, ITENS_POR_PAGINA, MAX_IMAGENS_POR_CODIGO_CATEGORIA)
 
 logger = logging.getLogger("hermes")
 
@@ -221,14 +221,15 @@ def upload_imagem():
             dvrs = db.execute("SELECT codigo, ip FROM dvrs WHERE ativo = 1 ORDER BY codigo").fetchall()
             return render_template("upload_imagem.html", dvrs=dvrs)
 
-        pasta       = os.path.join(IMAGE_BANK_DIR, categoria, codigo)
+        base        = pasta_da_categoria(categoria)
+        pasta       = os.path.join(base, codigo)
         os.makedirs(pasta, exist_ok=True)
         nome_arquivo = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{nome_seguro}"
         caminho_abs  = os.path.join(pasta, nome_arquivo)
-        # Armazena caminho RELATIVO ao IMAGE_BANK_DIR — portável entre máquinas/usuários
+        # Armazena caminho RELATIVO (<categoria>/<codigo>/<arquivo>) — portável entre máquinas/usuários
         caminho_rel  = os.path.join(categoria, codigo, nome_arquivo)
 
-        if not os.path.abspath(caminho_abs).startswith(os.path.abspath(IMAGE_BANK_DIR)):
+        if not os.path.abspath(caminho_abs).startswith(os.path.abspath(base) + os.sep):
             flash("Caminho de arquivo invalido.")
             return redirect(url_for("midia.imagens"))
 

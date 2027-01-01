@@ -272,6 +272,7 @@
   </div>
 </div>
 
+<script type="application/json" id="pontas">{{ pontas|tojson }}</script>
 <script type="application/json" id="croqui">{{ croqui|tojson }}</script>
 <script src="{{ static_v('js/hls-1.7.4.min.js') }}"></script>
 {% raw %}
@@ -280,6 +281,7 @@
 "use strict";
 const ROOT=document.getElementById('topo');
 const SLUG=ROOT.dataset.slug, STREAM_ON=ROOT.dataset.stream==='1';
+const [PA,PB]=JSON.parse(document.getElementById('pontas').textContent);
 let S=JSON.parse(document.getElementById('croqui').textContent);
 const PODE_EDITAR=ROOT.dataset.editar==='1';
 const ED={base:ROOT.dataset.base||'',csrf:ROOT.dataset.csrf||'',orig:JSON.stringify(S),hist:[],dirty:false,salvando:false};
@@ -304,8 +306,8 @@ const letterOf=code=>{const m=/^\d{4}-([A-Z])$/.exec(code);return m?m[1]:null};
 const dvrOf=code=>S.dvrs.find(d=>d.code===code);
 const camOf=id=>S.cameras.find(c=>c.id===id);
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().trim();
-const pistaName=p=>p==='P1'?'Sentido Cidade B → Cidade A':'Sentido Cidade A → Cidade B';
-const pistaCurta=p=>p==='P1'?'sent. Cidade B → Cidade A':'sent. Cidade A → Cidade B';
+const pistaName=p=>'Sentido '+(p==='P1'?PB+' → '+PA:PA+' → '+PB);
+const pistaCurta=p=>'sent. '+(p==='P1'?PB+' → '+PA:PA+' → '+PB);
 const dvrLabel=d=>d.code==='NVR-LPR'?'NVR LPR':/-X$/.test(d.code)?'DVR '+d.code+' (guarita)':'DVR '+d.code;
 const tagOf=code=>code==='NVR-LPR'?'LPR':code;
 
@@ -329,6 +331,7 @@ const stTxt=code=>{const e=E[code];if(!e)return 'carregando';if(!e.encontrado)re
 function camSt(c){
   const e=E[c.dvr];
   if(monSt(c.dvr)==='off')return 'off';
+  if(e&&e.canais&&c.ch>e.canais)return 'off';   /* canal fora do cadastro (ex.: LPR CH 4 ainda nao instalada) */
   if(e&&Array.isArray(e.sem_sinal)&&e.sem_sinal.includes(c.ch))return 'semsinal';
   return '';
 }
@@ -339,6 +342,7 @@ function camProb(c){
 function fmtData(s){if(!s)return '';const m=/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/.exec(s);return m?`${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}`:s;}
 /* ---------- switches (status do /estado: ping do servidor a cada ~1 min) ---------- */
 const swIps=d=>(d.switch||'').split(/[\/,;\s]+/).filter(s=>/^\d{1,3}(\.\d{1,3}){3}$/.test(s));
+const swDaCam=c=>c.switch?c:(dvrOf(c.dvr)||{});   /* camera ligada em outro switch (campo proprio) ou no do DVR */
 const swSt=ip=>{const r=SW[ip];return !r?'nd':r.online?'ok':'off';};
 const swCurto=ip=>'.'+ip.split('.').slice(-2).join('.');
 const swTxt=ip=>{const r=SW[ip];return !r?'verificando…':r.online?'online'+(r.ms?' · '+r.ms:''):'sem resposta';};
@@ -385,7 +389,7 @@ function tokMatch(c,t){
   if(/^\d{4}$/.test(t)) return c.dvr.includes(t);
   if((m=/^(?:CH|CANAL|C)(\d+)$/.exec(t))) return c.ch===+m[1];
   if((m=/^(?:P|POSTE)?(\d{1,3})$/.exec(t))) return String(c.poste)===String(+m[1]);
-  if(t.includes('.')) return (c.ip||'').includes(t)||(d.ip||'').includes(t)||(d.switch||'').includes(t);
+  if(t.includes('.')) return (c.ip||'').includes(t)||(d.ip||'').includes(t)||(swDaCam(c).switch||'').includes(t);
   return norm([c.dvr,d.rack,c.obs,c.tipo,c.poste,pistaName(c.pista),stTxt(c.dvr),c.marca,c.modelo,c.serie].join(' ')).includes(t);
 }
 function camMatch(c){
@@ -420,8 +424,8 @@ function baseLayer(){
     s+=arrow(x,(Y.road1[0]*3+Y.road1[1])/4+1,-1)+arrow(x,(Y.road1[0]+Y.road1[1]*3)/4,-1);
     s+=arrow(x,(Y.road2[0]*3+Y.road2[1])/4,1)+arrow(x,(Y.road2[0]+Y.road2[1]*3)/4-1,1);
   }
-  s+=`<text class="end-lbl" x="-40" y="${Y.median[0]+4}" text-anchor="middle">Cidade A</text>`;
-  s+=`<text class="end-lbl" x="1700" y="${Y.median[0]+4}" text-anchor="middle">Cidade B</text>`;
+  s+=`<text class="end-lbl" x="-40" y="${Y.median[0]+4}" text-anchor="middle">${esc(PA)}</text>`;
+  s+=`<text class="end-lbl" x="1700" y="${Y.median[0]+4}" text-anchor="middle">${esc(PB)}</text>`;
   s+=`<path class="house" d="M-56,195 h32 v-22 l-16,-12 l-16,12 z"/><text class="end-sub" x="-40" y="226" text-anchor="middle">Guarita</text>`;
   s+=`<path class="house" d="M1684,410 h32 v-22 l-16,-12 l-16,12 z"/><text class="end-sub" x="1700" y="424" text-anchor="middle">Guarita</text>`;
   for(const p of ['P1','P2']){
@@ -552,7 +556,7 @@ function renderPanel(){
     s=`<h2>${esc(S.titulo)}</h2><p class="sub">${S.cameras.length} câmeras em ${tot} equipamentos. Clique em um DVR ou câmera para ver ao vivo e os prints salvos.</p>
        <div class="bar"><i style="width:${r.ok/tot*100}%;background:var(--ok)"></i><i style="width:${r.alerta/tot*100}%;background:var(--alerta)"></i><i style="width:${r.off/tot*100}%;background:var(--off)"></i></div>
        <div style="height:10px"></div>${filtersHTML()}`;
-    const groups=[['DVRs 1025 (lado Cidade A)',d=>d.code.startsWith('1025')&&!/-X$/.test(d.code)],['DVRs 1024 (lado Cidade B)',d=>d.code.startsWith('1024')&&!/-X$/.test(d.code)],['Guaritas (X) e LPR',d=>/-X$|^NVR/.test(d.code)]];
+    const groups=[['DVRs 1025 (lado '+PA+')',d=>d.code.startsWith('1025')&&!/-X$/.test(d.code)],['DVRs 1024 (lado '+PB+')',d=>d.code.startsWith('1024')&&!/-X$/.test(d.code)],['Guaritas (X) e LPR',d=>/-X$|^NVR/.test(d.code)]];
     for(const [t,fn] of groups){
       const ds=S.dvrs.filter(fn).sort((a,b)=>a.code.localeCompare(b.code));
       s+=`<h3>${t}</h3><ul class="list">`+ds.map(d=>{
@@ -620,7 +624,7 @@ function camPanel(c){
   s+=statusKV(c.dvr);
   s+=`<dl class="kv">
       <dt>Rack</dt><dd>${esc(d.rack)}</dd><dt>IP do ${d.tipo||'DVR'}</dt><dd>${esc(d.ip)}</dd>
-      ${swKV(d)}
+      ${swKV(swDaCam(c))}
       <dt>Tipo</dt><dd>${esc(c.tipo)}</dd>${c.ip?`<dt>IP da câmera</dt><dd>${esc(c.ip)}</dd>`:''}
       ${camEquip(c)?`<dt>Câmera</dt><dd>${esc(camEquip(c))}</dd>`:''}${c.serie?`<dt>Nº de série</dt><dd>${esc(c.serie)}</dd>`:''}
       <dt>Direção</dt><dd>${Math.round(c.ang)}°, abertura ${c.fov}°</dd>
@@ -659,12 +663,13 @@ function camPanelEd(c){
     <label>DVR / NVR<select data-k="dvr">${S.dvrs.map(o=>opt(o.code,tagOf(o.code),c.dvr)).join('')}</select></label>
     <label>Canal<input data-k="ch" type="number" min="1" max="64" value="${c.ch}"></label>
     <label>Poste<input data-k="poste" value="${esc(c.poste)}"></label>
-    <label>Pista<select data-k="pista">${opt('P1','Cidade B → Cidade A',c.pista)}${opt('P2','Cidade A → Cidade B',c.pista)}</select></label>
+    <label>Pista<select data-k="pista">${opt('P1',PB+' → '+PA,c.pista)}${opt('P2',PA+' → '+PB,c.pista)}</select></label>
     <label>Tipo<select data-k="tipo">${TIPOS.map(t=>opt(t,t,c.tipo)).join('')}</select></label>
     <label>IP da câmera<input data-k="ip" value="${esc(c.ip)}" placeholder="opcional"></label>
     <label>Marca<input data-k="marca" value="${esc(c.marca||'')}" placeholder="opcional"></label>
     <label>Modelo<input data-k="modelo" value="${esc(c.modelo||'')}" placeholder="opcional"></label>
     <label class="w">Nº de série<input data-k="serie" value="${esc(c.serie||'')}" placeholder="opcional"></label>
+    <label class="w">Switch da câmera<input data-k="switch" value="${esc(c.switch||'')}" placeholder="só se for diferente do switch do ${esc(d.tipo||'DVR')}"></label>
     <label class="w">Direção: <span data-out="ang">${Math.round(c.ang)}°</span><input data-k="ang" type="range" min="0" max="359" value="${Math.round(c.ang)}"></label>
     <label>Abertura: <span data-out="fov">${c.fov}°</span><input data-k="fov" type="range" min="10" max="180" value="${c.fov}"></label>
     <label>Alcance: <span data-out="alc">${c.alc}</span><input data-k="alc" type="range" min="5" max="120" value="${c.alc}"></label>
@@ -711,8 +716,9 @@ async function salvar(){
 }
 if(PODE_EDITAR){
   $('#btnEditar').onclick=()=>setEdit(true);
-  $('#btnSairEd').onclick=()=>{if(ED.dirty&&!confirm('Descartar as alterações não salvas?'))return;if(ED.dirty)descartar();setEdit(false);};
-  $('#btnDescartar').onclick=()=>{if(confirm('Descartar todas as alterações não salvas?'))descartar();};
+  const confirmaDescartar=m=>hcConfirmar({titulo:'Descartar alterações',icone:'↺',textoOk:'Descartar',perigo:true,mensagem:m});
+  $('#btnSairEd').onclick=async()=>{if(ED.dirty&&!await confirmaDescartar('Descartar as alterações não salvas?'))return;if(ED.dirty)descartar();setEdit(false);};
+  $('#btnDescartar').onclick=async()=>{if(await confirmaDescartar('Descartar todas as alterações não salvas?'))descartar();};
   $('#btnDesfazer').onclick=undo;
   $('#btnSalvar').onclick=salvar;
   window.addEventListener('beforeunload',ev=>{if(ED.dirty){ev.preventDefault();ev.returnValue='';}});
@@ -843,7 +849,8 @@ $('#panel').addEventListener('click',ev=>{
   else if(a==='clear'){st.q='';st.pref='all';st.letter=null;$('#q').value='';}
   else if(a==='todvr'&&c){st.selDvr=c.dvr;st.sel=null;}
   else if(a==='verprint'&&c){abrirPrint(c.dvr,0,c.ch);return;}
-  else if(st.edit&&a==='del'&&c){if(!confirm(`Excluir ${tagOf(c.dvr)} CH ${c.ch} do croqui?`))return;snapshot();S.cameras=S.cameras.filter(o=>o!==c);st.selDvr=c.dvr;st.sel=null;changed(true);return;}
+  else if(st.edit&&a==='del'&&c){hcConfirmar({titulo:'Excluir câmera do croqui',sub:`${tagOf(c.dvr)} CH ${c.ch}`,icone:'🗑',textoOk:'Excluir',perigo:true,
+      mensagem:`Excluir ${tagOf(c.dvr)} CH ${c.ch} do croqui?`}).then(ok=>{if(!ok||!S.cameras.includes(c))return;snapshot();S.cameras=S.cameras.filter(o=>o!==c);st.selDvr=c.dvr;st.sel=null;changed(true);});return;}
   else if(st.edit&&a==='dup'&&c){snapshot();const n={...c,id:newId(),ch:nextCh(c.dvr),x:c.x+16,status:'a confirmar'};S.cameras.push(n);st.sel=n.id;changed(true);return;}
   else if(st.edit&&a==='add'&&st.selDvr){const d=dvrOf(st.selDvr);snapshot();const p1=d.pista==='P1';
     const n={dvr:d.code,ch:nextCh(d.code),poste:'',pista:d.pista,x:d.x,y:p1?Y.p1Cam:Y.p2Cam,ang:p1?90:270,fov:60,alc:36,tipo:'Analógica',ip:'',status:'a confirmar',obs:'',id:newId()};

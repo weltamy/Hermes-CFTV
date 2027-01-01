@@ -24,7 +24,7 @@ from ..utils import (texto_limpo, to_int, parse_senhas, exportar_json,
                       resolver_caminho_imagem,
                       TIPOS_STREAM_VALIDOS, CATEGORIAS_IMAGEM, ORIGENS_IMAGEM,
                       EXTENSOES_IMAGEM_PERMITIDAS,
-                      IMAGE_BANK_DIR, MAX_IMAGENS_POR_CODIGO_CATEGORIA)
+                      pasta_da_categoria, MAX_IMAGENS_POR_CODIGO_CATEGORIA)
 from ..telegram import notificar_admins_nova_solicitacao
 from ..crypto import enc, dec
 import threading as _threading
@@ -111,9 +111,8 @@ _bot_cfg_cache = {"chave": None, "corpo": None, "etag": None}
 _bot_cfg_lock  = threading.Lock()
 
 
-@bp.route("/bot/config")
-@csrf.exempt
-def api_bot_config():
+def _negar_se_nao_for_bot():
+    """None se a chamada vem do bot (loopback + token); senao a resposta de erro."""
     import ipaddress as _ipa
     try:
         loopback = _ipa.ip_address((request.remote_addr or "").split("%")[0]).is_loopback
@@ -126,6 +125,30 @@ def api_bot_config():
     auth  = request.headers.get("X-Panel-Token", "")
     if not (token and auth and hmac.compare_digest(auth.encode(), token.encode())):
         return jsonify({"ok": False, "error": "unauthorized"}), 401
+    return None
+
+
+@bp.route("/bot/topologia")
+@csrf.exempt
+def api_bot_topologia():
+    """Croqui + estado ao vivo da Topologia. Quem pode ver e decidido no bot
+    (access_control.topologia_user_ids, cadastro em Usuarios do bot)."""
+    negado = _negar_se_nao_for_bot()
+    if negado:
+        return negado
+    from ..topologia.routes import dados_para_bot
+    dados = dados_para_bot()
+    if dados is None:
+        return jsonify({"ok": False, "error": "croqui_nao_encontrado"}), 404
+    return jsonify({"ok": True, **dados})
+
+
+@bp.route("/bot/config")
+@csrf.exempt
+def api_bot_config():
+    negado = _negar_se_nao_for_bot()
+    if negado:
+        return negado
     import hashlib, json as _json
     from .. import dvr_repo
     chave, payload = dvr_repo.fonte_config()
@@ -995,15 +1018,16 @@ def api_save_captured_image():
     nome_arquivo, conteudo = _nome_seguro_imagem(nome_arquivo, codigo, categoria), \
                              base64.b64decode(imagem_b64, validate=False)
 
-    pasta        = os.path.join(IMAGE_BANK_DIR, categoria, codigo)
+    base         = pasta_da_categoria(categoria)
+    pasta        = os.path.join(base, codigo)
     nome_arquivo = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}_{nome_arquivo}"
     caminho_abs  = os.path.join(pasta, nome_arquivo)
-    base_real    = os.path.realpath(IMAGE_BANK_DIR)
+    base_real    = os.path.realpath(base)
     if os.path.commonpath([base_real, os.path.realpath(caminho_abs)]) != base_real:
         logger.warning("save-captured-image: caminho fora do acervo recusado: %r", caminho_abs)
         return jsonify({"ok": False, "error": "caminho_invalido"}), 400
     os.makedirs(pasta, exist_ok=True)
-    # Armazena caminho RELATIVO ao IMAGE_BANK_DIR — portável entre máquinas/usuários
+    # Armazena caminho RELATIVO (<categoria>/<codigo>/<arquivo>) — portável entre máquinas/usuários
     caminho_rel  = os.path.join(categoria, codigo, nome_arquivo)
 
     with open(caminho_abs, "wb") as f:

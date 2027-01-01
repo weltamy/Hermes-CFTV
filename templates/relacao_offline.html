@@ -519,7 +519,8 @@ function tickTimers() {
 
 // ── Fechar linha ──────────────────────────────────────────────────
 async function fecharLinha(id) {
-  if (!confirm("Fechar esta linha da relação?")) return;
+  if (!await hcConfirmar({titulo: "Fechar linha", sub: `Linha ${id}`, icone: "✔", textoOk: "Fechar linha",
+        mensagem: "Fechar esta linha da relação?"})) return;
   await api(`/api/relacao-offline/fechar/${id}`, {method:"POST"});
   const tr = document.getElementById("row-"+id);
   if (tr) { tr.style.opacity="0"; tr.style.transition="opacity .3s"; setTimeout(()=>tr.remove(),300); }
@@ -680,7 +681,9 @@ async function executarAcao(dvrId, acao, codigo) {
     ajustar_datahora: "Ajuste data/hora + NTP",
     reiniciar:        "Reiniciar DVR",
   };
-  if (acao === "reiniciar" && !confirm("O DVR ficará offline por ~60s. Continuar?")) return;
+  if (acao === "reiniciar" && !await hcConfirmar({
+        titulo: "Reiniciar DVR", sub: `DVR ${codigo || dvrId}`, icone: "🔁", textoOk: "Reiniciar",
+        mensagem: "O DVR ficará offline por ~60s. Continuar?"})) return;
   abrirDiag(labels[acao] || acao, `DVR ${codigo || dvrId}`);
   const d = await api(`/api/dashboard/action/${dvrId}/${acao}`, {method:"POST"});
   setDiagOutput(d.ok ? (d.output || "Concluído.") : "ERRO: " + (d.error||"falha") + "\n\n" + (d.output||""));

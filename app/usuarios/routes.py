@@ -32,6 +32,7 @@ def novo_usuario():
     days     = texto_limpo(request.form.get("access_days",  ""))
     start    = texto_limpo(request.form.get("access_start", ""))
     end      = texto_limpo(request.form.get("access_end",   ""))
+    topologia = 1 if request.form.get("topologia") == "1" else 0
     erros    = []
     if not nome:
         erros.append("Nome e obrigatorio.")
@@ -52,8 +53,8 @@ def novo_usuario():
     try:
         db.execute(
             "INSERT INTO access_users (nome, telegram_user_id, tipo, ativo,"
-            " access_days, access_start, access_end) VALUES (?,?,?,?,?,?,?)",
-            (nome, tid, tipo, ativo, days, start, end),
+            " access_days, access_start, access_end, topologia) VALUES (?,?,?,?,?,?,?,?)",
+            (nome, tid, tipo, ativo, days, start, end, topologia),
         )
         db.commit()
         exportar_json()
@@ -76,6 +77,8 @@ def editar_usuario(id):
     days    = texto_limpo(request.form.get("access_days",  ""))
     start   = texto_limpo(request.form.get("access_start", ""))
     end     = texto_limpo(request.form.get("access_end",   ""))
+    # Ausente (linha de admin, que sempre tem acesso): mantem o valor gravado
+    topologia = {"1": 1, "0": 0}.get(request.form.get("topologia"))
     try:
         tid = int(tid_txt)
     except Exception:
@@ -95,8 +98,8 @@ def editar_usuario(id):
     try:
         db.execute(
             "UPDATE access_users SET nome=?, telegram_user_id=?, tipo=?, ativo=?,"
-            " access_days=?, access_start=?, access_end=? WHERE id=?",
-            (nome, tid, tipo, ativo, days, start, end, id),
+            " access_days=?, access_start=?, access_end=?, topologia=COALESCE(?, topologia) WHERE id=?",
+            (nome, tid, tipo, ativo, days, start, end, topologia, id),
         )
         db.commit()
         exportar_json()

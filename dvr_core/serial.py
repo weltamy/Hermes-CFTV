@@ -109,6 +109,17 @@ def _parse_kv_cgi(texto: str) -> dict:
     return saida
 
 
+MODELO_MIN_CHARS = 4   # "NVR"/"31" sao classe ou codigo, nao modelo
+
+
+def modelo_valido(valor) -> bool:
+    """Nome de modelo de verdade: tem letra e ao menos MODELO_MIN_CHARS caracteres.
+    O NVR iNVD 3008-P (fw 4.001.00IB000.1.R) devolve deviceType=31 no
+    getSystemInfo; aceitar isso gravou "31" no cadastro."""
+    v = str(valor or "").strip()
+    return len(v) >= MODELO_MIN_CHARS and any(c.isalpha() for c in v)
+
+
 def _serial_intelbras(ip, porta, session_id=None, usuario=None, senha_ok=None,
                       senhas=None) -> dict:
     """
@@ -166,9 +177,12 @@ def _serial_intelbras(ip, porta, session_id=None, usuario=None, senha_ok=None,
                     info["serial"] = dados["serialNumber"]
                 # Modelo: deviceType (raro) tem preferencia; updateSerial e o
                 # que os firmwares de campo realmente devolvem (ex.: iMHDX3108).
-                modelo_cgi = dados.get("deviceType") or dados.get("updateSerial") or ""
+                # NVR iNVD 3008-P: deviceType=31 (codigo) -> descartado.
+                modelo_cgi = next((v for v in (dados.get("deviceType"),
+                                               dados.get("updateSerial"))
+                                   if modelo_valido(v)), "")
                 if modelo_cgi and not info.get("modelo"):
-                    info["modelo"] = modelo_cgi
+                    info["modelo"] = modelo_cgi.strip()
                 if dados.get("processor"):
                     info["processador"] = dados["processor"]
                 if info.get("serial"):
@@ -181,8 +195,9 @@ def _serial_intelbras(ip, porta, session_id=None, usuario=None, senha_ok=None,
     if session_id:
         if not info.get("modelo"):
             r = _rpc2_call(ip, porta, session_id, "magicBox.getDeviceType")
-            if r.get("result"):
-                info["modelo"] = r.get("params", {}).get("type", "")
+            tipo_rpc = (r.get("params") or {}).get("type", "") if r.get("result") else ""
+            if modelo_valido(tipo_rpc):
+                info["modelo"] = tipo_rpc.strip()
         r = _rpc2_call(ip, porta, session_id, "magicBox.getSoftwareVersion")
         if r.get("result"):
             ver = r.get("params", {}).get("version", {})

@@ -4,7 +4,8 @@ worker.py -- Hermes-Worker (Fase 4): roda as rotinas de fundo FORA do painel.
 
   monitor (15 min) + watchdog, diagnostico (2 h), serial (24 h), retencao (12:00),
   pb (10:00, canais preto e branco -- app/pb_auto.py),
-  consumo (30 s, app/consumo.py -> instance/consumo.db)
+  consumo (30 s, app/consumo.py -> instance/consumo.db),
+  armazenamento (1x por dia, espaco em disco por tipo -- app/armazenamento.py)
 
 Com HERMES_THREADS=worker no .env o painel deixa de iniciar essas threads; o
 estado vai para a tabela worker_status (heartbeat a cada 5 s) e os pedidos

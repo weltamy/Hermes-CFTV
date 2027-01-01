@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
-"""bot_core/noturna.py -- PROCESSAR DVR -- ADICIONAR IMAGEM NOTURNA (admin)
-(dividido do antigo bot.py em 27/11/2026; codigo sem alteracao)"""
+"""bot_core/noturna.py -- PROCESSAR DVR -- VERIFICAR IMAGEM NOTURNA (so consulta, nao grava)
+(dividido do antigo bot.py em 27/11/2026)"""
+import re
+
 from .base import (BytesIO, ContextTypes, ET, FFMPEG_BIN, FFMPEG_TO_NOTURNA, HTTPBasicAuth, 
-    HTTPDigestAuth, Image, ImageDraw, InlineKeyboardButton, InlineKeyboardMarkup, 
-    MOSAICO_JPEG_Q, MOSAICO_SUBSAMPLING, PREVIEW_KEY_NOTURNA, THUMB_H, THUMB_W, _SEM_FFMPEG, 
+    HTTPDigestAuth, Image, ImageDraw,
+    MOSAICO_JPEG_Q, MOSAICO_SUBSAMPLING, THUMB_H, THUMB_W, _SEM_FFMPEG, 
     _uuid, asyncio, combinar_mosaico, datetime, hashlib, logging, os, requests, subprocess, 
     threading)  # noqa: F401
 from .imagem import (animacao_processando, dvr_online, enviar_foto_com_retry, escapar_rtsp, 
@@ -12,7 +14,7 @@ from .menus import (obter_message_obj)  # noqa: F401
 from dvr_core import marcas as _marcas
 
 # =============================================================================
-# PROCESSAR DVR — ADICIONAR IMAGEM NOTURNA (admin)
+# PROCESSAR DVR — VERIFICAR IMAGEM NOTURNA
 # =============================================================================
 #
 # FLUXO CORRETO (3 etapas — replica noturna_standalone.py):
@@ -24,14 +26,17 @@ from dvr_core import marcas as _marcas
 #   Etapa 2 — Captura RTSP por canal:
 #     Hikvision/JFL : playbackURI do DVR → fallback URL por período
 #                     rtsp://.../Streaming/tracks/N01?starttime=...&endtime=...
-#     Intelbras     : RTSP live /cam/realmonitor (firmware sem playback remoto)
+#     Intelbras     : rtsp://.../cam/playback?channel=N&subtype=0&starttime=AAAA_MM_DD_HH_MM_SS&endtime=...
+#                     a partir do 1o arquivo da noite (so o stream principal; subtype=1 da 404).
+#                     Se o DVR recusar o playback: quadro ao vivo, marcado LIVE.
 #
-#   Etapa 3 — Mosaico com rodapé e envio ao painel
+#   Etapa 3 — Mosaico com rodapé (só mostra; o banco de imagens noturnas saiu em 23/12/2026)
 #
 # Canais IGNORADOS (sem câmera pelo nome OSD) são excluídos do mosaico.
 # Canais sem gravação no período → placeholder "SEM GRAV" (sem tentar RTSP).
 
-async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEFAULT_TYPE, chave_json: str, dvr: dict):
+async def processar_verificar_noturna(update_or_query, context: ContextTypes.DEFAULT_TYPE, chave_json: str, dvr: dict) -> None:
+    """Mostra um quadro por canal da ultima madrugada (23h-5h). Nao grava nada."""
     from datetime import timedelta as _td
 
     msg = obter_message_obj(update_or_query)
@@ -141,11 +146,13 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
         except Exception:
             return None
 
-    def _rpc(ip, porta, session_id, method, params=None, req_id=10):
+    def _rpc(ip, porta, session_id, method, params=None, req_id=10, obj=None):
+        corpo = {"method": method, "params": params, "id": req_id, "session": session_id}
+        if obj is not None:          # metodo de instancia (mediaFileFind.*): sem ele o DVR nao acha nada
+            corpo["object"] = obj
         try:
             r = requests.post(f"http://{ip}:{porta}/RPC2",
-                               json={"method": method, "params": params,
-                                     "id": req_id, "session": session_id},
+                               json=corpo,
                                headers={"Content-Type": "application/json"},
                                timeout=HTTP_TO)
             return r.json() if r.status_code == 200 else {"result": False}
@@ -259,19 +266,22 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
                        {"condition": {"StartTime": _fmt_d(inicio_noc), "EndTime": _fmt_d(fim_noc),
                                       "Types": ["dav"], "Flags": None, "Events": ["*"],
                                       "Channel": canal, "VideoStream": "Main"}},
-                       req_id=nid())
-            found = 0; ultimo = ""; file_path = ""
+                       req_id=nid(), obj=obj_id)
+            found = 0; ultimo = ""; file_path = ""; inicio_arquivo = ""
             if r_f.get("result") is True:
                 r_n = _rpc(ip, porta, session_id, "mediaFileFind.findNextFile",
-                           {"count": 32}, req_id=nid())
+                           {"count": 32}, req_id=nid(), obj=obj_id)
                 p   = r_n.get("params", {})
                 found = p.get("found", 0)
                 infos = p.get("infos", [])
                 if infos:
                     ultimo    = infos[-1].get("StartTime", "") or infos[-1].get("EndTime", "")
                     file_path = infos[0].get("FilePath", "")
-            _rpc(ip, porta, session_id, "mediaFileFind.close", req_id=nid())
+                    inicio_arquivo = infos[0].get("StartTime", "")
+            _rpc(ip, porta, session_id, "mediaFileFind.close", req_id=nid(), obj=obj_id)
+            _rpc(ip, porta, session_id, "mediaFileFind.destroy", req_id=nid(), obj=obj_id)
             resultados.append({"canal": canal+1, "gravou_recente": found > 0, "file_path": file_path,
+                               "inicio_arquivo": inicio_arquivo,
                                "ultimo_registro": ultimo or ("sem gravacao" if found == 0 else "")})
         return resultados
 
@@ -304,27 +314,33 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
         arq = f"_noc_{cod}_{canal_num}_{_uuid.uuid4().hex[:8]}.jpg"
 
         if tipo in RPC2:
-            # RTSP live — único acesso remoto disponível neste firmware
+            # Gravação da noite; ao vivo só se o DVR recusar o playback
+            caminhos = [(f"cam/realmonitor?channel={canal_num}&subtype=0", "live")]
+            if inicio_str:
+                caminhos.insert(0, (f"cam/playback?channel={canal_num}&subtype=0"
+                                    f"&starttime={inicio_str}&endtime={fim_str}", "ok"))
             auth_err = False
             for senha in senhas_rtsp:
                 if _cancelado.is_set():
                     return None, "timeout"
                 p   = escapar_rtsp(senha)
-                url = f"rtsp://{u}:{p}@{ip}:{rtsp_port}/cam/realmonitor?channel={canal_num}&subtype=0"
-                try:
-                    st = _capturar_frame_noturno(url, arq)
-                    if st == "ok":
-                        with Image.open(arq) as im:
-                            return im.convert("RGB"), "live"
+                for caminho, origem in caminhos:
+                    if _cancelado.is_set():
+                        return None, "timeout"
+                    try:
+                        st = _capturar_frame_noturno(f"rtsp://{u}:{p}@{ip}:{rtsp_port}/{caminho}", arq)
+                        if st == "ok":
+                            with Image.open(arq) as im:
+                                return im.convert("RGB"), origem
+                    finally:
+                        if os.path.exists(arq):
+                            try: os.remove(arq)
+                            except OSError: pass
                     if st == "auth_fail":
                         auth_err = True          # senha recusada: tenta a proxima
-                        continue
+                        break
                     if st in ("offline", "timeout"):
                         return None, st          # nao e senha: outras so gerariam login recusado
-                finally:
-                    if os.path.exists(arq):
-                        try: os.remove(arq)
-                        except OSError: pass
             return None, ("auth_fail" if auth_err else "no_rtsp")
 
         # Hikvision / JFL — RTSP playback por período
@@ -455,9 +471,13 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
                     labels.append(f"Cam {num_canal:02d}\n{motivo}")
                     continue
 
+                ini_c, fim_c = inicio_str, fim_str
+                if tipo_eff in RPC2:      # 1o arquivo da noite, formato AAAA_MM_DD_HH_MM_SS
+                    ini_c = re.sub(r"\D+", "_", c.get("inicio_arquivo") or "")
+                    fim_c = fim_noc.strftime("%Y_%m_%d_%H_%M_%S")
                 img, st = await asyncio.to_thread(
                     _capturar_canal, num_canal, tipo_eff,
-                    playback_uri, file_path, inicio_str, fim_str
+                    playback_uri, file_path, ini_c, fim_c
                 )
                 if img:
                     imagens_pil.append(img)
@@ -508,25 +528,6 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
             final.paste(mosaico_pil, (0, 0))
             final.paste(rodape, (0, mosaico_pil.height))
 
-            # Guarda imagem PIL no estado do usuário para o callback finalizar
-            context.user_data[PREVIEW_KEY_NOTURNA] = {
-                "codigo":      codigo,
-                "chave_json":  chave_json,
-                "imagem":      final,
-                "inicio_noc":  inicio_noc.strftime("%d/%m/%Y %H:%M"),
-                "fim_noc":     fim_noc.strftime("%H:%M"),
-                "canais_ok":   canais_ok,
-                "total":       len(imagens_pil),
-                "canais_live": canais_live,
-            }
-
-            teclado = InlineKeyboardMarkup([
-                [
-                    InlineKeyboardButton("✅ Salvar imagem noturna", callback_data=f"confirm_noc:{chave_json}"),
-                    InlineKeyboardButton("❌ Cancelar",              callback_data=f"cancel_noc:{chave_json}"),
-                ]
-            ])
-
             buf = BytesIO()
             # Mosaico noturno: qualidade adaptativa por número de canais
             final.save(buf, format="JPEG", quality=MOSAICO_JPEG_Q,
@@ -537,24 +538,22 @@ async def processar_adicionar_noturna(update_or_query, context: ContextTypes.DEF
             await enviar_foto_com_retry(
                 msg, buf,
                 caption=(
-                    f"🌙 Prévia noturna — {codigo}\n"
+                    f"🌙 Imagem noturna — {codigo}\n"
                     f"📅 {inicio_noc.strftime('%d/%m/%Y %H:%M')} → {fim_noc.strftime('%H:%M')}\n"
                     f"✅ Frames: {canais_ok}/{len(imagens_pil)}"
-                    f"{nota_live}\n"
-                    f"Deseja salvar esta imagem noturna?"
+                    f"{nota_live}"
                 ),
-                reply_markup=teclado,
             )
 
     except asyncio.TimeoutError:
         _cancelado.set()
-        logging.warning("processar_adicionar_noturna: timeout (%ds) para %s", _timeout_noturna, codigo)
+        logging.warning("imagem noturna: timeout (%ds) para %s", _timeout_noturna, codigo)
         await msg.reply_text(
             f"⏱ {codigo} — Tempo esgotado ({_timeout_noturna}s) na captura noturna.\n"
             "O processo de autenticação ou busca de metadados demorou demais."
         )
     except Exception as e:
-        logging.exception("Erro ao adicionar noturna para %s: %s", codigo, e)
+        logging.exception("Erro ao capturar noturna para %s: %s", codigo, e)
         await msg.reply_text(f"❌ Falha ao capturar imagem noturna de {codigo}.")
     finally:
         anim_task.cancel()

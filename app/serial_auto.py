@@ -63,12 +63,9 @@ _OBS_LOG = {
     "canais":  "DVR trocado (serial novo): canais lidos do equipamento",
 }
 
-# Statuses do monitor que indicam DVR inacessivel
-STATUS_PULAR = {
-    "OFFLINE", "PING ALTO", "DESCONFIGURADO",
-    "ERRO DE HD+OFFLINE", "ERRO DE HD+DESCONFIGURADO",
-    "",
-}
+# Statuses do monitor que indicam DVR inacessivel. DESCONFIGURADO saiu daqui em 28/12/2026: e o status
+# tipico do DVR recem-trocado, e sem ler o serial a troca nao era vista (agente de configuracao).
+STATUS_PULAR = {"OFFLINE", "PING ALTO", "ERRO DE HD+OFFLINE", ""}
 
 _serial_thread = None
 _serial_lock   = threading.Lock()
@@ -236,6 +233,10 @@ def _coletar_dvr(dvr_id: int, codigo: str) -> dict:
 
     serial  = (info.get("serial")  or "").strip()
     modelo  = re.sub(r'\s*/\s*', '/', (info.get("modelo") or "").strip())
+    if modelo and not mod.modelo_valido(modelo):
+        # codigo ("31") no lugar do nome: nunca sobrescreve o cadastro
+        logger.info("SerialAuto: %s modelo descartado (nao e nome): %r", codigo, modelo)
+        modelo = ""
     tipo    = _tipo_do_modelo(modelo) if modelo else ""
 
     return {
