@@ -65,6 +65,11 @@ fi
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 13))' \
   || erro "o Hermes precisa do Python 3.13 ou mais novo. Use Ubuntu 26.04 ou Debian 13."
 
+# Um usuario comum chamado "hermes" (ex.: criado na instalacao do Ubuntu, com sudo) daria
+# poder de administrador ao painel.
+if [ "$(id -u "$USUARIO" 2>/dev/null || echo 0)" -ge 1000 ]; then
+  erro "ja existe um usuario comum chamado $USUARIO. Use outro nome para o seu usuario na VM."
+fi
 id "$USUARIO" >/dev/null 2>&1 || useradd --system --home-dir "$DESTINO" --shell /usr/sbin/nologin "$USUARIO"
 install -d -o "$USUARIO" -g "$USUARIO" -m 750 "$DESTINO" "$BACKUPS"
 cd "$DESTINO"

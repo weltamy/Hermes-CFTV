@@ -58,7 +58,7 @@ Na instalação do Ubuntu:
 
 - **Rede:** ponha um IP fixo livre da mesma rede do PC (*Edit IPv4 > Manual*).
 - **SSH:** marque **Install OpenSSH server**.
-- Anote o usuário criado; ele aparece abaixo como `usuario`.
+- Anote o usuário criado; ele aparece abaixo como `usuario`. Não use o nome `hermes`, que é do serviço.
 
 No fim, antes de reiniciar a VM: `Set-VMDvdDrive -VMName "Hermes" -Path $null`.
 
