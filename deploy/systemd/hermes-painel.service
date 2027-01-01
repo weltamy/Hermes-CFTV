@@ -13,6 +13,8 @@ Type=simple
 User=hermes
 Group=hermes
 WorkingDirectory=/opt/hermes
+# Sem isto a senha do primeiro acesso, impressa pelo painel, demora a sair no journal.
+Environment=PYTHONUNBUFFERED=1
 # O .env da pasta e lido pelo proprio Hermes; HERMES_CONFIG aponta outro hermes.toml.
 ExecStart=/opt/hermes/.venv/bin/python /opt/hermes/wsgi.py
 Restart=always

@@ -1,0 +1,14 @@
+# Hermes -- Backup incremental (backup_hermes.py), chamado por hermes-backup-incremental.timer
+[Unit]
+Description=Hermes CFTV -- Backup incremental
+
+[Service]
+Type=oneshot
+User=hermes
+Group=hermes
+WorkingDirectory=/opt/hermes
+# Destinos separados por ";". O primeiro cuja pasta-mae existir e usado.
+Environment=HERMES_BACKUP_DIRS=/var/backups/hermes
+ExecStart=/opt/hermes/.venv/bin/python /opt/hermes/backup_hermes.py --modo incremental
+TimeoutStartSec=30min
+NoNewPrivileges=true

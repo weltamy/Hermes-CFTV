@@ -2,9 +2,13 @@
 FROM python:3.13-slim
 
 # ffmpeg: stream ao vivo, prints e checagem de camera P/B
+# iputils-ping: status dos switches na topologia e diagnostico de conexao
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ffmpeg \
+ && apt-get install -y --no-install-recommends ffmpeg iputils-ping \
  && rm -rf /var/lib/apt/lists/*
+
+# FFMPEG_BIN com caminho completo: o video ao vivo confere se o arquivo existe.
+ENV FFMPEG_BIN=/usr/bin/ffmpeg PYTHONUNBUFFERED=1
 
 WORKDIR /app
 

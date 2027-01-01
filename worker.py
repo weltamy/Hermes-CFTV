@@ -135,4 +135,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    codigo = main()
+    # Sai na hora: no meio de uma rodada, as threads dos ThreadPoolExecutor segurariam o
+    # processo ate acabar os DVRs, e o systemd/NSSM o mataria por tempo esgotado.
+    logging.shutdown()
+    os._exit(codigo)
